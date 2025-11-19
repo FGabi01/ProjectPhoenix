@@ -1,5 +1,8 @@
 # Project Phoenix V3: Execution Checklist
 
+## Architecture Definition (Prerequisites)
+- [ ] **Checkpoint 0:** Define ISA and System Memory Map.
+
 ## Phase 1: The Math Engine
 
 - [ ] **Checkpoint 1:** Implement `alu.sv` (ADD, SUB, AND, OR, XOR, INV, Flags).
@@ -41,3 +44,6 @@
 - [ ] **Checkpoint 13:** Create `l1_cache.sv` (Direct Mapped) and connect to SDRAM.
     
 - [ ] **Checkpoint 14:** Integrate PLL, CPU, Cache, and UART into `top.sv`.
+
+## Phase 6: Interrupts & Exceptions
+- [ ] **Checkpoint 15:** Implement basic exception handling for illegal opcodes.

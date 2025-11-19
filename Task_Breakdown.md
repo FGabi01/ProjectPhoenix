@@ -2,6 +2,16 @@
 
 This document expands the "Agile Todo List" into specific, actionable engineering tasks. Use this as a checklist.
 
+## Architecture Definition (Prerequisites)
+
+### Checkpoint 0: ISA & System Specification
+- **Goal:** Formally define the instruction set and memory architecture.
+- **Files Required:** `docs/ISA.md`, `docs/MemoryMap.md`
+- **Sub-Tasks:**
+    1. [ ] **ISA:** Define all instruction formats (R-Type, I-Type, J-Type), opcodes, and behavior. Specify immediate formats and conditional logic.
+    2. [ ] **Memory Map:** Create a system memory map defining address ranges for internal RAM, MMIO peripherals, and external memory.
+- **Verification:** N/A (Documentation task).
+
 ## Phase 1: The "Math Engine" (Combinatorial Logic)
 
 ### Checkpoint 1: Basic ALU (Arithmetic)
@@ -28,13 +38,15 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
             
     4. [ ] **Flag Logic:**
         
-        - `Z`: `(Result == 0)`
+        - `Z` (Zero): `(Result == 0)`. Set for all operations.
             
-        - `N`: `Result[15]`
+        - `N` (Negative): `Result[15]`. Set for all operations.
             
-        - `C`: `(A + B) > 0xFFFF` (logic differs for SUB)
+        - `C` (Carry): For `ADD`, this is the carry-out of the 16th bit. For `SUB`, this is the *borrow*, where `C=1` means no borrow occurred.
             
-        - `V`: `(~A[15] & ~B[15] & Result[15]) | (A[15] & B[15] & ~Result[15])` (for ADD)
+        - `V` (Overflow): For `ADD`: `(A[15] & B[15] & ~Result[15]) | (~A[15] & ~B[15] & Result[15])`. For `SUB`: `(A[15] & ~B[15] & ~Result[15]) | (~A[15] & B[15] & Result[15])`.
+        
+        - For logical ops (`AND, OR, XOR, INV`): `C` and `V` flags are cleared to 0.
             
     5. [ ] Create `tb_alu.sv`: Instantiate ALU, drive inputs with `#10` delays.
         
@@ -104,7 +116,7 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
     
 - **Sub-Tasks:**
     
-    1. [ ] Define Control Signals: `ALUOp`, `RegWrite`, `MemWrite`, `MemRead`, `Branch`, `ALUSrc` (Immediate vs Reg).
+    1. [ ] Define Control Signals: `ALUOp`, `RegWrite`, `MemWrite`, `MemRead`, `Branch`, `ALUSrc`, `MemToReg`, `PC_Src`.
         
     2. [ ] **Opcode Decoding:** Map `Instr[15:12]` to these signals.
         
@@ -112,7 +124,11 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
         
     4. [ ] **Gating:** `RegWrite = (Decoded_RegWrite & CondMet)`. (If condition fails, don't write).
         
-    5. [ ] **Immediate Extractor:** `Imm = { {12{Instr[3]}}, Instr[3:0] }` (Sign extension example).
+    5. [ ] **Branch Logic:** The branch decision is made in this stage. If a branch is taken (`Branch` signal is high and `CondMet` is true), the decoder must signal the PC Unit and Hazard Unit to handle the control flow change.
+        
+    6. [ ] **Immediate Extractor:** Generate different immediate formats based on instruction type (as defined in the ISA). Example formats:
+        - `Imm_S4`: `{ {12{Instr[3]}}, Instr[3:0] }` (Sign-extended 4-bit for I-type arithmetic).
+        - `Imm_B8`: `{ {8{Instr[7]}}, Instr[7:0] }` (Sign-extended 8-bit for branch offsets).
         
 - **Verification:** Test Conditional Logic. Instruction `ADD EQ` should only assert `RegWrite` if `Z` flag input is 1.
     
@@ -127,7 +143,7 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
     
     1. [ ] Define `PC` register (16-bit).
         
-    2. [ ] **Next PC Logic:** `PC_Next = Branch_Taken ? (PC + 1 + Offset) : (PC + 1)`.
+    2. [ ] **Next PC Logic:** Use `PC_Src` from decoder to select next PC. E.g., `PC_Next = (PC_Src == 'BRANCH') ? (PC + 1 + Offset) : (PC + 1)`.
         
     3. [ ] Output `Physical_PC = {CS, PC}`.
         
@@ -201,9 +217,11 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
     
 - **Sub-Tasks:**
     
-    1. [ ] Detect **Load-Use:** If `ID_EX.MemRead` is true AND `ID_EX.Rd == IF_ID.Rs`, stall.
+    1. [ ] Detect **Data Hazard (Load-Use):** If `ID_EX.MemRead` is true and `ID_EX.Rd` matches a source register in `IF_ID`, stall the pipeline.
         
-    2. [ ] **Stall Logic:** Output `stall_PC`, `stall_IF_ID`, `flush_ID_EX`.
+    2. [ ] Detect **Control Hazard (Branch Taken):** If a branch is taken in the Decode stage, flush the instruction that was incorrectly fetched.
+        
+    3. [ ] **Stall/Flush Logic:** Output signals like `stall_PC`, `stall_IF_ID`, and `flush_IF_ID` to control the pipeline registers.
         
     3. [ ] Connect these signals to the pipeline registers.
         
@@ -282,3 +300,15 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
     4. [ ] **Timing Constraints:** Set up `.sdc` file for 133MHz.
         
 - **Verification:** Blink an LED via code running from SDRAM.
+
+## Phase 6: Interrupts & Exceptions
+
+### Checkpoint 15: Basic Exception Handling
+- **Goal:** Implement a basic mechanism for handling illegal instructions or memory faults.
+- **Files Required:** `cpu_top.sv` (update), `exception_logic.sv`
+- **Sub-Tasks:**
+    1. [ ] Define exception causes (e.g., illegal instruction, misaligned access).
+    2. [ ] Add `Cause` and `EPC` (Exception Program Counter) CSRs (Control/Status Registers).
+    3. [ ] On exception detection, flush the pipeline and force the PC to a single exception handler address.
+    4. [ ] Implement a simple handler routine in the boot ROM that can identify the cause.
+- **Verification:** Execute an undefined instruction and verify the PC jumps to the handler address.
