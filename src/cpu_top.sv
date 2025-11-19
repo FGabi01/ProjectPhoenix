@@ -89,7 +89,7 @@ module cpu_top (
 
     // --- ID/EX Register ---
     logic [15:0] ex_pc, ex_rd_data_a, ex_rd_data_b;
-    logic [3:0]  ex_alu_op, ex_rd_addr, ex_rs_addr;
+    logic [3:0]  ex_alu_op, ex_rs_addr;
     logic [3:0]  ex_imm4_shamt, ex_imm4_ldi, ex_shamt_ldi;
     logic        ex_alu_src, ex_reg_write, ex_mem_write, ex_mem_read, ex_mem_to_reg;
     
