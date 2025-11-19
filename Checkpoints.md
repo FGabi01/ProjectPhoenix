@@ -5,7 +5,7 @@
 
 ## Phase 1: The Math Engine
 
-- [ ] **Checkpoint 1:** Implement `alu.sv` (ADD, SUB, AND, OR, XOR, INV, Flags).
+- [X] **Checkpoint 1:** Implement `alu.sv` (ADD, SUB, AND, OR, XOR, INV, Flags).
     
 - [ ] **Checkpoint 2:** Add `SHL` and `SHR` logic to `alu.sv`.
     

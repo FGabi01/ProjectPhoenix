@@ -4,7 +4,7 @@
 - [X] Define System Architecture & create Assembler.
 
 ## Phase 1: The Math Engine
-- [ ] Implement `alu.sv` & `tb_alu.sv` (ADD, SUB, Logic, Flags).
+- [X] Implement `alu.sv` & `tb_alu.sv` (ADD, SUB, Logic, Flags).
 - [ ] Add `SHL` and `SHR` logic and test vectors to ALU.
 - [ ] Create `reg_file.sv` & `tb_reg_file.sv`.
 - [ ] Create `segment_regs.sv` & `tb_segment_regs.sv`.
