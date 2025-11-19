@@ -53,7 +53,7 @@ module tb_cpu_pipeline;
         
         // The ADD instruction reaches the Writeback stage during cycle 7.
         // We advance to the middle of that cycle to check the WB signals.
-        repeat (7) @(posedge clk); // Advances to t=70ns (start of cycle 7)
+        repeat (6) @(posedge clk); // Advances to t=70ns (start of cycle 7)
         @(negedge clk);            // Advances to t=75ns (middle of cycle 7)
         
         $display("\nChecking results at t=%0t ps...", $time);
