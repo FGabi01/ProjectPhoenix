@@ -24,7 +24,7 @@
 - [X] Implement `forwarding_unit.sv` & verify with `cpu_tb.sv`.
 
 ## Phase 5: External World
-- [ ] Implement `sdram_controller.sv` & `tb_sdram.sv`.
+- [X] Implement `sdram_controller.sv` & `tb_sdram.sv`.
 - [ ] Create `l1_cache.sv` & `tb_cache.sv`.
 
 ## Phase 6: System Boot & Integration

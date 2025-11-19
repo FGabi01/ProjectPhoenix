@@ -39,7 +39,7 @@
 
 ## Phase 5: External World
 
-- [ ] **Checkpoint 12:** Implement `sdram_controller.sv` state machine (Init, Read, Write).
+- [X] **Checkpoint 12:** Implement `sdram_controller.sv` state machine (Init, Read, Write).
     
 - [ ] **Checkpoint 13:** Create `l1_cache.sv` (Direct Mapped) and connect to SDRAM.
     
