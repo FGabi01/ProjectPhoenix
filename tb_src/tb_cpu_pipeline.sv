@@ -46,29 +46,8 @@ module tb_cpu_pipeline;
         reset = 0;
         #10;
         
-        $display("Time: %0t ns", $time);
-        $display("IF PC: 0x%h", if_pc_out);
-        $display("ID PC: 0x%h, ID INSTR: 0x%h", id_pc_out, id_instr_out);
-        #10;
-        
-        $display("\nTime: %0t ns", $time);
-        $display("IF PC: 0x%h", if_pc_out);
-        $display("ID PC: 0x%h, ID INSTR: 0x%h (LDI R1, 0xA, 0)", id_pc_out, id_instr_out);
-        $display("  -> Decoded: ALUOp=%h, RegWrite=%b, Rd=%d", id_alu_op_out, id_reg_write_out, id_rd_addr_out);
-        #10;
-        
-        $display("\nTime: %0t ns", $time);
-        $display("IF PC: 0x%h", if_pc_out);
-        $display("ID PC: 0x%h, ID INSTR: 0x%h (LDI R2, 0xB, 0)", id_pc_out, id_instr_out);
-        $display("  -> Decoded: ALUOp=%h, RegWrite=%b, Rd=%d", id_alu_op_out, id_reg_write_out, id_rd_addr_out);
-        #10;
-        
-        $display("\nTime: %0t ns", $time);
-        $display("IF PC: 0x%h", if_pc_out);
-        $display("ID PC: 0x%h, ID INSTR: 0x%h (ADDAL R1, R2)", id_pc_out, id_instr_out);
-        $display("  -> Decoded: ALUOp=%h, RegWrite=%b, Rd=%d, Rs=%d", id_alu_op_out, id_reg_write_out, id_rd_addr_out, id_rs_addr_out);
-        $display("EX Stage: ALU Result=0x%h, Rd=%d", ex_alu_result_out, ex_rd_addr_out);
-        #10;
+        // Let the first few instructions enter the pipeline
+        repeat(4) #10;
         
         // Run simulation long enough for all instructions to complete
         // The ADD instruction is at PC=8, so it will enter WB stage at cycle 8+4=12
@@ -81,9 +60,6 @@ module tb_cpu_pipeline;
             $display("EX Stage: ALU Result=0x%h, Rd=%d", ex_alu_result_out, ex_rd_addr_out);
             $display("WB Stage: Writeback data=0x%h, RegWrite=%b", wb_wr_data_out, wb_reg_write_out);
         end
-        
-        $display("\nFinal check: ADD result should be 0x15 (21)");
-        $display("WB Stage: Writeback data=0x%h, RegWrite=%b", wb_wr_data_out, wb_reg_write_out);
         
         $display("\n--- Testbench Finished ---");
         $finish;

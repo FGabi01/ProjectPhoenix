@@ -45,7 +45,8 @@ module id_ex_reg (
 
     always_ff @(posedge clk or posedge reset) begin
         if (reset || flush_in) begin
-            // On reset or flush, clear control signals to create a NOP
+            // On reset or flush, clear control signals to create a NOP.
+            // Data fields can be ignored as control signals will prevent their use.
             alu_op_out     <= 4'b0000;
             alu_src_out    <= 1'b0;
             reg_write_out  <= 1'b0;
@@ -53,17 +54,14 @@ module id_ex_reg (
             mem_read_out   <= 1'b0;
             mem_to_reg_out <= 1'b0;
         end else if (!stall_in) begin
-            // Pass through control signals
+            // Pass through all signals
             alu_op_out     <= alu_op_in;
             alu_src_out    <= alu_src_in;
             reg_write_out  <= reg_write_in;
             mem_write_out  <= mem_write_in;
             mem_read_out   <= mem_read_in;
             mem_to_reg_out <= mem_to_reg_in;
-        end
-        
-        // Data passes through unless stalled. Not affected by flush.
-        if (!stall_in) begin
+            
             pc_out         <= pc_in;
             rd_data_a_out  <= rd_data_a_in;
             rd_data_b_out  <= rd_data_b_in;
@@ -73,6 +71,7 @@ module id_ex_reg (
             imm4_ldi_out   <= imm4_ldi_in;
             shamt_ldi_out  <= shamt_ldi_in;
         end
+        // If stalled, all registers hold their previous values implicitly.
     end
 
 endmodule
