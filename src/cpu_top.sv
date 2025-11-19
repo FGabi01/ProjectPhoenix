@@ -116,7 +116,7 @@ module cpu_top (
         .rd_addr_in(ex_rd_addr), .imm4_shamt_in(ex_imm4_shamt), .imm4_ldi_in(ex_imm4_ldi), .shamt_ldi_in(ex_shamt_ldi),
         .alu_op_in(ex_alu_op), .alu_src_in(ex_alu_src),
         .reg_write_in(ex_reg_write), .mem_write_in(ex_mem_write), .mem_read_in(ex_mem_read), .mem_to_reg_in(ex_mem_to_reg),
-        .alu_result_out(ex_alu_result), .flags_out(ex_flags), .store_data_out(ex_store_data), .rd_addr_out(ex_rd_addr),
+        .alu_result_out(ex_alu_result), .flags_out(ex_flags), .store_data_out(ex_store_data), .rd_addr_out(),
         .reg_write_out(), .mem_write_out(), .mem_read_out(), .mem_to_reg_out()
     );
 
