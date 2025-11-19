@@ -28,7 +28,7 @@
 - [X] Create `l1_cache.sv` & `tb_cache.sv`.
 
 ## Phase 6: System Boot & Integration
-- [ ] Create `boot_rom.sv` & `tb_boot_rom.sv`.
+- [X] Create `boot_rom.sv` & `tb_boot_rom.sv`.
 - [ ] Integrate all components in `top.sv` for synthesis.
 
 ## Phase 7: Interrupts & Exceptions
