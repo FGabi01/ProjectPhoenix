@@ -7,7 +7,7 @@
 - [X] Implement `alu.sv` & `tb_alu.sv` (ADD, SUB, Logic, Flags).
 - [X] Add `SHL` and `SHR` logic and test vectors to ALU.
 - [X] Create `reg_file.sv` & `tb_reg_file.sv`.
-- [ ] Create `segment_regs.sv` & `tb_segment_regs.sv`.
+- [X] Create `segment_regs.sv` & `tb_segment_regs.sv`.
 
 ## Phase 2: Control Logic
 - [ ] Implement `decoder.sv` & `tb_decoder.sv`.
