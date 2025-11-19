@@ -15,19 +15,29 @@ module cpu_top (
     output logic [15:0] ex_alu_result,
     output logic [3:0]  ex_rd_addr,
     output logic [15:0] wb_wr_data_out,
-    output logic        wb_reg_write_out
+    output logic        wb_reg_write_out,
+    // Outputs for hazard unit monitoring
+    output logic        pc_stall_out,
+    output logic        if_id_stall_out,
+    output logic        id_ex_flush_out
 );
 
     // Wires between stages
     logic [15:0] if_instr_out;
     
-    // For now, no stall or flush logic
-    logic stall = 1'b0;
-    logic flush = 1'b0;
+    // Stall and flush signals from Hazard Unit
+    logic pc_stall;
+    logic if_id_stall;
+    logic id_ex_flush;
     
     // For now, no branch logic
     logic branch_taken = 1'b0;
     logic [15:0] branch_offset = 16'h0000;
+
+    // Hook up hazard unit outputs for testbench monitoring
+    assign pc_stall_out = pc_stall;
+    assign if_id_stall_out = if_id_stall;
+    assign id_ex_flush_out = id_ex_flush;
     
     // Writeback signals
     logic        wb_reg_write;
@@ -37,7 +47,7 @@ module cpu_top (
     fetch_stage fetch_stage_inst (
         .clk(clk),
         .reset(reset),
-        .pc_stall(stall),
+        .pc_stall(pc_stall),
         .branch_taken(branch_taken),
         .branch_offset(branch_offset),
         .pc_out(if_pc),
@@ -47,8 +57,8 @@ module cpu_top (
     if_id_reg if_id_reg_inst (
         .clk(clk),
         .reset(reset),
-        .stall_in(stall),
-        .flush_in(flush),
+        .stall_in(if_id_stall),
+        .flush_in(1'b0), // Will be controlled by branch hazard later
         .pc_in(if_pc),
         .instr_in(if_instr_out),
         .pc_out(id_pc),
@@ -96,7 +106,7 @@ module cpu_top (
     logic        ex_alu_src, ex_reg_write, ex_mem_write, ex_mem_read, ex_mem_to_reg;
     
     id_ex_reg id_ex_reg_inst (
-        .clk(clk), .reset(reset), .stall_in(stall), .flush_in(flush),
+        .clk(clk), .reset(reset), .stall_in(1'b0), .flush_in(id_ex_flush),
         .pc_in(id_pc), .rd_data_a_in(dec_rd_data_a_out), .rd_data_b_in(dec_rd_data_b_out),
         .rd_addr_in(dec_rd_addr_out), .rs_addr_in(dec_rs_addr_out),
         .imm4_shamt_in(dec_imm4_shamt_out), .imm4_ldi_in(dec_imm4_ldi_out), .shamt_ldi_in(dec_shamt_ldi_out),
@@ -161,5 +171,16 @@ module cpu_top (
     // Hook up outputs for inspection
     assign wb_wr_data_out = wb_wr_data;
     assign wb_reg_write_out = wb_reg_write;
+    
+    // --- Hazard Unit ---
+    hazard_unit hazard_unit_inst (
+        .id_ex_mem_read(ex_mem_read),
+        .id_ex_rd_addr(ex_rd_addr),
+        .dec_rs_addr(dec_rs_addr_out),
+        .dec_rd_addr(dec_rd_addr_out),
+        .pc_stall(pc_stall),
+        .if_id_stall(if_id_stall),
+        .id_ex_flush(id_ex_flush)
+    );
 
 endmodule

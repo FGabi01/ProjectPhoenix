@@ -20,7 +20,7 @@
 
 ## Phase 4: Hazards & Memory
 - [X] Add `ram_internal.sv` and `mem_stage.sv` & test with `cpu_tb.sv`.
-- [ ] Implement `hazard_unit.sv` & verify with `cpu_tb.sv`.
+- [X] Implement `hazard_unit.sv` & verify with `cpu_tb.sv`.
 - [ ] Implement `forwarding_unit.sv` & verify with `cpu_tb.sv`.
 
 ## Phase 5: External World

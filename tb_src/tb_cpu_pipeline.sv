@@ -18,6 +18,7 @@ module tb_cpu_pipeline;
     wire [3:0]  ex_rd_addr_out;
     wire [15:0] wb_wr_data_out;
     wire        wb_reg_write_out;
+    wire        pc_stall_out, if_id_stall_out, id_ex_flush_out;
 
     cpu_top dut (
         .clk(clk),
@@ -32,7 +33,10 @@ module tb_cpu_pipeline;
         .ex_alu_result(ex_alu_result_out),
         .ex_rd_addr(ex_rd_addr_out),
         .wb_wr_data_out(wb_wr_data_out),
-        .wb_reg_write_out(wb_reg_write_out)
+        .wb_reg_write_out(wb_reg_write_out),
+        .pc_stall_out(pc_stall_out),
+        .if_id_stall_out(if_id_stall_out),
+        .id_ex_flush_out(id_ex_flush_out)
     );
 
     // Clock generator
@@ -49,12 +53,11 @@ module tb_cpu_pipeline;
         // Let the first few instructions enter the pipeline
         repeat(4) #10;
         
-        // Run simulation long enough for all instructions to complete
-        // The ADD instruction is at PC=8, so it will enter WB stage at cycle 8+4=12
-        // We run for 15 cycles to be safe.
-        repeat(12) begin
+        // Run simulation long enough for the hazard to be observable
+        repeat(15) begin
             #10;
             $display("\nTime: %0t ns", $time);
+            $display("STALL: PC=%b, IF/ID=%b || FLUSH: ID/EX=%b", pc_stall_out, if_id_stall_out, id_ex_flush_out);
             $display("IF PC: 0x%h", if_pc_out);
             $display("ID PC: 0x%h, ID INSTR: 0x%h", id_pc_out, id_instr_out);
             $display("EX Stage: ALU Result=0x%h, Rd=%d", ex_alu_result_out, ex_rd_addr_out);

@@ -32,7 +32,7 @@
 
 - [X] **Checkpoint 9:** Add Memory stage (`mem_stage.sv`) and Writeback logic.
     
-- [ ] **Checkpoint 10:** Implement `hazard_unit.sv` to stall on Load-Use hazards.
+- [X] **Checkpoint 10:** Implement `hazard_unit.sv` to stall on Load-Use hazards.
     
 - [ ] **Checkpoint 11:** Implement `forwarding_unit.sv` to bypass ALU results.
     
