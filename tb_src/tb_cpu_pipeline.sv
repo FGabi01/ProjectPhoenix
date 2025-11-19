@@ -51,20 +51,20 @@ module tb_cpu_pipeline;
         #7; // De-assert reset between clock edges for stability
         reset = 0;
         
-        // Run for 12 cycles and log pipeline state
-        for (integer i=0; i<12; i=i+1) begin
-            @(negedge clk);
-            $display("-----------------------------------------");
-            $display("Cycle %0d @ t=%0t ns", i + 1, $time);
-            $display("IF     PC: 0x%h", if_pc_out);
-            $display("ID     PC: 0x%h | Instr: 0x%h", id_pc_out, id_instr_out);
-            $display("EX     ALU Result: 0x%h | Rd: %d", ex_alu_result_out, ex_rd_addr_out);
-            $display("WB     Data: 0x%h (%0d) | Addr: %d | WE: %b",
-                     wb_wr_data_out, wb_wr_data_out, wb_rd_addr_out, wb_reg_write_out);
-            $display("Stalls: PC=%b, IF/ID=%b | Flush: ID/EX=%b", pc_stall_out, if_id_stall_out, id_ex_flush_out);
+        // The ADD instruction reaches the Writeback stage during cycle 7.
+        // We advance to the middle of that cycle to check the WB signals.
+        repeat (7) @(posedge clk); // Advances to t=70ns (start of cycle 7)
+        @(negedge clk);            // Advances to t=75ns (middle of cycle 7)
+        
+        $display("\nChecking results at t=%0t ps...", $time);
+        if (wb_reg_write_out && (wb_rd_addr_out == 4'd1) && (wb_wr_data_out == 16'd15)) begin
+            $display("[SUCCESS] Test Passed: ADD instruction correctly wrote 15 to R1.");
+        end else begin
+            $display("[FAILURE] Test Failed: Expected R1 to be written with 15.");
+            $display("          Got: Addr=%d, Data=%d (0x%h), WriteEnable=%b",
+                     wb_rd_addr_out, wb_wr_data_out, wb_wr_data_out, wb_reg_write_out);
         end
         
-        $display("-----------------------------------------");
         $display("\n--- Testbench Finished ---");
         $finish;
     end
