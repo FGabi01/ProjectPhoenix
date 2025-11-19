@@ -32,7 +32,11 @@ module sdram_controller (
     localparam BANK_BITS = 2;
 
     // Timing parameters (in clock cycles @ 100MHz)
+`ifdef SIMULATION
+    localparam T_INIT_WAIT = 10; // Shorten for simulation
+`else
     localparam T_INIT_WAIT = 20000; // 200us
+`endif
     localparam T_RFC       = 7;
     localparam T_RP        = 2;
     localparam T_RCD       = 2;

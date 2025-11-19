@@ -46,7 +46,7 @@
 
 ## Phase 6: System Boot & Integration
 - [X] **Checkpoint 14:** Create `boot_rom.sv` with a basic bootloader.
-- [ ] **Checkpoint 15:** Integrate all components in `top.sv` with pin assignments.
+- [X] **Checkpoint 15:** Integrate all components in `top.sv` with pin assignments.
 
 ## Phase 7: Interrupts & Exceptions
 - [ ] **Checkpoint 16:** Implement basic exception handling for illegal opcodes.

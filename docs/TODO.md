@@ -29,7 +29,7 @@
 
 ## Phase 6: System Boot & Integration
 - [X] Create `boot_rom.sv` & `tb_boot_rom.sv`.
-- [ ] Integrate all components in `top.sv` for synthesis.
+- [X] Integrate all components in `top.sv` for synthesis.
 
 ## Phase 7: Interrupts & Exceptions
 - [ ] Implement exception logic & verify with `cpu_tb.sv`.
