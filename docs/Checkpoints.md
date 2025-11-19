@@ -16,7 +16,7 @@
 
 ## Phase 2: Control Logic
 
-- [ ] **Checkpoint 5:** Implement `decoder.sv` (Opcode -> Control Signals).
+- [X] **Checkpoint 5:** Implement `decoder.sv` (Opcode -> Control Signals).
     
 - [ ] **Checkpoint 6:** Create `pc_unit.sv` (Increment & Branch logic).
     

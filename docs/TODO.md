@@ -10,7 +10,7 @@
 - [X] Create `segment_regs.sv` & `tb_segment_regs.sv`.
 
 ## Phase 2: Control Logic
-- [ ] Implement `decoder.sv` & `tb_decoder.sv`.
+- [X] Implement `decoder.sv` & `tb_decoder.sv`.
 - [ ] Create `pc_unit.sv` & `tb_pc_unit.sv`.
 
 ## Phase 3: Pipeline Construction
