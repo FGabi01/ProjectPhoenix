@@ -72,8 +72,10 @@ module l1_cache (
         end
     end
     
-    assign cpu_wait_request = (state != S_IDLE && !(state==S_COMPARE && hit && cpu_read_req));
-    assign cpu_read_data = data_ram[addr_index];
+    assign cpu_wait_request = (state != S_IDLE);
+    // On a miss, the data is forwarded directly from the SDRAM bus as it arrives.
+    // On a hit, data comes from the internal data RAM.
+    assign cpu_read_data = (state == S_ALLOCATE && !sdram_wait_request) ? sdram_read_data : data_ram[addr_index];
 
     assign sdram_addr = cpu_addr;
     assign sdram_read_req = (state == S_ALLOCATE);
