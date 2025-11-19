@@ -1,7 +1,7 @@
 # Project Phoenix V3: Execution Checklist
 
 ## Architecture Definition (Prerequisites)
-- [ ] **Checkpoint 0:** Define System Architecture & create Assembler.
+- [X] **Checkpoint 0:** Define System Architecture & create Assembler.
 
 ## Phase 1: The Math Engine
 

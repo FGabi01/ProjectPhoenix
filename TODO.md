@@ -1,7 +1,7 @@
 # Project Phoenix: TODO List
 
 ## Phase 0: Architecture & Tooling
-- [ ] Define System Architecture & create Assembler.
+- [X] Define System Architecture & create Assembler.
 
 ## Phase 1: The Math Engine
 - [ ] Implement `alu.sv` (ADD, SUB, AND, OR, XOR, INV, Flags).

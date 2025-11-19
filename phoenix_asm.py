@@ -185,14 +185,10 @@ def parse_mnemonic_cond(mnemonic_str):
     base_op_str = mnemonic_str
     
     if len(mnemonic_str) > 2:
-        if ("B." in mnemonic_str):
-            base_op_str = mnemonic_str.split('.')[0]
-            cond_str = mnemonic_str.split('.')[1]
-        else:
-            suffix = mnemonic_str[-2:]
-            if suffix in CONDITIONS:
-                cond_str = suffix
-                base_op_str = mnemonic_str[:-2]
+        suffix = mnemonic_str[-2:]
+        if suffix in CONDITIONS:
+            cond_str = suffix
+            base_op_str = mnemonic_str[:-2]
 
     if base_op_str not in OPCODES:
         raise ValueError(f"Unknown instruction base '{base_op_str}'")
@@ -526,18 +522,12 @@ def assemble(input_file, output_file):
     if assembled_lines is None:
         return False # Pass 2 failed
 
-    # Write all assembled lines to the output file
-    with open(output_file, 'wb') as f_out:
+    # Write all assembled lines to the output file in a format suitable
+    # for Verilog's $readmemh function.
+    with open(output_file, 'w') as f_out:
         for hex_code in assembled_lines:
-            # Convert hex string (e.g., "0xABCD") to an integer
-            value = int(hex_code, 16)
-            
-            # Convert the 16-bit integer into 2 raw bytes.
-            # We use big-endian, so 0xABCD becomes the byte sequence b'\xAB\xCD'.
-            binary_data = value.to_bytes(2, byteorder='big')
-            
-            # Write the raw bytes to the file
-            f_out.write(binary_data)
+            # Strip the "0x" prefix and write the hex value followed by a newline.
+            f_out.write(f"{hex_code[2:]}\n")
             
     print(f"\nAssembly successful. {len(assembled_lines)} words written.")
     return True  # Indicate success
@@ -546,7 +536,7 @@ def assemble(input_file, output_file):
 
 def main():
     if len(sys.argv) != 3:
-        print("Usage: python3 phoenix_asm.py <input_file.asm> <output_file.hex>")
+        print("Usage: python3 phoenix_asm.py <input_file.asm> <output_file.mem>")
         print("See script comments for full documentation and an example.")
         sys.exit(1)
         
