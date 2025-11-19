@@ -45,14 +45,14 @@ module id_ex_reg (
 
     always_ff @(posedge clk or posedge reset) begin
         if (reset || flush_in) begin
-            // On reset or flush, clear control signals to create a NOP.
-            // Data fields can be ignored as control signals will prevent their use.
+            // On reset or flush, clear control signals and Rd to create a true NOP.
             alu_op_out     <= 4'b0000;
             alu_src_out    <= 1'b0;
             reg_write_out  <= 1'b0;
             mem_write_out  <= 1'b0;
             mem_read_out   <= 1'b0;
             mem_to_reg_out <= 1'b0;
+            rd_addr_out    <= 4'b0000; // Zero out Rd on flush
         end else if (!stall_in) begin
             // Pass through all signals
             alu_op_out     <= alu_op_in;

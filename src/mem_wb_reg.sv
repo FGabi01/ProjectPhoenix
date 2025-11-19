@@ -29,14 +29,11 @@ module mem_wb_reg (
             reg_write_out  <= 1'b0;
             mem_to_reg_out <= 1'b0;
         end else if (!stall_in) begin
-            reg_write_out  <= reg_write_in;
-            mem_to_reg_out <= mem_to_reg_in;
-        end
-        
-        if (!stall_in) begin
+            reg_write_out     <= reg_write_in;
+            mem_to_reg_out    <= mem_to_reg_in;
             mem_read_data_out <= mem_read_data_in;
-            alu_result_out <= alu_result_in;
-            rd_addr_out <= rd_addr_in;
+            alu_result_out    <= alu_result_in;
+            rd_addr_out       <= rd_addr_in;
         end
     end
 

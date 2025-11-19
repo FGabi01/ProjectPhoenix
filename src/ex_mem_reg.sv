@@ -41,9 +41,7 @@ module ex_mem_reg (
             mem_write_out  <= mem_write_in;
             mem_read_out   <= mem_read_in;
             mem_to_reg_out <= mem_to_reg_in;
-        end
-        
-        if (!stall_in) begin
+            
             alu_result_out <= alu_result_in;
             flags_out      <= flags_in;
             store_data_out <= store_data_in;
