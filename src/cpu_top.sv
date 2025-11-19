@@ -60,6 +60,16 @@ module cpu_top (
     logic [3:0]  mem_flags, mem_rd_addr;
     logic        mem_reg_write, mem_mem_write, mem_mem_read, mem_mem_to_reg;
     logic [15:0] mem_read_data;
+
+    // --- L1 Cache and Memory Stall ---
+    logic [23:0] phys_addr;
+    logic [15:0] cache_read_data;
+    logic        cache_wait_request;
+    logic        mem_to_cache_read_req;
+    logic        mem_to_cache_write_req;
+    logic [15:0] mem_to_cache_write_data;
+    logic        mem_stall;
+    logic        final_pc_stall, final_if_id_stall, final_id_ex_flush;
     
     // --- WB Stage ---
     logic [15:0] wb_mem_read_data, wb_alu_result;
@@ -80,7 +90,7 @@ module cpu_top (
     fetch_stage fetch_stage_inst (
         .clk(clk),
         .reset(reset),
-        .pc_stall(pc_stall),
+        .pc_stall(final_pc_stall),
         .branch_taken(branch_taken),
         .branch_offset(branch_offset),
         .pc_out(if_pc),
@@ -90,7 +100,7 @@ module cpu_top (
     if_id_reg if_id_reg_inst (
         .clk(clk),
         .reset(reset),
-        .stall_in(if_id_stall),
+        .stall_in(final_if_id_stall),
         .flush_in(1'b0), // Will be controlled by branch hazard later
         .pc_in(if_pc),
         .instr_in(if_instr_out),
@@ -128,7 +138,7 @@ module cpu_top (
 
     // --- ID/EX Register ---
     id_ex_reg id_ex_reg_inst (
-        .clk(clk), .reset(reset), .stall_in(1'b0), .flush_in(id_ex_flush),
+        .clk(clk), .reset(reset), .stall_in(mem_stall), .flush_in(final_id_ex_flush),
         .pc_in(id_pc), .rd_data_a_in(dec_rd_data_a_out), .rd_data_b_in(dec_rd_data_b_out),
         .rd_addr_in(dec_rd_addr_out), .rs_addr_in(dec_rs_addr_out),
         .imm4_shamt_in(dec_imm4_shamt_out), .imm4_ldi_in(dec_imm4_ldi_out), .shamt_ldi_in(dec_shamt_ldi_out),
@@ -157,7 +167,7 @@ module cpu_top (
 
     // --- EX/MEM Register ---
     ex_mem_reg ex_mem_reg_inst (
-        .clk(clk), .reset(reset), .stall_in(1'b0),
+        .clk(clk), .reset(reset), .stall_in(mem_stall),
         .reg_write_in(ex_mem_reg_write), .mem_write_in(ex_mem_mem_write), .mem_read_in(ex_mem_mem_read), .mem_to_reg_in(ex_mem_mem_to_reg),
         .alu_result_in(ex_alu_result), .flags_in(ex_flags), .store_data_in(ex_store_data), .rd_addr_in(ex_rd_addr),
         .reg_write_out(mem_reg_write), .mem_write_out(mem_mem_write), .mem_read_out(mem_mem_read), .mem_to_reg_out(mem_mem_to_reg),
@@ -169,6 +179,11 @@ module cpu_top (
         .clk(clk), .reset(reset),
         .mem_write_in(mem_mem_write), .mem_read_in(mem_mem_read),
         .alu_result_in(mem_alu_result), .store_data_in(mem_store_data),
+        .cache_read_data_in(cache_read_data),
+        .phys_addr_out(phys_addr),
+        .cache_read_req_out(mem_to_cache_read_req),
+        .cache_write_req_out(mem_to_cache_write_req),
+        .cache_write_data_out(mem_to_cache_write_data),
         .mem_read_data_out(mem_read_data)
     );
     
@@ -180,6 +195,34 @@ module cpu_top (
         .reg_write_out(wb_reg_write), .mem_to_reg_out(wb_mem_to_reg),
         .mem_read_data_out(wb_mem_read_data), .alu_result_out(wb_alu_result), .rd_addr_out(wb_wr_addr)
     );
+
+    // --- L1 Cache ---
+    // SDRAM connections are tied off for now
+    logic [15:0] sdram_read_data = 16'h0;
+    logic        sdram_wait_request = 1'b0;
+
+    l1_cache l1_cache_inst (
+        .clk(clk),
+        .reset(reset),
+        .cpu_addr(phys_addr),
+        .cpu_read_req(mem_to_cache_read_req),
+        .cpu_write_req(mem_to_cache_write_req),
+        .cpu_write_data(mem_to_cache_write_data),
+        .cpu_read_data(cache_read_data),
+        .cpu_wait_request(cache_wait_request),
+        .sdram_addr(), // Not connected yet
+        .sdram_read_req(),
+        .sdram_write_req(),
+        .sdram_write_data(),
+        .sdram_read_data(sdram_read_data),
+        .sdram_wait_request(sdram_wait_request)
+    );
+
+    // --- Stall Logic ---
+    assign mem_stall = cache_wait_request;
+    assign final_pc_stall    = pc_stall | mem_stall;
+    assign final_if_id_stall = if_id_stall | mem_stall;
+    assign final_id_ex_flush = id_ex_flush & !mem_stall;
 
     // --- Writeback Logic ---
     assign wb_wr_data = wb_mem_to_reg ? wb_mem_read_data : wb_alu_result;
