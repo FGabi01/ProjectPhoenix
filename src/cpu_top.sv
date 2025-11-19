@@ -20,7 +20,18 @@ module cpu_top (
     // Outputs for hazard unit monitoring
     output logic        pc_stall_out,
     output logic        if_id_stall_out,
-    output logic        id_ex_flush_out
+    output logic        id_ex_flush_out,
+
+    // SDRAM Physical Interface
+    output logic        sdram_clk,
+    output logic        sdram_cke,
+    output logic        sdram_cs_n,
+    output logic        sdram_ras_n,
+    output logic        sdram_cas_n,
+    output logic        sdram_we_n,
+    output logic [1:0]  sdram_ba,
+    output logic [11:0] sdram_a,
+    inout  wire  [15:0] sdram_dq
 );
 
     //========================================================================
@@ -69,6 +80,14 @@ module cpu_top (
     logic        mem_to_cache_read_req;
     logic        mem_to_cache_write_req;
     logic [15:0] mem_to_cache_write_data;
+
+    // --- L1 Cache to SDRAM Controller Interface ---
+    logic [23:0] cache_to_sdram_addr;
+    logic        cache_to_sdram_read_req;
+    logic        cache_to_sdram_write_req;
+    logic [15:0] cache_to_sdram_write_data;
+    logic [15:0] sdram_to_cache_read_data;
+    logic        sdram_to_cache_wait_request;
     logic        mem_stall;
     logic        final_pc_stall, final_if_id_stall, final_id_ex_flush;
     
@@ -198,10 +217,6 @@ module cpu_top (
     );
 
     // --- L1 Cache ---
-    // SDRAM connections are tied off for now
-    logic [15:0] sdram_read_data = 16'h0;
-    logic        sdram_wait_request = 1'b0;
-
     l1_cache l1_cache_inst (
         .clk(clk),
         .reset(reset),
@@ -211,12 +226,12 @@ module cpu_top (
         .cpu_write_data(mem_to_cache_write_data),
         .cpu_read_data(cache_read_data),
         .cpu_wait_request(cache_wait_request),
-        .sdram_addr(), // Not connected yet
-        .sdram_read_req(),
-        .sdram_write_req(),
-        .sdram_write_data(),
-        .sdram_read_data(sdram_read_data),
-        .sdram_wait_request(sdram_wait_request)
+        .sdram_addr(cache_to_sdram_addr),
+        .sdram_read_req(cache_to_sdram_read_req),
+        .sdram_write_req(cache_to_sdram_write_req),
+        .sdram_write_data(cache_to_sdram_write_data),
+        .sdram_read_data(sdram_to_cache_read_data),
+        .sdram_wait_request(sdram_to_cache_wait_request)
     );
 
     // --- Stall Logic ---

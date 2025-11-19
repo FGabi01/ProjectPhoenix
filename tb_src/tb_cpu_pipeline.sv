@@ -21,6 +21,12 @@ module tb_cpu_pipeline;
     wire [3:0]  wb_rd_addr_out;
     wire        pc_stall_out, if_id_stall_out, id_ex_flush_out;
 
+    // SDRAM physical interface wires (not used in this test)
+    wire        sdram_clk, sdram_cke, sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n;
+    wire [1:0]  sdram_ba;
+    wire [11:0] sdram_a;
+    wire [15:0] sdram_dq;
+
     cpu_top dut (
         .clk(clk),
         .reset(reset),
@@ -38,7 +44,17 @@ module tb_cpu_pipeline;
         .wb_rd_addr_out(wb_rd_addr_out),
         .pc_stall_out(pc_stall_out),
         .if_id_stall_out(if_id_stall_out),
-        .id_ex_flush_out(id_ex_flush_out)
+        .id_ex_flush_out(id_ex_flush_out),
+        // Connect SDRAM physical pins
+        .sdram_clk(sdram_clk),
+        .sdram_cke(sdram_cke),
+        .sdram_cs_n(sdram_cs_n),
+        .sdram_ras_n(sdram_ras_n),
+        .sdram_cas_n(sdram_cas_n),
+        .sdram_we_n(sdram_we_n),
+        .sdram_ba(sdram_ba),
+        .sdram_a(sdram_a),
+        .sdram_dq(sdram_dq)
     );
 
     // Clock generator
