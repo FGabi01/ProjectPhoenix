@@ -30,7 +30,7 @@
 
 ## Phase 4: Hazards & Memory
 
-- [ ] **Checkpoint 9:** Add Memory stage (`mem_stage.sv`) and Writeback logic.
+- [X] **Checkpoint 9:** Add Memory stage (`mem_stage.sv`) and Writeback logic.
     
 - [ ] **Checkpoint 10:** Implement `hazard_unit.sv` to stall on Load-Use hazards.
     

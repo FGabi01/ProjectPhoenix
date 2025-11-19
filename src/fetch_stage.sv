@@ -29,12 +29,20 @@ module fetch_stage (
     );
 
     // Mock Instruction ROM
+    // Includes NOPs to avoid data hazards in this simple pipeline
+    localparam NOP = 16'h0000; // HLT instruction
     always_comb begin
         case (pc_current)
             16'h0000: instr_out = 16'hF1A0; // LDI R1, 0xA, 0
-            16'h0001: instr_out = 16'hF2B0; // LDI R2, 0xB, 0
-            16'h0002: instr_out = 16'h4E12; // ADDAL R1, R2
-            default:  instr_out = 16'h0000; // HLT
+            16'h0001: instr_out = NOP;
+            16'h0002: instr_out = NOP;
+            16'h0003: instr_out = NOP;
+            16'h0004: instr_out = 16'hF2B0; // LDI R2, 0xB, 0
+            16'h0005: instr_out = NOP;
+            16'h0006: instr_out = NOP;
+            16'h0007: instr_out = NOP;
+            16'h0008: instr_out = 16'h4E12; // ADDAL R1, R2
+            default:  instr_out = NOP;
         endcase
     end
     

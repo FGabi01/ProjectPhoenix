@@ -16,6 +16,8 @@ module tb_cpu_pipeline;
     wire [3:0]  id_rs_addr_out;
     wire [15:0] ex_alu_result_out;
     wire [3:0]  ex_rd_addr_out;
+    wire [15:0] wb_wr_data_out;
+    wire        wb_reg_write_out;
 
     cpu_top dut (
         .clk(clk),
@@ -28,7 +30,9 @@ module tb_cpu_pipeline;
         .id_rd_addr(id_rd_addr_out),
         .id_rs_addr(id_rs_addr_out),
         .ex_alu_result(ex_alu_result_out),
-        .ex_rd_addr(ex_rd_addr_out)
+        .ex_rd_addr(ex_rd_addr_out),
+        .wb_wr_data_out(wb_wr_data_out),
+        .wb_reg_write_out(wb_reg_write_out)
     );
 
     // Clock generator
@@ -66,12 +70,21 @@ module tb_cpu_pipeline;
         $display("EX Stage: ALU Result=0x%h, Rd=%d", ex_alu_result_out, ex_rd_addr_out);
         #10;
         
-        $display("\nTime: %0t ns", $time);
-        $display("IF PC: 0x%h", if_pc_out);
-        $display("ID PC: 0x%h, ID INSTR: 0x%h (HLT)", id_pc_out, id_instr_out);
-        $display("EX Stage: ALU Result=0x%h (from ADD), Rd=%d", ex_alu_result_out, ex_rd_addr_out);
-        #10;
-
+        // Run simulation long enough for all instructions to complete
+        // The ADD instruction is at PC=8, so it will enter WB stage at cycle 8+4=12
+        // We run for 15 cycles to be safe.
+        repeat(12) begin
+            #10;
+            $display("\nTime: %0t ns", $time);
+            $display("IF PC: 0x%h", if_pc_out);
+            $display("ID PC: 0x%h, ID INSTR: 0x%h", id_pc_out, id_instr_out);
+            $display("EX Stage: ALU Result=0x%h, Rd=%d", ex_alu_result_out, ex_rd_addr_out);
+            $display("WB Stage: Writeback data=0x%h, RegWrite=%b", wb_wr_data_out, wb_reg_write_out);
+        end
+        
+        $display("\nFinal check: ADD result should be 0x15 (21)");
+        $display("WB Stage: Writeback data=0x%h, RegWrite=%b", wb_wr_data_out, wb_reg_write_out);
+        
         $display("\n--- Testbench Finished ---");
         $finish;
     end

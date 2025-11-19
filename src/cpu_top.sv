@@ -13,7 +13,9 @@ module cpu_top (
     output logic [3:0]  id_rd_addr,
     output logic [3:0]  id_rs_addr,
     output logic [15:0] ex_alu_result,
-    output logic [3:0]  ex_rd_addr
+    output logic [3:0]  ex_rd_addr,
+    output logic [15:0] wb_wr_data_out,
+    output logic        wb_reg_write_out
 );
 
     // Wires between stages
@@ -27,10 +29,10 @@ module cpu_top (
     logic branch_taken = 1'b0;
     logic [15:0] branch_offset = 16'h0000;
     
-    // For now, no writeback
-    logic wb_reg_write = 1'b0;
-    logic [3:0]  wb_wr_addr = 4'b0000;
-    logic [15:0] wb_wr_data = 16'h0000;
+    // Writeback signals
+    logic        wb_reg_write;
+    logic [3:0]  wb_wr_addr;
+    logic [15:0] wb_wr_data;
 
     fetch_stage fetch_stage_inst (
         .clk(clk),
@@ -111,13 +113,53 @@ module cpu_top (
     logic [15:0] ex_store_data;
     logic [3:0] ex_flags;
 
+    logic ex_mem_reg_write, ex_mem_mem_write, ex_mem_mem_read, ex_mem_mem_to_reg;
     execute_stage execute_stage_inst (
         .pc_in(ex_pc), .rd_data_a_in(ex_rd_data_a), .rd_data_b_in(ex_rd_data_b),
         .rd_addr_in(ex_rd_addr), .imm4_shamt_in(ex_imm4_shamt), .imm4_ldi_in(ex_imm4_ldi), .shamt_ldi_in(ex_shamt_ldi),
         .alu_op_in(ex_alu_op), .alu_src_in(ex_alu_src),
         .reg_write_in(ex_reg_write), .mem_write_in(ex_mem_write), .mem_read_in(ex_mem_read), .mem_to_reg_in(ex_mem_to_reg),
-        .alu_result_out(ex_alu_result), .flags_out(ex_flags), .store_data_out(ex_store_data), .rd_addr_out(),
-        .reg_write_out(), .mem_write_out(), .mem_read_out(), .mem_to_reg_out()
+        .alu_result_out(ex_alu_result), .flags_out(ex_flags), .store_data_out(ex_store_data), .rd_addr_out(ex_rd_addr),
+        .reg_write_out(ex_mem_reg_write), .mem_write_out(ex_mem_mem_write), .mem_read_out(ex_mem_mem_read), .mem_to_reg_out(ex_mem_mem_to_reg)
     );
+
+    // --- EX/MEM Register ---
+    logic [15:0] mem_alu_result, mem_store_data;
+    logic [3:0]  mem_flags, mem_rd_addr;
+    logic        mem_reg_write, mem_mem_write, mem_mem_read, mem_mem_to_reg;
+    ex_mem_reg ex_mem_reg_inst (
+        .clk(clk), .reset(reset), .stall_in(stall),
+        .reg_write_in(ex_mem_reg_write), .mem_write_in(ex_mem_mem_write), .mem_read_in(ex_mem_mem_read), .mem_to_reg_in(ex_mem_mem_to_reg),
+        .alu_result_in(ex_alu_result), .flags_in(ex_flags), .store_data_in(ex_store_data), .rd_addr_in(ex_rd_addr),
+        .reg_write_out(mem_reg_write), .mem_write_out(mem_mem_write), .mem_read_out(mem_mem_read), .mem_to_reg_out(mem_mem_to_reg),
+        .alu_result_out(mem_alu_result), .flags_out(mem_flags), .store_data_out(mem_store_data), .rd_addr_out(mem_rd_addr)
+    );
+    
+    // --- Memory Stage ---
+    logic [15:0] mem_read_data;
+    mem_stage mem_stage_inst (
+        .clk(clk), .reset(reset),
+        .mem_write_in(mem_mem_write), .mem_read_in(mem_mem_read),
+        .alu_result_in(mem_alu_result), .store_data_in(mem_store_data),
+        .mem_read_data_out(mem_read_data)
+    );
+    
+    // --- MEM/WB Register ---
+    logic [15:0] wb_mem_read_data, wb_alu_result;
+    logic        wb_mem_to_reg;
+    mem_wb_reg mem_wb_reg_inst (
+        .clk(clk), .reset(reset), .stall_in(stall),
+        .reg_write_in(mem_reg_write), .mem_to_reg_in(mem_mem_to_reg),
+        .mem_read_data_in(mem_read_data), .alu_result_in(mem_alu_result), .rd_addr_in(mem_rd_addr),
+        .reg_write_out(wb_reg_write), .mem_to_reg_out(wb_mem_to_reg),
+        .mem_read_data_out(wb_mem_read_data), .alu_result_out(wb_alu_result), .rd_addr_out(wb_wr_addr)
+    );
+
+    // --- Writeback Logic ---
+    assign wb_wr_data = wb_mem_to_reg ? wb_mem_read_data : wb_alu_result;
+    
+    // Hook up outputs for inspection
+    assign wb_wr_data_out = wb_wr_data;
+    assign wb_reg_write_out = wb_reg_write;
 
 endmodule
