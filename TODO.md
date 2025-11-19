@@ -4,31 +4,32 @@
 - [X] Define System Architecture & create Assembler.
 
 ## Phase 1: The Math Engine
-- [ ] Implement `alu.sv` (ADD, SUB, AND, OR, XOR, INV, Flags).
-- [ ] Add `SHL` and `SHR` logic to `alu.sv`.
-- [ ] Create `reg_file.sv` (16x16) using Logic Elements (Flip-Flops).
-- [ ] Create `segment_regs.sv` (CS/DS) with MMIO write logic.
+- [ ] Implement `alu.sv` & `tb_alu.sv` (ADD, SUB, Logic, Flags).
+- [ ] Add `SHL` and `SHR` logic and test vectors to ALU.
+- [ ] Create `reg_file.sv` & `tb_reg_file.sv`.
+- [ ] Create `segment_regs.sv` & `tb_segment_regs.sv`.
 
 ## Phase 2: Control Logic
-- [ ] Implement `decoder.sv` (Opcode -> Control Signals).
-- [ ] Create `pc_unit.sv` (Increment & Branch logic).
+- [ ] Implement `decoder.sv` & `tb_decoder.sv`.
+- [ ] Create `pc_unit.sv` & `tb_pc_unit.sv`.
 
 ## Phase 3: Pipeline Construction
-- [ ] Build Fetch & Decode stages with `if_id` pipeline register.
+- [ ] Build Fetch & Decode stages with `if_id` register.
 - [ ] Build Execute stage with `id_ex` & `ex_mem` registers.
+- [ ] Create `cpu_tb.sv` for pipeline integration testing.
 
 ## Phase 4: Hazards & Memory
-- [ ] Add Memory stage (`mem_stage.sv`) and Writeback logic.
-- [ ] Implement `hazard_unit.sv` to stall on Load-Use hazards.
-- [ ] Implement `forwarding_unit.sv` to bypass ALU results.
+- [ ] Add `ram_internal.sv` and `mem_stage.sv` & test with `cpu_tb.sv`.
+- [ ] Implement `hazard_unit.sv` & verify with `cpu_tb.sv`.
+- [ ] Implement `forwarding_unit.sv` & verify with `cpu_tb.sv`.
 
 ## Phase 5: External World
-- [ ] Implement `sdram_controller.sv` state machine (Init, Read, Write).
-- [ ] Create `l1_cache.sv` (Direct Mapped) and connect to SDRAM.
+- [ ] Implement `sdram_controller.sv` & `tb_sdram.sv`.
+- [ ] Create `l1_cache.sv` & `tb_cache.sv`.
 
 ## Phase 6: System Boot & Integration
-- [ ] Create `boot_rom.sv` with a basic bootloader.
-- [ ] Integrate all components in `top.sv` with pin assignments.
+- [ ] Create `boot_rom.sv` & `tb_boot_rom.sv`.
+- [ ] Integrate all components in `top.sv` for synthesis.
 
 ## Phase 7: Interrupts & Exceptions
-- [ ] Implement basic exception handling for illegal opcodes.
+- [ ] Implement exception logic & verify with `cpu_tb.sv`.
