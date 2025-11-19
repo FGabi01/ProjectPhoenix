@@ -5,7 +5,7 @@ module ram_internal (
     
     // Write port
     input  logic        we,
-    input  logic [15:0] addr_in,
+    input  logic [11:0] addr_in,
     input  logic [15:0] data_in,
     
     // Read port
