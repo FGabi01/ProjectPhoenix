@@ -18,7 +18,7 @@
 
 - [X] **Checkpoint 5:** Implement `decoder.sv` (Opcode -> Control Signals).
     
-- [ ] **Checkpoint 6:** Create `pc_unit.sv` (Increment & Branch logic).
+- [X] **Checkpoint 6:** Create `pc_unit.sv` (Increment & Branch logic).
     
 
 ## Phase 3: Pipeline Construction

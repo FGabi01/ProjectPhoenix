@@ -11,7 +11,7 @@
 
 ## Phase 2: Control Logic
 - [X] Implement `decoder.sv` & `tb_decoder.sv`.
-- [ ] Create `pc_unit.sv` & `tb_pc_unit.sv`.
+- [X] Create `pc_unit.sv` & `tb_pc_unit.sv`.
 
 ## Phase 3: Pipeline Construction
 - [ ] Build Fetch & Decode stages with `if_id` register.
