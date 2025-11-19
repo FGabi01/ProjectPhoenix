@@ -104,14 +104,14 @@ Used for `HLT`. `[Opcode 15:12] [Unused 11:0]`
 |---|---|---|---|---|
 |`0000`|`HLT`|C|Halt execution|-|
 |`0001`|`CPY`|R|`Rd = Rs`|-|
-|`0010`|`LDR`|R|`Rd = Mem[{DS, Rs}]`|-|
-|`0011`|`STR`|R|`Mem[{DS, Rd}] = Rs`|-|
+|`0010`|`LDR`|R|`Rd = Mem[{DS, Rs}]` (Load from address in Rs)|-|
+|`0011`|`STR`|R|`Mem[{DS, Rd}] = Rs` (Store Rs to address in Rd)|-|
 |`0100`|`ADD`|R|`Rd = Rd + Rs`|Z,N,C,V|
 |`0101`|`SUB`|R|`Rd = Rd - Rs`|Z,N,C,V|
 |`0110`|`MUL`|R|`Rd = Rd * Rs` (Multi-cycle)|Z,N|
-|`0111`|`DIV`|R|`Rd = Rd % Rs` (Multi-cycle)|Z,N|
+|`0111`|`DIV`|R|`Rd = Rd / Rs` (Multi-cycle)|Z,N|
 |`1000`|`AND`|R|`Rd = Rd & Rs`|Z,N|
-|`1001`|`OR`|R|`Rd = Rd|Rs`|
+|`1001`|`OR`|R|`Rd = Rd | Rs`|Z,N|
 |`1010`|`XOR`|R|`Rd = Rd ^ Rs`|Z,N|
 |`1011`|`INV`|R|`Rd = ~Rd`|Z,N|
 |`1100`|`SHR`|I|`Rd = Rd >> Imm`|-|

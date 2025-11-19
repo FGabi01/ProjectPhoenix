@@ -23,7 +23,7 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
     
 - **Sub-Tasks:**
     
-    1. [ ] Define module ports: `A`, `B` (16-bit), `Op` (4-bit), `Result` (16-bit), `Flags` (4-bit).
+    1. [ ] Define module ports: `A`, `B` (16-bit), `Imm` (4-bit, for shifts), `Op` (4-bit), `Result` (16-bit), `Flags` (4-bit).
         
     2. [ ] Create `always_comb` block.
         
@@ -33,9 +33,11 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
             
         - `SUB` (0101)
             
-        - `AND` (1000), `OR` (1001), `XOR` (1010), `INV` (1011).
+        - `AND` (1000), `OR` (1001), `XOR` (1010)
+        
+        - `INV` (1011): `Result = ~A` (Operand `B` is ignored).
             
-        - `CPY` (0001).
+        - `CPY` (0001): `Result = B` (Pass-through `Rs`).
             
     4. [ ] **Flag Logic:**
         
@@ -48,6 +50,8 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
         - `V` (Overflow): For `ADD`: `(A[15] & B[15] & ~Result[15]) | (~A[15] & ~B[15] & Result[15])`. For `SUB`: `(A[15] & ~B[15] & ~Result[15]) | (~A[15] & B[15] & Result[15])`.
         
         - For logical ops (`AND, OR, XOR, INV`): `C` and `V` flags are cleared to 0.
+        
+        - For `CPY`: `C` and `V` flags should be unaffected.
             
     5. [ ] Create `tb_alu.sv`: Instantiate ALU, drive inputs with `#10` delays.
         
@@ -62,9 +66,9 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
     
 - **Sub-Tasks:**
     
-    1. [ ] Add `SHR` (1100) case: `Result = A >> B[3:0]`.
+    1. [ ] Add `SHR` (1100) case: `Result = A >> Imm`.
         
-    2. [ ] Add `SHL` (1101) case: `Result = A << B[3:0]`.
+    2. [ ] Add `SHL` (1101) case: `Result = A << Imm`.
         
     3. [ ] Update Testbench: Add test vectors for shifting 0x1 by 4, 8, and 12 positions.
         
@@ -123,13 +127,19 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
         
     3. [ ] **Condition Check:** Create a sub-block that inputs `Flags` and `Instr[11:8]` (Cond) and outputs `CondMet`.
         
-    4. [ ] **Gating:** `RegWrite = (Decoded_RegWrite & CondMet)`. (If condition fails, don't write).
+    4. [ ] **Gating:** `RegWrite = (Decoded_RegWrite & CondMet)`. Exception: for `LDI`, `RegWrite` is always asserted, as it is unconditional.
         
-    5. [ ] **Branch Logic:** The branch decision is made in this stage. If a branch is taken (`Branch` signal is high and `CondMet` is true), the decoder must signal the PC Unit and Hazard Unit to handle the control flow change.
+    5. [ ] **Branch Logic:** For a `B` instruction, if `CondMet` is true, signal a branch. The branch target offset comes from register `Rs` (specified in `Instr[7:4]`), **not** an immediate.
         
-    6. [ ] **Immediate Extractor:** Generate different immediate formats based on instruction type (as defined in the ISA). Example formats:
-        - `Imm_S4`: `{ {12{Instr[3]}}, Instr[3:0] }` (Sign-extended 4-bit for I-type arithmetic).
-        - `Imm_B8`: `{ {8{Instr[7]}}, Instr[7:0] }` (Sign-extended 8-bit for branch offsets).
+    6. [ ] **Register Address Logic:**
+        - Decode source register `Rs` address from `Instr[3:0]`.
+        - Decode destination register `Rd` address. This requires a MUX based on opcode: `Rd_Addr = (is_LDI) ? Instr[11:8] : Instr[7:4]`.
+
+    7. [ ] **Immediate & Control Logic for LDI:**
+        - The `LDI` instruction `Rd = Rd + (Imm << Shift)` is special.
+        - The decoder must extract `Imm[7:4]` and `Shift[3:0]` from the instruction.
+        - It must set `ALUOp` to `ADD` and configure `ALUSrc` to use a specially constructed immediate created from `(Imm << Shift)`.
+        - It must ensure the old value of `Rd` is routed to the ALU's 'A' input.
         
 - **Verification:** Test Conditional Logic. Instruction `ADD EQ` should only assert `RegWrite` if `Z` flag input is 1.
     
@@ -144,7 +154,7 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
     
     1. [ ] Define `PC` register (16-bit).
         
-    2. [ ] **Next PC Logic:** Use `PC_Src` from decoder to select next PC. E.g., `PC_Next = (PC_Src == 'BRANCH') ? (PC + 1 + Offset) : (PC + 1)`.
+    2. [ ] **Next PC Logic:** Use `PC_Src` from decoder. `PC_Next = (PC_Src == 'BRANCH') ? (PC + 1 + Branch_Offset_From_Reg) : (PC + 1)`. The offset comes from the register file (`Rs`), not an immediate.
         
     3. [ ] Output `Physical_PC = {CS, PC}`.
         
@@ -224,9 +234,11 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
         
     2. [ ] Detect **Control Hazard (Branch Taken):** If a branch is taken in the Decode stage, flush the instruction that was incorrectly fetched.
         
-    3. [ ] **Stall/Flush Logic:** Output signals like `stall_PC`, `stall_IF_ID`, and `flush_IF_ID` to control the pipeline registers.
+    3. [ ] Detect **Structural Hazard (Multi-Cycle):** If `ID_EX.Opcode` is `MUL` or `DIV`, freeze the `IF` and `ID` stages until the `EX` stage signals completion.
         
-    4. [ ] Connect these signals to the enable/flush inputs of the PC and pipeline registers.
+    4. [ ] **Stall/Flush Logic:** Output signals like `stall_PC`, `stall_IF_ID`, and `flush_IF_ID` to control the pipeline registers.
+        
+    5. [ ] Connect these signals to the enable/flush inputs of the PC and pipeline registers.
         
 - **Verification:** Trace a Load-Use dependency. Ensure 1 "bubble" (NOP) is inserted.
     
