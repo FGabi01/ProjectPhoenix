@@ -21,7 +21,7 @@ module tb_cpu_pipeline;
     wire        pc_stall_out, if_id_stall_out, id_ex_flush_out;
     wire [15:0] mem_val_0x10;
 
-    assign mem_val_0x10 = dut.mem_stage_inst.ram_inst.mem[16'h10];
+    assign mem_val_0x10 = dut.mem_stage_inst.ram_inst.mem[12'h010];
 
     cpu_top dut (
         .clk(clk),
