@@ -49,7 +49,9 @@ module decoder (
     // Condition Check Logic
     function automatic logic check_cond(input logic [3:0] cond_in, input logic [3:0] flags_in);
         logic v, n, z;
-        {v, , n, z} = flags_in; // Unpack {V, C, N, Z}
+        v = flags_in[3];
+        n = flags_in[1];
+        z = flags_in[0];
         case (cond_in)
             4'b0000: return z;           // EQ
             4'b0001: return ~z;          // NE
