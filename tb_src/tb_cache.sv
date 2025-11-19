@@ -43,8 +43,8 @@ module tb_cache;
             if (delay_counter == 1) begin
                 sdram_wait_request_in <= 1'b0;
                 if (sdram_read_req_out) begin
-                    // Return some data based on address
-                    sdram_read_data_in <= {sdram_addr_out[15:8], sdram_addr_out[7:0]};
+                    // Return some data based on the lower 16 bits of the address
+                    sdram_read_data_in <= sdram_addr_out[15:0];
                 end
             end
         end
@@ -59,7 +59,8 @@ module tb_cache;
         @(posedge clk);
         cpu_read_req_in <= 0;
         cpu_write_req_in <= 0;
-        wait (cpu_wait_request_out == 1'b0);
+        // Wait until the request is completed
+        while (cpu_wait_request_out) @(posedge clk);
     endtask
     
     initial begin
