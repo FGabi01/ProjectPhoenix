@@ -14,9 +14,9 @@
 - [X] Create `pc_unit.sv` & `tb_pc_unit.sv`.
 
 ## Phase 3: Pipeline Construction
-- [ ] Build Fetch & Decode stages with `if_id` register.
+- [X] Build Fetch & Decode stages with `if_id` register.
 - [ ] Build Execute stage with `id_ex` & `ex_mem` registers.
-- [ ] Create `cpu_tb.sv` for pipeline integration testing.
+- [X] Create `cpu_tb.sv` for pipeline integration testing.
 
 ## Phase 4: Hazards & Memory
 - [ ] Add `ram_internal.sv` and `mem_stage.sv` & test with `cpu_tb.sv`.
