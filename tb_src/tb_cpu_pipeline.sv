@@ -19,9 +19,6 @@ module tb_cpu_pipeline;
     wire [15:0] wb_wr_data_out;
     wire        wb_reg_write_out;
     wire        pc_stall_out, if_id_stall_out, id_ex_flush_out;
-    wire [15:0] mem_val_0x10;
-
-    assign mem_val_0x10 = dut.mem_stage_inst.ram_inst.mem[12'h010];
 
     cpu_top dut (
         .clk(clk),
@@ -61,7 +58,6 @@ module tb_cpu_pipeline;
             $display("ID PC: 0x%h, ID INSTR: 0x%h", id_pc_out, id_instr_out);
             $display("EX Stage: ALU Result=0x%h, Rd=%d", ex_alu_result_out, ex_rd_addr_out);
             $display("WB Stage: Writeback data=0x%h, RegWrite=%b", wb_wr_data_out, wb_reg_write_out);
-            $display("MEM[0x10]: 0x%h", mem_val_0x10);
         end
         
         $display("\n--- Testbench Finished ---");
