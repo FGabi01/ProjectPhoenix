@@ -48,7 +48,7 @@ module tb_cpu_pipeline;
         $display("--- Starting CPU Pipeline Testbench ---");
         clk = 0;
         reset = 1;
-        @(posedge clk);
+        #7; // De-assert reset between clock edges for stability
         reset = 0;
         
         // The ADD instruction result should be in the WB stage on the 7th cycle after reset.
