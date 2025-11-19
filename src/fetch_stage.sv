@@ -28,14 +28,14 @@ module fetch_stage (
         .physical_pc_out() // Not used yet
     );
 
-    // Mock Instruction ROM to test Load-Use Hazard
+    // Mock Instruction ROM to test Forwarding and Load-Use Hazard
     always_comb begin
         case (pc_current)
             16'h0000: instr_out = 16'hF114; // LDI R1, 0x1, 4  (R1 = 0x10)
             16'h0001: instr_out = 16'hF224; // LDI R2, 0x2, 4  (R2 = 0x20)
-            16'h0002: instr_out = 16'h3E12; // STRAL R1, R2    (Mem[0x10] = R2)
-            16'h0003: instr_out = 16'h2E31; // LDRAL R3, R1    (R3 = Mem[0x10])
-            16'h0004: instr_out = 16'h4E33; // ADDAL R3, R3    (R3 = R3 + R3) <-- HAZARD
+            16'h0002: instr_out = 16'h3E12; // STRAL R1, R2    (Mem[R1] = R2) -> Forwarding needed for R1, R2
+            16'h0003: instr_out = 16'h2E31; // LDRAL R3, R1    (R3 = Mem[R1]) -> Forwarding needed for R1
+            16'h0004: instr_out = 16'h4E33; // ADDAL R3, R3    (R3 = R3 + R3) -> Load-Use Hazard, needs STALL
             default:  instr_out = 16'h0000; // HLT
         endcase
     end

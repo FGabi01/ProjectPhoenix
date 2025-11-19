@@ -125,6 +125,10 @@ module cpu_top (
 
     logic ex_mem_reg_write, ex_mem_mem_write, ex_mem_mem_read, ex_mem_mem_to_reg;
     execute_stage execute_stage_inst (
+        .forward_a_in(forward_a),
+        .forward_b_in(forward_b),
+        .ex_mem_alu_result_in(mem_alu_result),
+        .mem_wb_write_data_in(wb_wr_data),
         .pc_in(ex_pc), .rd_data_a_in(ex_rd_data_a), .rd_data_b_in(ex_rd_data_b),
         .rd_addr_in(ex_rd_addr), .imm4_shamt_in(ex_imm4_shamt), .imm4_ldi_in(ex_imm4_ldi), .shamt_ldi_in(ex_shamt_ldi),
         .alu_op_in(ex_alu_op), .alu_src_in(ex_alu_src),
@@ -181,6 +185,19 @@ module cpu_top (
         .pc_stall(pc_stall),
         .if_id_stall(if_id_stall),
         .id_ex_flush(id_ex_flush)
+    );
+    
+    // --- Forwarding Unit ---
+    logic [1:0] forward_a, forward_b;
+    forwarding_unit forwarding_unit_inst (
+        .ex_mem_reg_write(mem_reg_write),
+        .ex_mem_rd_addr(mem_rd_addr),
+        .mem_wb_reg_write(wb_reg_write),
+        .mem_wb_rd_addr(wb_wr_addr),
+        .id_ex_rs_addr(ex_rs_addr),
+        .id_ex_rd_addr(ex_rd_addr),
+        .forward_a(forward_a),
+        .forward_b(forward_b)
     );
 
 endmodule

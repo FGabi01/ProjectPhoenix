@@ -34,7 +34,7 @@
     
 - [X] **Checkpoint 10:** Implement `hazard_unit.sv` to stall on Load-Use hazards.
     
-- [ ] **Checkpoint 11:** Implement `forwarding_unit.sv` to bypass ALU results.
+- [X] **Checkpoint 11:** Implement `forwarding_unit.sv` to bypass ALU results.
     
 
 ## Phase 5: External World
