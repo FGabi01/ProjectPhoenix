@@ -46,7 +46,7 @@ module tb_segment_regs;
         $display("\nTest 2: Writing 0xAB to CS register...");
         mmio_we_in = 1;
         mmio_addr_in = 16'hFFF0;
-        mmio_wr_data_in = 16'hXXAB; // Upper bits should be ignored
+        mmio_wr_data_in = 16'hFFAB; // Upper bits should be ignored
         #10; // After posedge clk
         mmio_we_in = 0;
         #1;
@@ -56,7 +56,7 @@ module tb_segment_regs;
         $display("\nTest 3: Writing 0xCD to DS register...");
         mmio_we_in = 1;
         mmio_addr_in = 16'hFFF1;
-        mmio_wr_data_in = 16'hYYCD;
+        mmio_wr_data_in = 16'hFFCD;
         #10;
         mmio_we_in = 0;
         #1;
