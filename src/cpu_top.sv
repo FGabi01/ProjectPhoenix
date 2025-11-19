@@ -234,6 +234,27 @@ module cpu_top (
         .sdram_wait_request(sdram_to_cache_wait_request)
     );
 
+    // --- SDRAM Controller ---
+    sdram_controller sdram_controller_inst (
+        .clk(clk),
+        .reset(reset),
+        .addr(cache_to_sdram_addr),
+        .read_req(cache_to_sdram_read_req),
+        .write_req(cache_to_sdram_write_req),
+        .write_data(cache_to_sdram_write_data),
+        .read_data(sdram_to_cache_read_data),
+        .wait_request(sdram_to_cache_wait_request),
+        .sdram_clk(sdram_clk),
+        .sdram_cke(sdram_cke),
+        .sdram_cs_n(sdram_cs_n),
+        .sdram_ras_n(sdram_ras_n),
+        .sdram_cas_n(sdram_cas_n),
+        .sdram_we_n(sdram_we_n),
+        .sdram_ba(sdram_ba),
+        .sdram_a(sdram_a),
+        .sdram_dq(sdram_dq)
+    );
+
     // --- Stall Logic ---
     assign mem_stall = cache_wait_request;
     assign final_pc_stall    = pc_stall | mem_stall;
