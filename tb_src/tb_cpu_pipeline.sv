@@ -50,11 +50,8 @@ module tb_cpu_pipeline;
         reset = 0;
         #10;
         
-        // Let the first few instructions enter the pipeline
-        repeat(4) #10;
-        
         // Run simulation long enough for the hazard to be observable
-        repeat(15) begin
+        repeat(20) begin
             #10;
             $display("\nTime: %0t ns", $time);
             $display("STALL: PC=%b, IF/ID=%b || FLUSH: ID/EX=%b", pc_stall_out, if_id_stall_out, id_ex_flush_out);

@@ -138,7 +138,7 @@ module cpu_top (
     logic [3:0]  mem_flags, mem_rd_addr;
     logic        mem_reg_write, mem_mem_write, mem_mem_read, mem_mem_to_reg;
     ex_mem_reg ex_mem_reg_inst (
-        .clk(clk), .reset(reset), .stall_in(stall),
+        .clk(clk), .reset(reset), .stall_in(1'b0),
         .reg_write_in(ex_mem_reg_write), .mem_write_in(ex_mem_mem_write), .mem_read_in(ex_mem_mem_read), .mem_to_reg_in(ex_mem_mem_to_reg),
         .alu_result_in(ex_alu_result), .flags_in(ex_flags), .store_data_in(ex_store_data), .rd_addr_in(ex_rd_addr),
         .reg_write_out(mem_reg_write), .mem_write_out(mem_mem_write), .mem_read_out(mem_mem_read), .mem_to_reg_out(mem_mem_to_reg),
@@ -158,7 +158,7 @@ module cpu_top (
     logic [15:0] wb_mem_read_data, wb_alu_result;
     logic        wb_mem_to_reg;
     mem_wb_reg mem_wb_reg_inst (
-        .clk(clk), .reset(reset), .stall_in(stall),
+        .clk(clk), .reset(reset), .stall_in(1'b0),
         .reg_write_in(mem_reg_write), .mem_to_reg_in(mem_mem_to_reg),
         .mem_read_data_in(mem_read_data), .alu_result_in(mem_alu_result), .rd_addr_in(mem_rd_addr),
         .reg_write_out(wb_reg_write), .mem_to_reg_out(wb_mem_to_reg),
