@@ -22,28 +22,61 @@ module cpu_top (
     output logic        id_ex_flush_out
 );
 
-    // Wires between stages
-    logic [15:0] if_instr_out;
-    
-    // Stall and flush signals from Hazard Unit
+    //========================================================================
+    //== WIRES AND INTERNAL SIGNALS
+    //========================================================================
+
+    // --- Pipeline Control ---
     logic pc_stall;
     logic if_id_stall;
     logic id_ex_flush;
-    
-    // For now, no branch logic
     logic branch_taken = 1'b0;
     logic [15:0] branch_offset = 16'h0000;
+
+    // --- Forwarding Unit ---
+    logic [1:0] forward_a, forward_b;
+
+    // --- IF/ID Stage ---
+    logic [15:0] if_instr_out;
+
+    // --- ID/EX Stage ---
+    logic [3:0]  dec_rs_addr_out, dec_rd_addr_out, dec_alu_op_out;
+    logic [15:0] dec_rd_data_a_out, dec_rd_data_b_out;
+    logic        dec_reg_write_out, dec_alu_src_out, dec_mem_write_out;
+    logic        dec_mem_read_out, dec_mem_to_reg_out;
+    logic [3:0]  dec_imm4_shamt_out, dec_imm4_ldi_out, dec_shamt_ldi_out;
+
+    // --- EX Stage ---
+    logic [15:0] ex_pc, ex_rd_data_a, ex_rd_data_b;
+    logic [3:0]  ex_alu_op, ex_rs_addr;
+    logic [3:0]  ex_imm4_shamt, ex_imm4_ldi, ex_shamt_ldi;
+    logic        ex_alu_src, ex_reg_write, ex_mem_write, ex_mem_read, ex_mem_to_reg;
+    logic [15:0] ex_store_data;
+    logic [3:0]  ex_flags;
+
+    // --- MEM Stage ---
+    logic ex_mem_reg_write, ex_mem_mem_write, ex_mem_mem_read, ex_mem_mem_to_reg;
+    logic [15:0] mem_alu_result, mem_store_data;
+    logic [3:0]  mem_flags, mem_rd_addr;
+    logic        mem_reg_write, mem_mem_write, mem_mem_read, mem_mem_to_reg;
+    logic [15:0] mem_read_data;
+    
+    // --- WB Stage ---
+    logic [15:0] wb_mem_read_data, wb_alu_result;
+    logic        wb_mem_to_reg;
+    logic        wb_reg_write;
+    logic [3:0]  wb_wr_addr;
+    logic [15:0] wb_wr_data;
+
+    //========================================================================
+    //== MODULE INSTANTIATIONS
+    //========================================================================
 
     // Hook up hazard unit outputs for testbench monitoring
     assign pc_stall_out = pc_stall;
     assign if_id_stall_out = if_id_stall;
     assign id_ex_flush_out = id_ex_flush;
     
-    // Writeback signals
-    logic        wb_reg_write;
-    logic [3:0]  wb_wr_addr;
-    logic [15:0] wb_wr_data;
-
     fetch_stage fetch_stage_inst (
         .clk(clk),
         .reset(reset),
@@ -64,12 +97,6 @@ module cpu_top (
         .pc_out(id_pc),
         .instr_out(id_instr)
     );
-
-    logic [3:0]  dec_rs_addr_out, dec_rd_addr_out, dec_alu_op_out;
-    logic [15:0] dec_rd_data_a_out, dec_rd_data_b_out;
-    logic        dec_reg_write_out, dec_alu_src_out, dec_mem_write_out;
-    logic        dec_mem_read_out, dec_mem_to_reg_out;
-    logic [3:0]  dec_imm4_shamt_out, dec_imm4_ldi_out, dec_shamt_ldi_out;
 
     decode_stage decode_stage_inst (
         .clk(clk),
@@ -100,11 +127,6 @@ module cpu_top (
     assign id_rs_addr = dec_rs_addr_out;
 
     // --- ID/EX Register ---
-    logic [15:0] ex_pc, ex_rd_data_a, ex_rd_data_b;
-    logic [3:0]  ex_alu_op, ex_rs_addr;
-    logic [3:0]  ex_imm4_shamt, ex_imm4_ldi, ex_shamt_ldi;
-    logic        ex_alu_src, ex_reg_write, ex_mem_write, ex_mem_read, ex_mem_to_reg;
-    
     id_ex_reg id_ex_reg_inst (
         .clk(clk), .reset(reset), .stall_in(1'b0), .flush_in(id_ex_flush),
         .pc_in(id_pc), .rd_data_a_in(dec_rd_data_a_out), .rd_data_b_in(dec_rd_data_b_out),
@@ -120,10 +142,6 @@ module cpu_top (
     );
 
     // --- Execute Stage ---
-    logic [15:0] ex_store_data;
-    logic [3:0] ex_flags;
-
-    logic ex_mem_reg_write, ex_mem_mem_write, ex_mem_mem_read, ex_mem_mem_to_reg;
     execute_stage execute_stage_inst (
         .forward_a_in(forward_a),
         .forward_b_in(forward_b),
@@ -138,9 +156,6 @@ module cpu_top (
     );
 
     // --- EX/MEM Register ---
-    logic [15:0] mem_alu_result, mem_store_data;
-    logic [3:0]  mem_flags, mem_rd_addr;
-    logic        mem_reg_write, mem_mem_write, mem_mem_read, mem_mem_to_reg;
     ex_mem_reg ex_mem_reg_inst (
         .clk(clk), .reset(reset), .stall_in(1'b0),
         .reg_write_in(ex_mem_reg_write), .mem_write_in(ex_mem_mem_write), .mem_read_in(ex_mem_mem_read), .mem_to_reg_in(ex_mem_mem_to_reg),
@@ -150,7 +165,6 @@ module cpu_top (
     );
     
     // --- Memory Stage ---
-    logic [15:0] mem_read_data;
     mem_stage mem_stage_inst (
         .clk(clk), .reset(reset),
         .mem_write_in(mem_mem_write), .mem_read_in(mem_mem_read),
@@ -159,8 +173,6 @@ module cpu_top (
     );
     
     // --- MEM/WB Register ---
-    logic [15:0] wb_mem_read_data, wb_alu_result;
-    logic        wb_mem_to_reg;
     mem_wb_reg mem_wb_reg_inst (
         .clk(clk), .reset(reset), .stall_in(1'b0),
         .reg_write_in(mem_reg_write), .mem_to_reg_in(mem_mem_to_reg),
@@ -188,7 +200,6 @@ module cpu_top (
     );
     
     // --- Forwarding Unit ---
-    logic [1:0] forward_a, forward_b;
     forwarding_unit forwarding_unit_inst (
         .ex_mem_reg_write(mem_reg_write),
         .ex_mem_rd_addr(mem_rd_addr),
