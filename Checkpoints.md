@@ -1,7 +1,7 @@
 # Project Phoenix V3: Execution Checklist
 
 ## Architecture Definition (Prerequisites)
-- [ ] **Checkpoint 0:** Define ISA and System Memory Map.
+- [ ] **Checkpoint 0:** Define System Architecture & create Assembler.
 
 ## Phase 1: The Math Engine
 
@@ -25,12 +25,12 @@
 
 - [ ] **Checkpoint 7:** Build Fetch & Decode stages with `if_id` pipeline register.
     
-- [ ] **Checkpoint 8:** Build Execute & Writeback stages with `id_ex` & `ex_wb` registers.
+- [ ] **Checkpoint 8:** Build Execute stage with `id_ex` & `ex_mem` registers.
     
 
 ## Phase 4: Hazards & Memory
 
-- [ ] **Checkpoint 9:** Add `mem_stage.sv` using a temporary M9K Block RAM.
+- [ ] **Checkpoint 9:** Add Memory stage (`mem_stage.sv`) and Writeback logic.
     
 - [ ] **Checkpoint 10:** Implement `hazard_unit.sv` to stall on Load-Use hazards.
     
@@ -43,7 +43,10 @@
     
 - [ ] **Checkpoint 13:** Create `l1_cache.sv` (Direct Mapped) and connect to SDRAM.
     
-- [ ] **Checkpoint 14:** Integrate PLL, CPU, Cache, and UART into `top.sv`.
 
-## Phase 6: Interrupts & Exceptions
-- [ ] **Checkpoint 15:** Implement basic exception handling for illegal opcodes.
+## Phase 6: System Boot & Integration
+- [ ] **Checkpoint 14:** Create `boot_rom.sv` with a basic bootloader.
+- [ ] **Checkpoint 15:** Integrate all components in `top.sv` with pin assignments.
+
+## Phase 7: Interrupts & Exceptions
+- [ ] **Checkpoint 16:** Implement basic exception handling for illegal opcodes.

@@ -8,9 +8,10 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
 - **Goal:** Formally define the instruction set and memory architecture.
 - **Files Required:** `docs/ISA.md`, `docs/MemoryMap.md`
 - **Sub-Tasks:**
-    1. [ ] **ISA:** Define all instruction formats (R-Type, I-Type, J-Type), opcodes, and behavior. Specify immediate formats and conditional logic.
-    2. [ ] **Memory Map:** Create a system memory map defining address ranges for internal RAM, MMIO peripherals, and external memory.
-- **Verification:** N/A (Documentation task).
+    1. [ ] **ISA:** Define all instruction formats (R-Type, I-Type, J-Type), opcodes, and behavior. Specify immediate formats, conditional logic, and **Stack Pointer (SP) convention**.
+    2. [ ] **Memory Map:** Create a system memory map defining address ranges for internal RAM, MMIO peripherals (like UART), and external memory. Define a simple bus/interconnect architecture to route memory requests.
+    3. [ ] **Toolchain:** Create a basic assembler (`phoenix-as`) to convert assembly mnemonics to machine code.
+- **Verification:** N/A (Documentation/Tooling task).
 
 ## Phase 1: The "Math Engine" (Combinatorial Logic)
 
@@ -152,6 +153,8 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
 
 ## Phase 3: The Pipeline Construction
 
+**Design Note:** A global, synchronous, active-high `reset` signal must be implemented. On reset, the PC should be set to the boot address, and all pipeline registers must be cleared to insert NOPs, preventing propagation of invalid data.
+
 ### Checkpoint 7: Fetch & Decode Stages
 
 - **Goal:** The first two pipeline stages.
@@ -171,42 +174,42 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
 - **Verification:** See an instruction flow from the Mock ROM to the Decoder outputs.
     
 
-### Checkpoint 8: Execute & Writeback Stages
+### Checkpoint 8: Execute Stage
 
-- **Goal:** Close the loop (Execute data and save to registers).
+- **Goal:** Perform calculations and determine memory addresses.
     
-- **Files Required:** `execute_stage.sv`, `id_ex_reg.sv`, `ex_wb_reg.sv`
+- **Files Required:** `execute_stage.sv`, `id_ex_reg.sv` (update), `ex_mem_reg.sv`
     
 - **Sub-Tasks:**
     
-    1. [ ] **ID/EX Register:** Pass `ReadData1`, `ReadData2`, `Imm`, `ControlSignals` to EX.
+    1. [ ] **ID/EX Register:** Ensure it passes all necessary control signals, register data, and immediates.
         
-    2. [ ] **Execute:** Instantiate `alu`. Mux operands (Reg vs Imm).
+    2. [ ] **Execute Stage Logic:** Instantiate the `alu`. Use `ALUSrc` mux to select between register data and immediate value for the second ALU operand.
         
-    3. [ ] **EX/WB Register:** Pass `ALUResult` and `Rd` (Destination Reg) to WB.
+    3. [ ] **EX/MEM Register:** Create the pipeline register to hold `ALUResult`, `WriteData` for stores, destination register address (`Rd`), and control signals for the MEM and WB stages.
         
-    4. [ ] **Writeback:** Connect `ALUResult` back to `reg_file.w_data`.
-        
-- **Verification:** Run the Mock ROM code. Verify R1, R2, R3 update correctly in the Register File.
+- **Verification:** In simulation, check that the ALU output in the EX/MEM register is correct for arithmetic instructions.
     
 
 ## Phase 4: Memory & Hazards
 
-### Checkpoint 9: Internal Memory (LDR/STR)
+### Checkpoint 9: Memory & Writeback Stages
 
-- **Goal:** Add Data Memory support.
+- **Goal:** Add data memory access and write results back to the register file.
     
-- **Files Required:** `mem_stage.sv`, `ram_internal.sv`
+- **Files Required:** `mem_stage.sv`, `ram_internal.sv`, `mem_wb_reg.sv`
     
 - **Sub-Tasks:**
     
-    1. [ ] **RAM:** Create a module inferring M9K blocks (`logic [15:0] mem [0:4095]`).
+    1. [ ] **Internal RAM:** Create a simple single-port RAM module (`ram_internal.sv`).
         
-    2. [ ] **MEM Stage:** Connect ALU Result to RAM Address. Connect Reg Data to RAM Write Data.
+    2. [ ] **Memory Stage Logic:** Based on `MemRead` or `MemWrite`, access the internal RAM. The address comes from the `ALUResult` in the EX/MEM register.
         
-    3. [ ] **WB Mux:** In Writeback, add a mux: `WriteData = MemToReg ? MemData : ALUResult`.
+    3. [ ] **MEM/WB Register:** Create the final pipeline register to pass memory read data, ALU results, and `Rd` to the Writeback stage.
+    
+    4. [ ] **Writeback Logic:** Add a mux controlled by `MemToReg` to select whether to write data from memory or the ALU result back to the register file. This is combinatorial logic, not a full "stage".
         
-- **Verification:** `STR` a value, then `LDR` it back.
+- **Verification:** `STR` a value to memory, then `LDR` it back into a different register. Verify both the memory contents and the register file.
     
 
 ### Checkpoint 10: Hazard Unit (Stalling)
@@ -223,7 +226,7 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
         
     3. [ ] **Stall/Flush Logic:** Output signals like `stall_PC`, `stall_IF_ID`, and `flush_IF_ID` to control the pipeline registers.
         
-    3. [ ] Connect these signals to the pipeline registers.
+    4. [ ] Connect these signals to the enable/flush inputs of the PC and pipeline registers.
         
 - **Verification:** Trace a Load-Use dependency. Ensure 1 "bubble" (NOP) is inserted.
     
@@ -274,16 +277,32 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
     
 - **Sub-Tasks:**
     
-    1. [ ] Create Tag RAM and Data RAM (M9K).
+    1. [ ] Design as a **Direct-Mapped** cache.
         
-    2. [ ] **State Machine:** `IDLE` -> `COMPARE` -> `ALLOCATE` (on miss).
+    2. [ ] Create Tag RAM and Data RAM (M9K).
         
-    3. [ ] Connect to SDRAM Controller.
+    3. [ ] **State Machine:** `IDLE` -> `COMPARE` -> `ALLOCATE` (on miss).
+        
+    4. [ ] Connect to SDRAM Controller.
         
 - **Verification:** Miss causes SDRAM activity. Hit returns in 1 cycle.
     
 
-### Checkpoint 14: Final System Top
+## Phase 6: System Boot & Integration
+
+### Checkpoint 14: Boot ROM
+- **Goal:** Create a small, read-only memory to hold the initial code.
+- **Files Required:** `boot_rom.sv`
+- **Sub-Tasks:**
+    1. [ ] Create a ROM module that is initialized from a hex file (`$readmemh`).
+    2. [ ] Write a minimal bootloader in assembly:
+        - Initialize the Stack Pointer.
+        - Potentially copy a larger program from a known location (e.g., UART, external flash) to SDRAM.
+        - Jump to the main program in SDRAM.
+    3. [ ] Assemble the bootloader using `phoenix-as` and generate the hex file.
+- **Verification:** On reset, the CPU should fetch its first instructions from the Boot ROM.
+
+### Checkpoint 15: Final System Top
 
 - **Goal:** Full FPGA deployment.
     
@@ -293,22 +312,22 @@ This document expands the "Agile Todo List" into specific, actionable engineerin
     
     1. [ ] Instantiate PLL (133MHz).
         
-    2. [ ] Connect CPU, Cache, SDRAM Controller.
+    2. [ ] Connect CPU, Cache, SDRAM Controller, Boot ROM, and UART through the system bus/interconnect.
         
-    3. [ ] Map `segment_regs` and MMIO logic to physical pins (LEDs).
+    3. [ ] Map MMIO logic to physical pins (e.g., LEDs, UART TX/RX).
         
     4. [ ] **Timing Constraints:** Set up `.sdc` file for 133MHz.
         
-- **Verification:** Blink an LED via code running from SDRAM.
+- **Verification:** The bootloader runs from ROM and successfully jumps to a simple LED blinking program loaded into SDRAM.
 
-## Phase 6: Interrupts & Exceptions
+## Phase 7: Interrupts & Exceptions
 
-### Checkpoint 15: Basic Exception Handling
+### Checkpoint 16: Basic Exception Handling
 - **Goal:** Implement a basic mechanism for handling illegal instructions or memory faults.
 - **Files Required:** `cpu_top.sv` (update), `exception_logic.sv`
 - **Sub-Tasks:**
     1. [ ] Define exception causes (e.g., illegal instruction, misaligned access).
     2. [ ] Add `Cause` and `EPC` (Exception Program Counter) CSRs (Control/Status Registers).
-    3. [ ] On exception detection, flush the pipeline and force the PC to a single exception handler address.
-    4. [ ] Implement a simple handler routine in the boot ROM that can identify the cause.
+    3. [ ] On exception detection, flush the pipeline and force the PC to a single exception handler address (located in the Boot ROM).
+    4. [ ] Implement a simple exception handler routine in the boot ROM that can identify the cause.
 - **Verification:** Execute an undefined instruction and verify the PC jumps to the handler address.
