@@ -25,7 +25,7 @@
 
 ## Phase 5: External World
 - [X] Implement `sdram_controller.sv` & `tb_sdram.sv`.
-- [ ] Create `l1_cache.sv` & `tb_cache.sv`.
+- [X] Create `l1_cache.sv` & `tb_cache.sv`.
 
 ## Phase 6: System Boot & Integration
 - [ ] Create `boot_rom.sv` & `tb_boot_rom.sv`.
