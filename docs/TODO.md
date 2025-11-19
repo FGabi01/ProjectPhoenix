@@ -15,7 +15,7 @@
 
 ## Phase 3: Pipeline Construction
 - [X] Build Fetch & Decode stages with `if_id` register.
-- [ ] Build Execute stage with `id_ex` & `ex_mem` registers.
+- [X] Build Execute stage with `id_ex` & `ex_mem` registers.
 - [X] Create `cpu_tb.sv` for pipeline integration testing.
 
 ## Phase 4: Hazards & Memory

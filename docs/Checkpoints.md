@@ -25,7 +25,7 @@
 
 - [X] **Checkpoint 7:** Build Fetch & Decode stages with `if_id` pipeline register.
     
-- [ ] **Checkpoint 8:** Build Execute stage with `id_ex` & `ex_mem` registers.
+- [X] **Checkpoint 8:** Build Execute stage with `id_ex` & `ex_mem` registers.
     
 
 ## Phase 4: Hazards & Memory

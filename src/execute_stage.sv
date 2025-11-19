@@ -1,0 +1,77 @@
+`timescale 1ns / 1ps
+
+module execute_stage (
+    // Inputs from ID/EX register
+    input  logic [15:0] pc_in,
+    input  logic [15:0] rd_data_a_in,
+    input  logic [15:0] rd_data_b_in,
+    input  logic [3:0]  rd_addr_in,
+    input  logic [3:0]  imm4_shamt_in,
+    input  logic [3:0]  imm4_ldi_in,
+    input  logic [3:0]  shamt_ldi_in,
+
+    // Control Signals from ID/EX
+    input  logic [3:0]  alu_op_in,
+    input  logic        alu_src_in,
+    input  logic        reg_write_in,
+    input  logic        mem_write_in,
+    input  logic        mem_read_in,
+    input  logic        mem_to_reg_in,
+
+    // Outputs to EX/MEM register
+    output logic [15:0] alu_result_out,
+    output logic [3:0]  flags_out,
+    output logic [15:0] store_data_out,
+    output logic [3:0]  rd_addr_out,
+    
+    // Control signal pass-through
+    output logic        reg_write_out,
+    output logic        mem_write_out,
+    output logic        mem_read_out,
+    output logic        mem_to_reg_out
+);
+
+    logic [15:0] alu_a_operand;
+    logic [15:0] alu_b_operand;
+    logic [15:0] ldi_immediate;
+    logic [15:0] alu_b_reg_operand;
+
+    // Combinatorial barrel shifter for LDI immediate
+    always_comb begin
+        case(shamt_ldi_in)
+            4'd0:  ldi_immediate = {12'h0, imm4_ldi_in};
+            4'd4:  ldi_immediate = {8'h0, imm4_ldi_in, 4'b0};
+            4'd8:  ldi_immediate = {4'h0, imm4_ldi_in, 8'b0};
+            4'd12: ldi_immediate = {imm4_ldi_in, 12'b0};
+            default: ldi_immediate = 16'h0000;
+        endcase
+    end
+    
+    // For STR, the address is Rd. CPY copies B, so B must be Rd.
+    // For all other R-type ops (including LDR), B is Rs.
+    assign alu_b_reg_operand = mem_write_in ? rd_data_b_in : rd_data_a_in;
+
+    // MUX for ALU's second operand
+    assign alu_b_operand = alu_src_in ? ldi_immediate : alu_b_reg_operand;
+
+    // ALU A is Rd for SUB, ADD, INV, SHL/R.
+    assign alu_a_operand = rd_data_b_in;
+
+    alu alu_inst (
+        .a(alu_a_operand),
+        .b(alu_b_operand),
+        .imm(imm4_shamt_in),
+        .op(alu_op_in),
+        .result(alu_result_out),
+        .flags(flags_out)
+    );
+    
+    // Pass through signals for next stage
+    assign store_data_out = rd_data_a_in; // For STR, this is Rs
+    assign rd_addr_out    = rd_addr_in;
+    assign reg_write_out  = reg_write_in;
+    assign mem_write_out  = mem_write_in;
+    assign mem_read_out   = mem_read_in;
+    assign mem_to_reg_out = mem_to_reg_in;
+
+endmodule

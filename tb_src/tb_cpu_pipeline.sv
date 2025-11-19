@@ -14,6 +14,8 @@ module tb_cpu_pipeline;
     wire        id_reg_write_out;
     wire [3:0]  id_rd_addr_out;
     wire [3:0]  id_rs_addr_out;
+    wire [15:0] ex_alu_result_out;
+    wire [3:0]  ex_rd_addr_out;
 
     cpu_top dut (
         .clk(clk),
@@ -24,7 +26,9 @@ module tb_cpu_pipeline;
         .id_alu_op(id_alu_op_out),
         .id_reg_write(id_reg_write_out),
         .id_rd_addr(id_rd_addr_out),
-        .id_rs_addr(id_rs_addr_out)
+        .id_rs_addr(id_rs_addr_out),
+        .ex_alu_result(ex_alu_result_out),
+        .ex_rd_addr(ex_rd_addr_out)
     );
 
     // Clock generator
@@ -59,6 +63,13 @@ module tb_cpu_pipeline;
         $display("IF PC: 0x%h", if_pc_out);
         $display("ID PC: 0x%h, ID INSTR: 0x%h (ADDAL R1, R2)", id_pc_out, id_instr_out);
         $display("  -> Decoded: ALUOp=%h, RegWrite=%b, Rd=%d, Rs=%d", id_alu_op_out, id_reg_write_out, id_rd_addr_out, id_rs_addr_out);
+        $display("EX Stage: ALU Result=0x%h, Rd=%d", ex_alu_result_out, ex_rd_addr_out);
+        #10;
+        
+        $display("\nTime: %0t ns", $time);
+        $display("IF PC: 0x%h", if_pc_out);
+        $display("ID PC: 0x%h, ID INSTR: 0x%h (HLT)", id_pc_out, id_instr_out);
+        $display("EX Stage: ALU Result=0x%h (from ADD), Rd=%d", ex_alu_result_out, ex_rd_addr_out);
         #10;
 
         $display("\n--- Testbench Finished ---");
