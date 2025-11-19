@@ -8,9 +8,11 @@ module boot_rom (
 
     always_comb begin
         case (addr)
-            // A real bootloader would have a sequence of instructions here.
-            // For now, we just provide NOPs for all addresses.
-            default: data_out = 16'h0000;
+            8'h00:   data_out = 16'hF150; // LDI R1, 5
+            8'h01:   data_out = 16'hF2A0; // LDI R2, 10
+            8'h02:   data_out = 16'h4E12; // ADDAL R1, R2 (R1 = 5 + 10)
+            8'h03:   data_out = 16'h0000; // HLT
+            default: data_out = 16'h0000; // HLT for the rest of memory
         endcase
     end
 

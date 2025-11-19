@@ -16,6 +16,7 @@ module cpu_top (
     output logic [3:0]  ex_rd_addr,
     output logic [15:0] wb_wr_data_out,
     output logic        wb_reg_write_out,
+    output logic [3:0]  wb_rd_addr_out,
     // Outputs for hazard unit monitoring
     output logic        pc_stall_out,
     output logic        if_id_stall_out,
@@ -230,6 +231,7 @@ module cpu_top (
     // Hook up outputs for inspection
     assign wb_wr_data_out = wb_wr_data;
     assign wb_reg_write_out = wb_reg_write;
+    assign wb_rd_addr_out = wb_wr_addr;
     
     // --- Hazard Unit ---
     hazard_unit hazard_unit_inst (
