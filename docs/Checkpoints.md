@@ -9,7 +9,7 @@
     
 - [X] **Checkpoint 2:** Add `SHL` and `SHR` logic to `alu.sv`.
     
-- [ ] **Checkpoint 3:** Create `reg_file.sv` (16x16) using Logic Elements (Flip-Flops).
+- [X] **Checkpoint 3:** Create `reg_file.sv` (16x16) using Logic Elements (Flip-Flops).
     
 - [ ] **Checkpoint 4:** Create `segment_regs.sv` (CS/DS) with MMIO write logic.
     
