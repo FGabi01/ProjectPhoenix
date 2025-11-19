@@ -143,15 +143,15 @@ module sdram_controller (
             end
             S_READ_WAIT: begin
                 {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_READ;
-                sdram_a[COL_BITS-1:0] = col_addr;
+                sdram_a = {4'b0, col_addr};
             end
             S_WRITE_WAIT: begin
                 {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_WRITE;
-                sdram_a[COL_BITS-1:0] = col_addr;
+                sdram_a = {4'b0, col_addr};
             end
             S_PRECHARGE_WAIT: begin
                 {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_PRECHARGE;
-                sdram_a[10] = 1'b1; // Precharge all
+                sdram_a = 12'h400; // A10=1 to precharge all banks
             end
         endcase
     end
