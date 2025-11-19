@@ -7,7 +7,7 @@
 
 - [X] **Checkpoint 1:** Implement `alu.sv` (ADD, SUB, AND, OR, XOR, INV, Flags).
     
-- [ ] **Checkpoint 2:** Add `SHL` and `SHR` logic to `alu.sv`.
+- [X] **Checkpoint 2:** Add `SHL` and `SHR` logic to `alu.sv`.
     
 - [ ] **Checkpoint 3:** Create `reg_file.sv` (16x16) using Logic Elements (Flip-Flops).
     

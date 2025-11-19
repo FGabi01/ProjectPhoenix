@@ -30,6 +30,8 @@ module tb_alu;
     localparam OP_OR  = 4'b1001;
     localparam OP_XOR = 4'b1010;
     localparam OP_INV = 4'b1011;
+    localparam OP_SHR = 4'b1100;
+    localparam OP_SHL = 4'b1101;
 
     initial begin
         $display("--- Starting ALU Testbench ---");
@@ -82,6 +84,17 @@ module tb_alu;
         $display("\nTesting CPY...");
         a_in = 16'h1234; b_in = 16'hABCD; op_in = OP_CPY; #10;
         $display("CPY: result = 0x%h, Flags: %b", result_out, flags_out);
+
+        // --- Test Shifts ---
+        $display("\nTesting SHIFTS...");
+        a_in = 16'h0001; imm_in = 4'd4; op_in = OP_SHL; #10;
+        $display("SHL: 0x%h << %d = 0x%h, Flags: %b", a_in, imm_in, result_out, flags_out);
+        a_in = 16'h0001; imm_in = 4'd8; op_in = OP_SHL; #10;
+        $display("SHL: 0x%h << %d = 0x%h, Flags: %b", a_in, imm_in, result_out, flags_out);
+        a_in = 16'h0001; imm_in = 4'd12; op_in = OP_SHL; #10;
+        $display("SHL: 0x%h << %d = 0x%h, Flags: %b", a_in, imm_in, result_out, flags_out);
+        a_in = 16'hF000; imm_in = 4'd4; op_in = OP_SHR; #10;
+        $display("SHR: 0x%h >> %d = 0x%h, Flags: %b", a_in, imm_in, result_out, flags_out);
         
         $display("\n--- Testbench Finished ---");
         $finish;
