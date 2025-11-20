@@ -82,8 +82,8 @@ module tb_cpu_pipeline;
         reset = 0;
         
         // Wait for the illegal instruction at address 0x01 to reach the decode stage.
-        // This happens when the PC in the decode stage (id_pc) is 0x01.
-        wait (id_pc == 16'h0001);
+        // This happens when the PC in the decode stage (id_pc_out) is 0x01.
+        wait (id_pc_out == 16'h0001);
         @(posedge clk);
         
         $display("\nChecking flush signals at t=%0t ps...", $time);

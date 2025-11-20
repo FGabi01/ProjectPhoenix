@@ -21,14 +21,11 @@ module alu (
     localparam OP_SHL = 4'b1101;
 
     // Internal wires for clarity
-    logic [16:0] sum;
     logic        carry_out;
     logic        overflow;
     logic        negative;
     logic        zero;
 
-    assign sum = {1'b0, a} + {1'b0, b}; // For ADD carry
-    
     always_comb begin
         // Default values
         result = 16'h0000;
@@ -43,8 +40,9 @@ module alu (
                 overflow = 1'b0;
             end
             OP_ADD: begin
-                result = a + b;
-                carry_out = sum[16];
+                logic [16:0] sum_internal = {1'b0, a} + {1'b0, b};
+                result = sum_internal[15:0];
+                carry_out = sum_internal[16];
                 overflow = (a[15] & b[15] & ~result[15]) | (~a[15] & ~b[15] & result[15]);
             end
             OP_SUB: begin
