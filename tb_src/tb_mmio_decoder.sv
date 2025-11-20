@@ -2,15 +2,15 @@
 
 module tb_mmio_decoder;
 
-    reg  [15:0] addr;
+    logic [15:0] addr;
     wire        leds_cs, keys_cs, switches_cs, buzzer_cs, uart_cs, seven_seg_cs, ps2_cs, segment_regs_cs;
 
     mmio_decoder dut(.*);
 
     task check_cs(
         input [15:0] test_addr,
-        input        exp_leds, exp_keys, exp_switches, exp_buzzer, 
-        input        exp_uart, exp_7seg, exp_ps2, exp_seg_regs
+        input        exp_leds, exp_keys, exp_switches, exp_buzzer,
+                     exp_uart, exp_7seg, exp_ps2, exp_seg_regs
     );
         logic error = 0;
         addr = test_addr;
