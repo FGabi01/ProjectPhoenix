@@ -5,7 +5,7 @@ module cpu_top (
     input  logic reset,
 
     // MMIO
-    output logic [3:0]  leds_out,
+    output logic [3:0]  leds,
     output logic        uart_tx_out,
     input  logic        uart_rx_in,
 
@@ -16,6 +16,7 @@ module cpu_top (
     output logic        sdram_ras_n,
     output logic        sdram_cas_n,
     output logic        sdram_we_n,
+	 output logic [1:0]  sdram_dqm,
     output logic [1:0]  sdram_ba,
     output logic [11:0] sdram_a,
     inout  wire  [15:0] sdram_dq
@@ -33,13 +34,13 @@ module cpu_top (
 
         // The entire CPU and SDRAM controller will be driven by the 133MHz clock.
         // The reset signal is gated with the PLL lock signal.
-        assign controller_reset = reset || !pll_locked;
+        assign controller_reset = ~reset || !pll_locked;
 
         // This is the PLL IP core generated from the Quartus IP Catalog.
         // It takes the 50MHz `clk` and produces a 133MHz clock (c0)
         // and a phase-shifted 133MHz clock for the SDRAM (c1).
         pll pll_inst (
-            .areset ( reset ),
+            .areset ( ~reset ),
             .inclk0 ( clk ),
             .c0     ( clk_133 ),
             .c1     ( clk_sdram ),
@@ -272,7 +273,7 @@ module cpu_top (
         else if (leds_cs && mmio_write_req)
             leds_reg <= mmio_write_data[3:0];
     end
-    assign leds_out = leds_reg;
+    assign leds = leds_reg;
 
     // --- UART Transmitter ---
     // Note: Parameter is calculated for 133MHz clock (133e6 / 115200 = 1154).
@@ -292,7 +293,7 @@ module cpu_top (
         .reset(controller_reset),
         .rx_serial_in(uart_rx_in),
         .rx_data_out(uart_rx_data),
-        .rx_data_valid_out(uart_rx_data_valid)
+        .rx_data_valid(uart_rx_data_valid)
     );
 
     // --- MMIO Read Data Mux ---
@@ -383,6 +384,7 @@ module cpu_top (
         .sdram_ras_n(sdram_ras_n),
         .sdram_cas_n(sdram_cas_n),
         .sdram_we_n(sdram_we_n),
+		  .sdram_dqm(sdram_dqm),
         .sdram_ba(sdram_ba),
         .sdram_a(sdram_a),
         .sdram_dq(sdram_dq)
