@@ -13,8 +13,8 @@ module boot_rom (
             8'h01: data_out = 16'h5000; // Invalid Opcode (0x5)
             8'h02: data_out = 16'h4E12; // ADDAL R1, R2 (Should be flushed)
             
-            // Exception handler at 0xFFFE
-            16'hFFFE: data_out = 16'h0000; // HLT
+            // Exception handler at 0xFFFE (masked to 8 bits for boot ROM)
+            8'hFE: data_out = 16'h0000; // HLT
             
             default: data_out = 16'h0000; // HLT
         endcase
