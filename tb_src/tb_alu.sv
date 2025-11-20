@@ -32,6 +32,7 @@ module tb_alu;
     localparam OP_INV = 4'b1011;
     localparam OP_SHR = 4'b1100;
     localparam OP_SHL = 4'b1101;
+    localparam OP_LDI = 4'b1111;
 
     initial begin
         $display("--- Starting ALU Testbench ---");
@@ -95,6 +96,16 @@ module tb_alu;
         $display("SHL: 0x%h << %d = 0x%h, Flags: %b", a_in, imm_in, result_out, flags_out);
         a_in = 16'hF000; imm_in = 4'd4; op_in = OP_SHR; #10;
         $display("SHR: 0x%h >> %d = 0x%h, Flags: %b", a_in, imm_in, result_out, flags_out);
+        
+        // --- Test LDI ---
+        $display("\nTesting LDI...");
+        a_in = 16'h1000; b_in = 16'h0F00; op_in = OP_LDI; #10;
+        $display("LDI: 0x%h + 0x%h = 0x%h, Flags: %b", a_in, b_in, result_out, flags_out);
+        // Test that flags are not set on overflow/carry
+        a_in = 16'h7FFF; b_in = 16'h0001; op_in = OP_LDI; #10;
+        $display("LDI (No Overflow): 0x%h + 0x%h = 0x%h, Flags: %b", a_in, b_in, result_out, flags_out);
+        a_in = 16'hFFFF; b_in = 16'h0001; op_in = OP_LDI; #10;
+        $display("LDI (No Carry): 0x%h + 0x%h = 0x%h, Flags: %b", a_in, b_in, result_out, flags_out);
         
         $display("\n--- Testbench Finished ---");
         $finish;
