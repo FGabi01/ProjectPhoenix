@@ -269,11 +269,20 @@ module cpu_top (
     // --- LED Register ---
     always_ff @(posedge clk_133 or posedge controller_reset) begin
         if (controller_reset)
-            leds_reg <= 4'hF; // Default to HIGH (OFF) for active-low LEDs.
+            leds_reg <= 4'b1111; // Default to HIGH (OFF) for active-low LEDs.
         else if (leds_cs && mmio_write_req)
-            leds_reg <= mmio_write_data[3:0];
+            leds_reg <= mmio_write_data[2:0];
     end
-    assign leds = leds_reg;
+	 
+	 logic [26:0] heartbeat_counter;
+    always_ff @(posedge clk_133) begin
+        heartbeat_counter <= heartbeat_counter + 1;
+    end
+	 
+	 assign leds[3] = heartbeat_counter[26];
+	 assign leds[2] = ~sdram_to_cache_wait_request;
+	 assign leds[0] = ~pll_locked;
+	 assign leds[1] = controller_reset;
 
     // --- UART Transmitter ---
     // Note: Parameter is calculated for 133MHz clock (133e6 / 115200 = 1154).

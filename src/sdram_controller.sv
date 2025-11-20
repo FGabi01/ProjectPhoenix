@@ -21,7 +21,7 @@ module sdram_controller (
     output logic        sdram_ras_n,
     output logic        sdram_cas_n,
     output logic        sdram_we_n,
-    output logic [1:0]  sdram_dqm,      // Added DQM
+    output logic [1:0]  sdram_dqm,
     output logic [1:0]  sdram_ba,
     output logic [11:0] sdram_a,
     inout  wire  [15:0] sdram_dq
