@@ -81,7 +81,7 @@ module decoder (
         illegal_op_exception = 1'b0;
 
         case (opcode)
-            OP_CPY, OP_ADD, OP_SUB, OP_AND, OP_OR, OP_XOR, OP_INV, OP_MUL: begin
+            OP_CPY, OP_ADD, OP_SUB, OP_AND, OP_OR, OP_XOR, OP_INV, OP_MUL, OP_DIV: begin
                 reg_write = cond_met;
                 alu_op    = opcode;
             end
