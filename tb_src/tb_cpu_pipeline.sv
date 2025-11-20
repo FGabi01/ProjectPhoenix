@@ -67,16 +67,16 @@ module tb_cpu_pipeline;
         #7; // De-assert reset between clock edges for stability
         reset = 0;
         
-        // The ADD instruction reaches the Writeback stage during cycle 7.
-        // We advance to the middle of that cycle to check the WB signals.
-        repeat (6) @(posedge clk); // Advances to t=70ns (start of cycle 7)
-        @(negedge clk);            // Advances to t=75ns (middle of cycle 7)
+        // The LDRAL instruction result should be in the WB stage on cycle 21
+        // after accounting for SDRAM stalls from STRAL and LDRAL.
+        repeat (20) @(posedge clk);
+        @(negedge clk);
         
         $display("\nChecking results at t=%0t ps...", $time);
-        if (wb_reg_write_out && (wb_rd_addr_out == 4'd1) && (wb_wr_data_out == 16'd15)) begin
-            $display("[SUCCESS] Test Passed: ADD instruction correctly wrote 15 to R1.");
+        if (wb_reg_write_out && (wb_rd_addr_out == 4'd4) && (wb_wr_data_out == 16'h42)) begin
+            $display("[SUCCESS] Test Passed: LDRAL instruction correctly wrote 0x42 to R4.");
         end else begin
-            $display("[FAILURE] Test Failed: Expected R1 to be written with 15.");
+            $display("[FAILURE] Test Failed: Expected R4 to be written with 0x42.");
             $display("          Got: Addr=%d, Data=%d (0x%h), WriteEnable=%b",
                      wb_rd_addr_out, wb_wr_data_out, wb_wr_data_out, wb_reg_write_out);
         end
