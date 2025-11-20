@@ -1,0 +1,60 @@
+// File: src/jtag_sdram_tester.sv
+`timescale 1ns / 1ps
+
+module jtag_sdram_tester (
+    // System inputs
+    input  logic        clk_50,    // Assuming a 50MHz clock input
+    input  logic        reset_n,   // Assuming an active-low reset button
+
+    // SDRAM Physical Interface
+    output logic        sdram_clk,
+    output logic        sdram_cke,
+    output logic        sdram_cs_n,
+    output logic        sdram_ras_n,
+    output logic        sdram_cas_n,
+    output logic        sdram_we_n,
+    output logic [1:0]  sdram_ba,
+    output logic [11:0] sdram_a,
+    inout  wire  [15:0] sdram_dq
+);
+
+    // --- JTAG controllable signals ---
+    // In Quartus, these signals will be connected to the "sources"
+    // port of the "In-System Sources and Probes" IP core.
+    logic [23:0] jtag_addr;
+    logic        jtag_read_req;
+    logic        jtag_write_req;
+    logic [15:0] jtag_write_data;
+
+    // --- JTAG observable signals ---
+    // These signals will be connected to the "probes" port of the
+    // "In-System Sources and Probes" IP core.
+    wire  [15:0] jtag_read_data;
+    wire         jtag_wait_request;
+
+    // Instantiate the SDRAM controller
+    sdram_controller dut (
+        .clk          (clk_50),
+        .reset        (~reset_n), // Controller uses active-high reset
+
+        // Connect to JTAG signals
+        .addr         (jtag_addr),
+        .read_req     (jtag_read_req),
+        .write_req    (jtag_write_req),
+        .write_data   (jtag_write_data),
+        .read_data    (jtag_read_data),
+        .wait_request (jtag_wait_request),
+
+        // Pass through to physical SDRAM pins
+        .sdram_clk    (sdram_clk),
+        .sdram_cke    (sdram_cke),
+        .sdram_cs_n   (sdram_cs_n),
+        .sdram_ras_n  (sdram_ras_n),
+        .sdram_cas_n  (sdram_cas_n),
+        .sdram_we_n   (sdram_we_n),
+        .sdram_ba     (sdram_ba),
+        .sdram_a      (sdram_a),
+        .sdram_dq     (sdram_dq)
+    );
+
+endmodule

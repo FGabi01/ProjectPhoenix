@@ -1,50 +1,42 @@
+// File: src/sdram_controller.sv
 `timescale 1ns / 1ps
 
-// Simplified SDRAM controller, focused on state machine and command generation.
-// Based on typical values for a 100MHz SDRAM.
 module sdram_controller (
-    input  logic        clk,
+    input  logic        clk,            // System Clock (133MHz) - Logic
+    input  logic        clk_sdram,      // Phase Shifted Clock - Pin Driver
     input  logic        reset,
 
-    // CPU Interface
+    // CPU/Cache Interface
     input  logic [23:0] addr,
     input  logic        read_req,
     input  logic        write_req,
     input  logic [15:0] write_data,
     output logic [15:0] read_data,
-    output logic        wait_request,
+    output logic        wait_request,   
 
     // SDRAM Physical Interface
-    output logic        sdram_clk,
+    output logic        sdram_clk,      
     output logic        sdram_cke,
     output logic        sdram_cs_n,
     output logic        sdram_ras_n,
     output logic        sdram_cas_n,
     output logic        sdram_we_n,
+    output logic [1:0]  sdram_dqm,      // Added DQM
     output logic [1:0]  sdram_ba,
     output logic [11:0] sdram_a,
     inout  wire  [15:0] sdram_dq
 );
 
-    // SDRAM parameters (64Mbit, 4 banks, 16-bit wide)
-    localparam ROW_BITS = 12;
-    localparam COL_BITS = 8;
-    localparam BANK_BITS = 2;
+    // SDRAM Timing Parameters (133MHz / 7.5ns)
+    localparam T_INIT_WAIT = 27000; 
+    localparam T_RP        = 3;        
+    localparam T_RFC       = 9;       
+    localparam T_RCD       = 3;       
+    localparam T_CAS       = 3;       
+    localparam T_WR        = 2;        
+    localparam T_REFRESH   = 2000; // Refresh every ~15us
 
-    // Timing parameters (in clock cycles @ 100MHz)
-`ifdef SIMULATION
-    localparam T_INIT_WAIT = 10; // Shorten for simulation
-`else
-    localparam T_INIT_WAIT = 20000; // 200us
-`endif
-    localparam T_RFC       = 7;
-    localparam T_RP        = 2;
-    localparam T_RCD       = 2;
-    localparam T_CAS       = 2;
-    localparam T_WR        = 2; // Write Recovery time
-    localparam T_REFRESH   = 780; // ~7.8us
-
-    // SDRAM Commands
+    // Commands {CS_N, RAS_N, CAS_N, WE_N}
     localparam CMD_NOP           = 4'b0111;
     localparam CMD_ACTIVE        = 4'b0011;
     localparam CMD_READ          = 4'b0101;
@@ -53,128 +45,200 @@ module sdram_controller (
     localparam CMD_AUTO_REFRESH  = 4'b0001;
     localparam CMD_LOAD_MODE_REG = 4'b0000;
 
+    // State Definitions
     typedef enum logic [3:0] {
         S_INIT_WAIT, S_INIT_PRECHARGE, S_INIT_REFRESH, S_INIT_SET_MODE,
         S_IDLE, S_ACTIVATE, S_READ_WAIT, S_WRITE_CMD, S_WRITE_WAIT, S_PRECHARGE_WAIT
     } state_t;
-    
+
     state_t state;
     logic [15:0] timer;
-    logic [2:0] refresh_count;
+    logic [3:0]  refresh_count;
     
+    // Data Path Registers
     logic [15:0] write_data_reg;
     logic [15:0] read_data_reg;
     logic        is_read_op_reg;
-    logic [BANK_BITS-1:0] bank_addr_reg;
-    logic [ROW_BITS-1:0]  row_addr_reg;
-    logic [COL_BITS-1:0]  col_addr_reg;
-    
-    // Decode address
-    logic [BANK_BITS-1:0] bank_addr = addr[COL_BITS + ROW_BITS +: BANK_BITS];
-    logic [ROW_BITS-1:0]  row_addr  = addr[COL_BITS +: ROW_BITS];
-    logic [COL_BITS-1:0]  col_addr  = addr[0 +: COL_BITS];
+    logic        dq_output_enable; // Controls Tristate
 
-    // Assign physical SDRAM clock and CKE
-    assign sdram_clk = clk;
+    // Address Parsing
+    logic [1:0]  bank_addr;
+    logic [11:0] row_addr;
+    logic [7:0]  col_addr;
+
+    assign bank_addr = addr[23:22]; // Simplified for example (adjust based on your map)
+    assign row_addr  = addr[21:10];
+    assign col_addr  = addr[9:0]; // Using lower bits for col
+
+    // --- Physical Output Assignments ---
+    // 1. Clock passed through from PLL c1
+    assign sdram_clk = clk_sdram;
+    // 2. CKE always high
     assign sdram_cke = 1'b1;
-
-    // Data bus handling
-    assign sdram_dq = (state == S_WRITE_CMD) ? write_data_reg : 16'hZZZZ;
+    // 3. DQM always low (active) to enable data
+    assign sdram_dqm = 2'b00;
+    // 4. Tristate DQ bus
+    assign sdram_dq  = dq_output_enable ? write_data_reg : 16'hZZZZ;
+    // 5. Read Data Output
     assign read_data = read_data_reg;
-    
+    // 6. Wait Request (Combinational for immediate backpressure)
+    assign wait_request = (state != S_IDLE);
+
+    // --- Registered Command/Control Logic ---
     always_ff @(posedge clk or posedge reset) begin
         if (reset) begin
             state <= S_INIT_WAIT;
             timer <= 0;
             refresh_count <= 0;
-            read_data_reg <= 16'h0;
-        end else begin
-            timer <= timer + 1;
+            read_data_reg <= 0;
+            write_data_reg <= 0;
+            dq_output_enable <= 0;
             
+            // Reset Outputs to NOP
+            {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} <= CMD_NOP;
+            sdram_ba <= 0;
+            sdram_a  <= 0;
+        end else begin
+            // Default: Maintain NOP on outputs to create command pulses
+            {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} <= CMD_NOP;
+            
+            timer <= timer + 1;
+
             case(state)
-                S_INIT_WAIT: if (timer == T_INIT_WAIT) begin state <= S_INIT_PRECHARGE; timer <= 0; end
-                S_INIT_PRECHARGE: if (timer == T_RP) begin state <= S_INIT_REFRESH; refresh_count <= 0; timer <= 0; end
-                S_INIT_REFRESH: if (timer == T_RFC) begin
-                    timer <= 0;
-                    if (refresh_count == 7) state <= S_INIT_SET_MODE;
-                    else begin state <= S_INIT_REFRESH; refresh_count <= refresh_count + 1; end
-                end
-                S_INIT_SET_MODE: if (timer == 2) begin state <= S_IDLE; timer <= 0; end
-                S_IDLE: begin
-                    if (read_req || write_req) begin
-                        state <= S_ACTIVATE;
+                // ---------------------------------------------------------
+                // Initialization
+                // ---------------------------------------------------------
+                S_INIT_WAIT: begin
+                    if (timer >= T_INIT_WAIT) begin 
+                        state <= S_INIT_PRECHARGE;
                         timer <= 0;
-                        write_data_reg <= write_data;
-                        is_read_op_reg <= read_req;
-                        bank_addr_reg  <= bank_addr;
-                        row_addr_reg   <= row_addr;
-                        col_addr_reg   <= col_addr;
+                        // Issue Precharge Command on transition
+                        {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} <= CMD_PRECHARGE;
+                        sdram_a[10] <= 1'b1; // All Banks
                     end
                 end
-                S_ACTIVATE: if (timer == T_RCD) begin
-                    timer <= 0;
-                    if (is_read_op_reg) state <= S_READ_WAIT;
-                    else state <= S_WRITE_CMD;
+
+                S_INIT_PRECHARGE: begin
+                    if (timer >= T_RP) begin 
+                        state <= S_INIT_REFRESH;
+                        refresh_count <= 0; 
+                        timer <= 0;
+                        // Issue Refresh Command on transition
+                        {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} <= CMD_AUTO_REFRESH;
+                    end
                 end
-                S_READ_WAIT: if (timer == T_CAS) begin
-                    read_data_reg <= sdram_dq;
-                    state <= S_PRECHARGE_WAIT;
-                    timer <= 0;
+
+                S_INIT_REFRESH: begin
+                    if (timer >= T_RFC) begin
+                        if (refresh_count == 8) begin
+                            state <= S_INIT_SET_MODE;
+                            timer <= 0;
+                            // Issue Mode Set Command
+                            {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} <= CMD_LOAD_MODE_REG;
+                            // CAS=3, Burst=1, Sequential
+                            sdram_a <= 12'b000_0_00_011_0_000; 
+                        end else begin
+                            refresh_count <= refresh_count + 1;
+                            timer <= 0;
+                            // Issue Refresh Command (Repeat)
+                            {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} <= CMD_AUTO_REFRESH;
+                        end
+                    end
                 end
+
+                S_INIT_SET_MODE: begin
+                    if (timer >= 2) begin // tMRD
+                        state <= S_IDLE;
+                        timer <= 0;
+                    end
+                end
+
+                // ---------------------------------------------------------
+                // Normal Operation
+                // ---------------------------------------------------------
+                S_IDLE: begin
+                    // Refresh Priority
+                    if (timer >= T_REFRESH) begin
+                        state <= S_INIT_REFRESH;
+                        refresh_count <= 8; // Do 1 refresh
+                        timer <= 0;
+                        {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} <= CMD_AUTO_REFRESH;
+                    end 
+                    // Read/Write Request
+                    else if (read_req || write_req) begin
+                        state <= S_ACTIVATE;
+                        timer <= 0;
+                        is_read_op_reg <= read_req;
+                        write_data_reg <= write_data;
+                        
+                        // Issue ACTIVATE Command
+                        {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} <= CMD_ACTIVE;
+                        sdram_ba <= bank_addr;
+                        sdram_a  <= row_addr;
+                    end
+                end
+
+                S_ACTIVATE: begin
+                    if (timer >= T_RCD) begin
+                        timer <= 0;
+                        sdram_ba <= bank_addr;
+                        // Column Addr + A10 Low (No Auto-Precharge)
+                        sdram_a  <= {4'b0, col_addr}; 
+                        sdram_a[10] <= 1'b0; 
+
+                        if (is_read_op_reg) begin
+                            state <= S_READ_WAIT;
+                            // Issue READ Command
+                            {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} <= CMD_READ;
+                        end else begin
+                            state <= S_WRITE_CMD;
+                            // Issue WRITE Command
+                            {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} <= CMD_WRITE;
+                            dq_output_enable <= 1'b1; // Enable Output Bus
+                        end
+                    end
+                end
+
+                S_READ_WAIT: begin
+                    // Wait for CAS Latency (CL=3)
+                    // Data available on pin 1 cycle before we register it? 
+                    // Simple: Wait CL, then capture.
+                    if (timer >= T_CAS) begin
+                        read_data_reg <= sdram_dq; // Capture Data
+                        state <= S_PRECHARGE_WAIT;
+                        timer <= 0;
+                        // Issue PRECHARGE Command
+                        {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} <= CMD_PRECHARGE;
+                        sdram_a[10] <= 1'b0; // Single bank
+                    end
+                end
+
                 S_WRITE_CMD: begin
+                    // Write command was pulsed in previous state transition.
+                    // We just hold here to ensure Data is driven long enough.
                     state <= S_WRITE_WAIT;
                     timer <= 0;
                 end
-                S_WRITE_WAIT: if (timer == T_WR) begin
-                    state <= S_PRECHARGE_WAIT;
-                    timer <= 0;
+
+                S_WRITE_WAIT: begin
+                    if (timer >= T_WR) begin
+                        state <= S_PRECHARGE_WAIT;
+                        timer <= 0;
+                        dq_output_enable <= 1'b0; // Turn off Tri-state
+                        // Issue PRECHARGE Command
+                        {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} <= CMD_PRECHARGE;
+                        sdram_a[10] <= 1'b0;
+                    end
                 end
-                S_PRECHARGE_WAIT: if (timer == T_RP) begin
-                    state <= S_IDLE;
-                    timer <= 0;
+
+                S_PRECHARGE_WAIT: begin
+                    if (timer >= T_RP) begin
+                        state <= S_IDLE;
+                        timer <= 0;
+                    end
                 end
             endcase
         end
     end
-    
-    always_comb begin
-        {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_NOP;
-        sdram_ba = 2'b0;
-        sdram_a = 12'b0;
-        wait_request = 1'b1;
-        
-        case(state)
-            S_INIT_PRECHARGE: {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_PRECHARGE;
-            S_INIT_REFRESH: {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_AUTO_REFRESH;
-            S_INIT_SET_MODE: begin
-                {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_LOAD_MODE_REG;
-                // Mode: Burst=1, CAS=2
-                sdram_a = 12'b000000100000;
-            end
-            S_IDLE: wait_request = 1'b0;
-            S_ACTIVATE: begin
-                {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_ACTIVE;
-                sdram_ba = bank_addr_reg;
-                sdram_a = row_addr_reg;
-            end
-            S_READ_WAIT: begin
-                {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_READ;
-                sdram_ba = bank_addr_reg;
-                sdram_a = {4'b0, col_addr_reg};
-            end
-            S_WRITE_CMD: begin
-                {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_WRITE;
-                sdram_ba = bank_addr_reg;
-                sdram_a = {4'b0, col_addr_reg};
-            end
-            S_WRITE_WAIT: begin
-                // This state is for write recovery time (tWR). No command is issued.
-                {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_NOP;
-            end
-            S_PRECHARGE_WAIT: begin
-                {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_PRECHARGE;
-                sdram_a = 12'h400; // A10=1 to precharge all banks
-            end
-        endcase
-    end
+
 endmodule
