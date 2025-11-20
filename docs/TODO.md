@@ -40,3 +40,8 @@
 
 ## Phase 8: ISA Finalization
 - [X] Fully implement `DIV` instruction in ALU.
+
+## Phase 9: Finalization & Synthesis
+- [ ] Synthesize the final design for the target FPGA.
+- [ ] Develop a comprehensive test bootrom for hardware validation.
+- [ ] Write the final bootrom with a defined application.

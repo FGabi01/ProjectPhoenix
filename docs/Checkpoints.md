@@ -58,3 +58,8 @@
 
 ## Phase 8: ISA Finalization
 - [X] **Checkpoint 20:** Fully implement `DIV` instruction in ALU.
+
+## Phase 9: Finalization & Synthesis
+- [ ] **Checkpoint 21:** Synthesize the design and generate a bitstream.
+- [ ] **Checkpoint 22:** Develop and validate a test bootrom in simulation and hardware.
+- [ ] **Checkpoint 23:** Develop the final bootloader application.
