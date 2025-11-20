@@ -49,7 +49,7 @@
     
 
 ## Phase 6: System Boot & Integration
-- [ ] **Checkpoint 16:** Implement `mmio_decoder.sv` to route peripheral access based on ISA.
+- [X] **Checkpoint 16:** Implement `mmio_decoder.sv` to route peripheral access based on ISA.
 - [X] **Checkpoint 17:** Create `boot_rom.sv` with a basic bootloader.
 - [X] **Checkpoint 18:** Integrate all components in `top.sv` with pin assignments.
 
