@@ -3,9 +3,13 @@
 module cpu_top (
     input  logic clk,
     input  logic reset,
+    input  logic [3:0]  key_in,
+    input  logic [3:0]  switch_in,
 
     // MMIO
     output logic [3:0]  leds,
+    output logic [3:0]  seven_seg_anodes,
+    output logic [7:0]  seven_seg_segments,
     output logic        uart_tx_out,
     input  logic        uart_rx_in,
 
@@ -111,6 +115,8 @@ module cpu_top (
     logic [15:0] sdram_to_cache_read_data;
     logic        sdram_to_cache_wait_request;
     logic        mem_stall;
+    logic        cpu_is_halted;
+    logic        pipeline_stall;
     logic        final_pc_stall, final_if_id_stall, final_id_ex_flush;
     
     // --- MMIO Peripherals ---
@@ -189,7 +195,7 @@ module cpu_top (
 
     // --- ID/EX Register ---
     id_ex_reg id_ex_reg_inst (
-        .clk(clk_133), .reset(controller_reset), .stall_in(mem_stall), .flush_in(final_id_ex_flush),
+        .clk(clk_133), .reset(controller_reset), .stall_in(pipeline_stall), .flush_in(final_id_ex_flush),
         .pc_in(id_pc), .rd_data_a_in(dec_rd_data_a_out), .rd_data_b_in(dec_rd_data_b_out),
         .rd_addr_in(dec_rd_addr_out), .rs_addr_in(dec_rs_addr_out),
         .imm4_shamt_in(dec_imm4_shamt_out), .imm4_ldi_in(dec_imm4_ldi_out), .shamt_ldi_in(dec_shamt_ldi_out),
@@ -218,7 +224,7 @@ module cpu_top (
 
     // --- EX/MEM Register ---
     ex_mem_reg ex_mem_reg_inst (
-        .clk(clk_133), .reset(controller_reset), .stall_in(mem_stall),
+        .clk(clk_133), .reset(controller_reset), .stall_in(pipeline_stall),
         .reg_write_in(ex_mem_reg_write), .mem_write_in(ex_mem_mem_write), .mem_read_in(ex_mem_mem_read), .mem_to_reg_in(ex_mem_mem_to_reg),
         .alu_result_in(ex_alu_result), .flags_in(ex_flags), .store_data_in(ex_store_data), .rd_addr_in(ex_rd_addr),
         .reg_write_out(mem_reg_write), .mem_write_out(mem_mem_write), .mem_read_out(mem_mem_read), .mem_to_reg_out(mem_mem_to_reg),
@@ -271,18 +277,9 @@ module cpu_top (
         if (controller_reset)
             leds_reg <= 4'b1111; // Default to HIGH (OFF) for active-low LEDs.
         else if (leds_cs && mmio_write_req)
-            leds_reg <= mmio_write_data[2:0];
+            leds_reg <= mmio_write_data[3:0];
     end
-	 
-	 logic [26:0] heartbeat_counter;
-    always_ff @(posedge clk_133) begin
-        heartbeat_counter <= heartbeat_counter + 1;
-    end
-	 
-	 assign leds[3] = heartbeat_counter[26];
-	 assign leds[2] = ~sdram_to_cache_wait_request;
-	 assign leds[0] = ~pll_locked;
-	 assign leds[1] = controller_reset;
+    assign leds = leds_reg;
 
     // --- UART Transmitter ---
     // Note: Parameter is calculated for 133MHz clock (133e6 / 115200 = 1154).
@@ -302,7 +299,7 @@ module cpu_top (
         .reset(controller_reset),
         .rx_serial_in(uart_rx_in),
         .rx_data_out(uart_rx_data),
-        .rx_data_valid(uart_rx_data_valid)
+        .rx_data_valid_out(uart_rx_data_valid)
     );
 
     // --- MMIO Read Data Mux ---
@@ -399,13 +396,39 @@ module cpu_top (
         .sdram_dq(sdram_dq)
     );
 
+    //========================================================================
+    //== DEBUG AND STALL LOGIC
+    //========================================================================
+    logic step_key_pulse;
+    logic run_mode;
+
+    debouncer step_key_debouncer (
+        .clk(clk_133),
+        .reset(controller_reset),
+        .noisy_in(~key_in[0]), // Keys are active low
+        .edge_out(step_key_pulse)
+    );
+    
+    // RUN/STEP mode is controlled by SW0. OFF=RUN, ON=STEP
+    assign run_mode = ~switch_in[0];
+    
+    // The CPU is halted if we are in STEP mode and there is no step pulse
+    assign cpu_is_halted = !run_mode && !step_key_pulse;
+
+    display_multiplexer display_mux_inst (
+        .clk(clk_133),
+        .data_in(id_instr), // Display instruction from ID stage
+        .dot_on(4'b0000),   // Dots are off
+        .segments(seven_seg_segments),
+        .anodes(seven_seg_anodes)
+    );
+    
     // --- Stall Logic ---
-    // Stall MEM stage if it's accessing memory and cache is busy. Since MEM has priority, 
-    // it only stalls on cache waits, not arbitration.
     assign mem_stall = mem_access && cache_wait_request;
-    assign final_pc_stall    = pc_stall | mem_stall;
-    assign final_if_id_stall = if_id_stall | mem_stall;
-    assign final_id_ex_flush = id_ex_flush & !mem_stall;
+    assign pipeline_stall = mem_stall | cpu_is_halted;
+    assign final_pc_stall    = pc_stall | pipeline_stall;
+    assign final_if_id_stall = if_id_stall | pipeline_stall;
+    assign final_id_ex_flush = id_ex_flush & !pipeline_stall;
 
     // --- Writeback Logic ---
     assign wb_wr_data = wb_mem_to_reg ? wb_mem_read_data : wb_alu_result;
