@@ -9,7 +9,7 @@ module tb_mmio_decoder;
 
     task check_cs(
         input [15:0] test_addr,
-        input        exp_leds, exp_keys, exp_switches, exp_buzzer,
+        input logic  exp_leds, exp_keys, exp_switches, exp_buzzer,
                      exp_uart, exp_7seg, exp_ps2, exp_seg_regs
     );
         logic error = 0;
