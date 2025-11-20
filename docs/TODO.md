@@ -26,9 +26,13 @@
 ## Phase 5: External World
 - [X] Implement `sdram_controller.sv` & `tb_sdram.sv`.
 - [X] Create `l1_cache.sv` & `tb_cache.sv`.
+- [ ] Implement `uart_tx.sv` for serial transmission (115200 8N1).
+- [ ] Implement `uart_rx.sv` for serial reception (115200 8N1).
+- [ ] Create `tb_uart.sv` to test both modules.
 
 ## Phase 6: System Boot & Integration
 - [X] Create `boot_rom.sv` & `tb_boot_rom.sv`.
+- [ ] Implement `mmio_decoder.sv` to route peripheral access.
 - [X] Integrate all components in `top.sv` for synthesis.
 
 ## Phase 7: Interrupts & Exceptions

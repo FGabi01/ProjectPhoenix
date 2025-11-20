@@ -43,10 +43,15 @@
     
 - [X] **Checkpoint 13:** Create `l1_cache.sv` (Direct Mapped) and connect to SDRAM.
     
+- [ ] **Checkpoint 14:** Implement `uart_tx.sv` for serial transmission (115200 8N1).
+    
+- [ ] **Checkpoint 15:** Implement `uart_rx.sv` for serial reception (115200 8N1).
+    
 
 ## Phase 6: System Boot & Integration
-- [X] **Checkpoint 14:** Create `boot_rom.sv` with a basic bootloader.
-- [X] **Checkpoint 15:** Integrate all components in `top.sv` with pin assignments.
+- [ ] **Checkpoint 16:** Implement `mmio_decoder.sv` to route peripheral access based on ISA.
+- [X] **Checkpoint 17:** Create `boot_rom.sv` with a basic bootloader.
+- [X] **Checkpoint 18:** Integrate all components in `top.sv` with pin assignments.
 
 ## Phase 7: Interrupts & Exceptions
-- [ ] **Checkpoint 16:** Implement basic exception handling for illegal opcodes.
+- [ ] **Checkpoint 19:** Implement basic exception handling for illegal opcodes.
