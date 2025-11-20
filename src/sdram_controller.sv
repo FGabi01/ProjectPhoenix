@@ -55,7 +55,7 @@ module sdram_controller (
 
     typedef enum logic [3:0] {
         S_INIT_WAIT, S_INIT_PRECHARGE, S_INIT_REFRESH, S_INIT_SET_MODE,
-        S_IDLE, S_ACTIVATE, S_READ_WAIT, S_WRITE_WAIT, S_PRECHARGE_WAIT
+        S_IDLE, S_ACTIVATE, S_READ_WAIT, S_WRITE_CMD, S_WRITE_WAIT, S_PRECHARGE_WAIT
     } state_t;
     
     state_t state;
@@ -64,6 +64,9 @@ module sdram_controller (
     
     logic [15:0] write_data_reg;
     logic [15:0] read_data_reg;
+    logic        is_read_op_reg;
+    logic [BANK_BITS-1:0] bank_addr_reg;
+    logic [COL_BITS-1:0]  col_addr_reg;
     
     // Decode address
     logic [BANK_BITS-1:0] bank_addr = addr[COL_BITS + ROW_BITS +: BANK_BITS];
@@ -75,7 +78,7 @@ module sdram_controller (
     assign sdram_cke = 1'b1;
 
     // Data bus handling
-    assign sdram_dq = (state == S_WRITE_WAIT) ? write_data_reg : 16'hZZZZ;
+    assign sdram_dq = (state == S_WRITE_CMD) ? write_data_reg : 16'hZZZZ;
     assign read_data = read_data_reg;
     
     always_ff @(posedge clk or posedge reset) begin
@@ -101,16 +104,23 @@ module sdram_controller (
                         state <= S_ACTIVATE;
                         timer <= 0;
                         write_data_reg <= write_data;
+                        is_read_op_reg <= read_req;
+                        bank_addr_reg  <= bank_addr;
+                        col_addr_reg   <= col_addr;
                     end
                 end
                 S_ACTIVATE: if (timer == T_RCD) begin
                     timer <= 0;
-                    if (read_req) state <= S_READ_WAIT;
-                    else state <= S_WRITE_WAIT;
+                    if (is_read_op_reg) state <= S_READ_WAIT;
+                    else state <= S_WRITE_CMD;
                 end
                 S_READ_WAIT: if (timer == T_CAS) begin
                     read_data_reg <= sdram_dq;
                     state <= S_PRECHARGE_WAIT;
+                    timer <= 0;
+                end
+                S_WRITE_CMD: begin
+                    state <= S_WRITE_WAIT;
                     timer <= 0;
                 end
                 S_WRITE_WAIT: if (timer == T_WR) begin
@@ -147,11 +157,17 @@ module sdram_controller (
             end
             S_READ_WAIT: begin
                 {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_READ;
-                sdram_a = {4'b0, col_addr};
+                sdram_ba = bank_addr_reg;
+                sdram_a = {4'b0, col_addr_reg};
+            end
+            S_WRITE_CMD: begin
+                {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_WRITE;
+                sdram_ba = bank_addr_reg;
+                sdram_a = {4'b0, col_addr_reg};
             end
             S_WRITE_WAIT: begin
-                {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_WRITE;
-                sdram_a = {4'b0, col_addr};
+                // This state is for write recovery time (tWR). No command is issued.
+                {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_NOP;
             end
             S_PRECHARGE_WAIT: begin
                 {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_PRECHARGE;
