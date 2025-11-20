@@ -19,7 +19,7 @@ module tb_cpu_pipeline;
     wire [15:0] wb_wr_data_out;
     wire        wb_reg_write_out;
     wire [3:0]  wb_rd_addr_out;
-    wire        pc_stall_out, if_id_stall_out, id_ex_flush_out;
+    wire        pc_stall_out, if_id_stall_out, if_id_flush_out, id_ex_flush_out;
 
     // SDRAM physical interface wires (not used in this test)
     wire        sdram_clk, sdram_cke, sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n;
@@ -44,6 +44,7 @@ module tb_cpu_pipeline;
         .wb_rd_addr_out(wb_rd_addr_out),
         .pc_stall_out(pc_stall_out),
         .if_id_stall_out(if_id_stall_out),
+        .if_id_flush_out(if_id_flush_out),
         .id_ex_flush_out(id_ex_flush_out),
         // Connect SDRAM physical pins
         .sdram_clk(sdram_clk),
@@ -80,18 +81,26 @@ module tb_cpu_pipeline;
         #7; // De-assert reset between clock edges for stability
         reset = 0;
         
-        // The LDRAL instruction result should be in the WB stage after SDRAM init
-        // and memory access stalls are complete, around cycle 98.
-        repeat (97) @(posedge clk);
-        @(negedge clk);
+        // Wait for the illegal instruction at address 0x01 to reach the decode stage.
+        // This happens when the PC in the decode stage (id_pc) is 0x01.
+        wait (id_pc == 16'h0001);
+        @(posedge clk);
         
-        $display("\nChecking results at t=%0t ps...", $time);
-        if (wb_reg_write_out && (wb_rd_addr_out == 4'd4) && (wb_wr_data_out == 16'h42)) begin
-            $display("[SUCCESS] Test Passed: LDRAL instruction correctly wrote 0x42 to R4.");
+        $display("\nChecking flush signals at t=%0t ps...", $time);
+        if (if_id_flush_out && id_ex_flush_out) begin
+            $display("[SUCCESS] Flush signals correctly asserted on exception.");
         end else begin
-            $display("[FAILURE] Test Failed: Expected R4 to be written with 0x42.");
-            $display("          Got: Addr=%d, Data=%d (0x%h), WriteEnable=%b",
-                     wb_rd_addr_out, wb_wr_data_out, wb_wr_data_out, wb_reg_write_out);
+            $display("[FAILURE] Flush signals not asserted. if_id_flush=%b, id_ex_flush=%b",
+                     if_id_flush_out, id_ex_flush_out);
+        end
+
+        // On the next cycle, the PC should have jumped to the exception vector.
+        @(posedge clk);
+        $display("\nChecking PC jump at t=%0t ps...", $time);
+        if (if_pc_out == 16'hFFFE) begin
+            $display("[SUCCESS] Test Passed: PC jumped to exception vector 0xFFFE.");
+        end else begin
+            $display("[FAILURE] Test Failed: Expected PC to be 0xFFFE, but got 0x%h.", if_pc_out);
         end
         
         $display("\n--- Testbench Finished ---");

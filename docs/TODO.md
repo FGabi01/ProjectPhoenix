@@ -36,4 +36,4 @@
 - [X] Integrate all components in `top.sv` for synthesis.
 
 ## Phase 7: Interrupts & Exceptions
-- [ ] Implement exception logic & verify with `cpu_tb.sv`.
+- [X] Implement exception logic & verify with `cpu_tb.sv`.

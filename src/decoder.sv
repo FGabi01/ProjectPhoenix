@@ -18,7 +18,8 @@ module decoder (
     output logic [3:0]  rs_addr,    // Source register 'Rs' addr
     output logic [3:0]  imm4_shamt, // 4-bit Immediate for I-Type shifts
     output logic [3:0]  imm4_ldi,   // 4-bit Immediate for L-Type LDI
-    output logic [3:0]  shamt_ldi   // 4-bit Shift amount for L-Type LDI
+    output logic [3:0]  shamt_ldi,  // 4-bit Shift amount for L-Type LDI
+    output logic        illegal_op_exception
 );
 
     // Opcodes from ISA
@@ -77,6 +78,7 @@ module decoder (
         mem_read   = 1'b0;
         mem_to_reg = 1'b0;
         branch     = 1'b0;
+        illegal_op_exception = 1'b0;
 
         case (opcode)
             OP_CPY, OP_ADD, OP_SUB, OP_AND, OP_OR, OP_XOR, OP_INV, OP_MUL, OP_DIV: begin
@@ -106,7 +108,11 @@ module decoder (
                 alu_src   = 1'b1; // Use immediate for operand B
                 alu_op    = OP_ADD;
             end
-            default: begin end // HLT and undefined opcodes are NOPs
+            default: begin // HLT and undefined opcodes are NOPs or exceptions
+                if (opcode != OP_HLT) begin
+                    illegal_op_exception = 1'b1;
+                end
+            end
         endcase
     end
 

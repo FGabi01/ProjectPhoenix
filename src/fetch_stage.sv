@@ -4,10 +4,12 @@ module fetch_stage (
     input  logic        clk,
     input  logic        reset,
     
-    // Control from later stages (tied off for now)
+    // Control from later stages
     input  logic        pc_stall,
     input  logic        branch_taken,
     input  logic [15:0] branch_offset,
+    input  logic        exception_taken,
+    input  logic [15:0] exception_vector,
     
     // Outputs to IF/ID register
     output logic [15:0] pc_out,
@@ -22,7 +24,9 @@ module fetch_stage (
         .reset(reset),
         .branch_taken(branch_taken),
         .pc_stall(pc_stall),
+        .exception_taken(exception_taken),
         .branch_offset(branch_offset),
+        .exception_vector(exception_vector),
         .cs(cs_reg),
         .pc_out(pc_current),
         .physical_pc_out() // Not used yet

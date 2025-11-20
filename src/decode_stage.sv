@@ -26,10 +26,12 @@ module decode_stage (
     output logic [15:0] dec_rd_data_b,
     output logic [3:0]  dec_imm4_shamt,
     output logic [3:0]  dec_imm4_ldi,
-    output logic [3:0]  dec_shamt_ldi
+    output logic [3:0]  dec_shamt_ldi,
+    output logic        dec_illegal_op_exception
 );
 
     logic branch; // Not used yet
+    logic illegal_op_exception;
 
     decoder dec_inst (
         .instr(instr_in),
@@ -45,8 +47,11 @@ module decode_stage (
         .rs_addr(dec_rs_addr),
         .imm4_shamt(dec_imm4_shamt),
         .imm4_ldi(dec_imm4_ldi),
-        .shamt_ldi(dec_shamt_ldi)
+        .shamt_ldi(dec_shamt_ldi),
+        .illegal_op_exception(illegal_op_exception)
     );
+
+    assign dec_illegal_op_exception = illegal_op_exception;
 
     reg_file reg_file_inst (
         .clk(clk),

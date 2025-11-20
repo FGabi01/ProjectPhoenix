@@ -20,6 +20,7 @@ module cpu_top (
     // Outputs for hazard unit monitoring
     output logic        pc_stall_out,
     output logic        if_id_stall_out,
+    output logic        if_id_flush_out,
     output logic        id_ex_flush_out,
 
     // SDRAM Physical Interface
@@ -39,8 +40,10 @@ module cpu_top (
     //========================================================================
 
     // --- Pipeline Control ---
+    localparam EXCEPTION_VECTOR = 16'hFFFE;
     logic pc_stall;
     logic if_id_stall;
+    logic if_id_flush;
     logic id_ex_flush;
     logic branch_taken = 1'b0;
     logic [15:0] branch_offset = 16'h0000;
@@ -53,6 +56,7 @@ module cpu_top (
 
     // --- ID/EX Stage ---
     logic [3:0]  dec_rs_addr_out, dec_rd_addr_out, dec_alu_op_out;
+    logic        dec_illegal_op_exception_out;
     logic [15:0] dec_rd_data_a_out, dec_rd_data_b_out;
     logic        dec_reg_write_out, dec_alu_src_out, dec_mem_write_out;
     logic        dec_mem_read_out, dec_mem_to_reg_out;
@@ -105,6 +109,7 @@ module cpu_top (
     // Hook up hazard unit outputs for testbench monitoring
     assign pc_stall_out = pc_stall;
     assign if_id_stall_out = if_id_stall;
+    assign if_id_flush_out = if_id_flush;
     assign id_ex_flush_out = id_ex_flush;
     
     fetch_stage fetch_stage_inst (
@@ -113,6 +118,8 @@ module cpu_top (
         .pc_stall(final_pc_stall),
         .branch_taken(branch_taken),
         .branch_offset(branch_offset),
+        .exception_taken(dec_illegal_op_exception_out),
+        .exception_vector(EXCEPTION_VECTOR),
         .pc_out(if_pc),
         .instr_out(if_instr_out)
     );
@@ -121,7 +128,7 @@ module cpu_top (
         .clk(clk),
         .reset(reset),
         .stall_in(final_if_id_stall),
-        .flush_in(1'b0), // Will be controlled by branch hazard later
+        .flush_in(if_id_flush),
         .pc_in(if_pc),
         .instr_in(if_instr_out),
         .pc_out(id_pc),
@@ -148,7 +155,8 @@ module cpu_top (
         .dec_rd_data_b(dec_rd_data_b_out),
         .dec_imm4_shamt(dec_imm4_shamt_out),
         .dec_imm4_ldi(dec_imm4_ldi_out),
-        .dec_shamt_ldi(dec_shamt_ldi_out)
+        .dec_shamt_ldi(dec_shamt_ldi_out),
+        .dec_illegal_op_exception(dec_illegal_op_exception_out)
     );
     // Hook up decode outputs for inspection
     assign id_alu_op = dec_alu_op_out;
@@ -275,8 +283,10 @@ module cpu_top (
         .id_ex_rd_addr(ex_rd_addr),
         .dec_rs_addr(dec_rs_addr_out),
         .dec_rd_addr(dec_rd_addr_out),
+        .illegal_op_exception(dec_illegal_op_exception_out),
         .pc_stall(pc_stall),
         .if_id_stall(if_id_stall),
+        .if_id_flush(if_id_flush),
         .id_ex_flush(id_ex_flush)
     );
     

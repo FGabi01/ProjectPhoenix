@@ -54,4 +54,4 @@
 - [X] **Checkpoint 18:** Integrate all components in `top.sv` with pin assignments.
 
 ## Phase 7: Interrupts & Exceptions
-- [ ] **Checkpoint 19:** Implement basic exception handling for illegal opcodes.
+- [X] **Checkpoint 19:** Implement basic exception handling for illegal opcodes.
