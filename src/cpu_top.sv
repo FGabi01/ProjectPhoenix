@@ -39,6 +39,27 @@ module cpu_top (
     //== WIRES AND INTERNAL SIGNALS
     //========================================================================
 
+        // --- PLL and Clocking ---
+        logic clk_133;
+        logic clk_sdram; // Phase shifted for output pin
+        logic pll_locked;
+        logic controller_reset;
+
+        // The entire CPU and SDRAM controller will be driven by the 133MHz clock.
+        // The reset signal is gated with the PLL lock signal.
+        assign controller_reset = reset || !pll_locked;
+
+        // This is the PLL IP core generated from the Quartus IP Catalog.
+        // It takes the 50MHz `clk` and produces a 133MHz clock (c0)
+        // and a phase-shifted 133MHz clock for the SDRAM (c1).
+        pll pll_inst (
+            .areset ( reset ),
+            .inclk0 ( clk ),
+            .c0     ( clk_133 ),
+            .c1     ( clk_sdram ),
+            .locked ( pll_locked )
+        );
+
     // --- Pipeline Control ---
     localparam EXCEPTION_VECTOR = 16'hFFFE;
     logic pc_stall;
@@ -113,8 +134,8 @@ module cpu_top (
     assign id_ex_flush_out = id_ex_flush;
     
     fetch_stage fetch_stage_inst (
-        .clk(clk),
-        .reset(reset),
+        .clk(clk_133),
+        .reset(controller_reset),
         .pc_stall(final_pc_stall),
         .branch_taken(branch_taken),
         .branch_offset(branch_offset),
@@ -125,8 +146,8 @@ module cpu_top (
     );
 
     if_id_reg if_id_reg_inst (
-        .clk(clk),
-        .reset(reset),
+        .clk(clk_133),
+        .reset(controller_reset),
         .stall_in(final_if_id_stall),
         .flush_in(if_id_flush),
         .pc_in(if_pc),
@@ -136,8 +157,8 @@ module cpu_top (
     );
 
     decode_stage decode_stage_inst (
-        .clk(clk),
-        .reset(reset),
+        .clk(clk_133),
+        .reset(controller_reset),
         .pc_in(id_pc),
         .instr_in(id_instr),
         .wb_reg_write(wb_reg_write),
@@ -166,7 +187,7 @@ module cpu_top (
 
     // --- ID/EX Register ---
     id_ex_reg id_ex_reg_inst (
-        .clk(clk), .reset(reset), .stall_in(mem_stall), .flush_in(final_id_ex_flush),
+        .clk(clk_133), .reset(controller_reset), .stall_in(mem_stall), .flush_in(final_id_ex_flush),
         .pc_in(id_pc), .rd_data_a_in(dec_rd_data_a_out), .rd_data_b_in(dec_rd_data_b_out),
         .rd_addr_in(dec_rd_addr_out), .rs_addr_in(dec_rs_addr_out),
         .imm4_shamt_in(dec_imm4_shamt_out), .imm4_ldi_in(dec_imm4_ldi_out), .shamt_ldi_in(dec_shamt_ldi_out),
@@ -195,7 +216,7 @@ module cpu_top (
 
     // --- EX/MEM Register ---
     ex_mem_reg ex_mem_reg_inst (
-        .clk(clk), .reset(reset), .stall_in(mem_stall),
+        .clk(clk_133), .reset(controller_reset), .stall_in(mem_stall),
         .reg_write_in(ex_mem_reg_write), .mem_write_in(ex_mem_mem_write), .mem_read_in(ex_mem_mem_read), .mem_to_reg_in(ex_mem_mem_to_reg),
         .alu_result_in(ex_alu_result), .flags_in(ex_flags), .store_data_in(ex_store_data), .rd_addr_in(ex_rd_addr),
         .reg_write_out(mem_reg_write), .mem_write_out(mem_mem_write), .mem_read_out(mem_mem_read), .mem_to_reg_out(mem_mem_to_reg),
@@ -204,7 +225,7 @@ module cpu_top (
     
     // --- Memory Stage ---
     mem_stage mem_stage_inst (
-        .clk(clk), .reset(reset),
+        .clk(clk_133), .reset(controller_reset),
         .mem_write_in(mem_mem_write), .mem_read_in(mem_mem_read),
         .alu_result_in(mem_alu_result), .store_data_in(mem_store_data),
         .cache_read_data_in(cache_read_data),
@@ -217,7 +238,7 @@ module cpu_top (
     
     // --- MEM/WB Register ---
     mem_wb_reg mem_wb_reg_inst (
-        .clk(clk), .reset(reset), .stall_in(1'b0),
+        .clk(clk_133), .reset(controller_reset), .stall_in(1'b0),
         .reg_write_in(mem_reg_write), .mem_to_reg_in(mem_mem_to_reg),
         .mem_read_data_in(mem_read_data), .alu_result_in(mem_alu_result), .rd_addr_in(mem_rd_addr),
         .reg_write_out(wb_reg_write), .mem_to_reg_out(wb_mem_to_reg),
@@ -226,8 +247,8 @@ module cpu_top (
 
     // --- L1 Cache ---
     l1_cache l1_cache_inst (
-        .clk(clk),
-        .reset(reset),
+        .clk(clk_133),
+        .reset(controller_reset),
         .cpu_addr(phys_addr),
         .cpu_read_req(mem_to_cache_read_req),
         .cpu_write_req(mem_to_cache_write_req),
@@ -244,8 +265,9 @@ module cpu_top (
 
     // --- SDRAM Controller ---
     sdram_controller sdram_controller_inst (
-        .clk(clk),
-        .reset(reset),
+        .clk(clk_133),
+        .clk_sdram(clk_sdram),
+        .reset(controller_reset),
         .addr(cache_to_sdram_addr),
         .read_req(cache_to_sdram_read_req),
         .write_req(cache_to_sdram_write_req),
