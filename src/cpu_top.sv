@@ -55,6 +55,9 @@ module cpu_top (
 
     // --- IF/ID Stage ---
     logic [15:0] if_instr_out;
+    logic [15:0] if_pc;
+    logic [15:0] id_pc;
+    logic [15:0] id_instr;
 
     // --- ID/EX Stage ---
     logic [3:0]  dec_rs_addr_out, dec_rd_addr_out, dec_alu_op_out;
@@ -65,8 +68,8 @@ module cpu_top (
     logic [3:0]  dec_imm4_shamt_out, dec_imm4_ldi_out, dec_shamt_ldi_out;
 
     // --- EX Stage ---
-    logic [15:0] ex_pc, ex_rd_data_a, ex_rd_data_b;
-    logic [3:0]  ex_alu_op, ex_rs_addr;
+    logic [15:0] ex_pc, ex_rd_data_a, ex_rd_data_b, ex_alu_result;
+    logic [3:0]  ex_alu_op, ex_rs_addr, ex_rd_addr;
     logic [3:0]  ex_imm4_shamt, ex_imm4_ldi, ex_shamt_ldi;
     logic        ex_alu_src, ex_reg_write, ex_mem_write, ex_mem_read, ex_mem_to_reg;
     logic [15:0] ex_store_data;
@@ -108,11 +111,6 @@ module cpu_top (
     //== MODULE INSTANTIATIONS
     //========================================================================
 
-    // Hook up hazard unit outputs for testbench monitoring
-    assign pc_stall_out = pc_stall;
-    assign if_id_stall_out = if_id_stall;
-    assign if_id_flush_out = if_id_flush;
-    assign id_ex_flush_out = id_ex_flush;
     
     fetch_stage fetch_stage_inst (
         .clk(clk_133),
@@ -160,11 +158,6 @@ module cpu_top (
         .dec_shamt_ldi(dec_shamt_ldi_out),
         .dec_illegal_op_exception(dec_illegal_op_exception_out)
     );
-    // Hook up decode outputs for inspection
-    assign id_alu_op = dec_alu_op_out;
-    assign id_reg_write = dec_reg_write_out;
-    assign id_rd_addr = dec_rd_addr_out;
-    assign id_rs_addr = dec_rs_addr_out;
 
     // --- ID/EX Register ---
     id_ex_reg id_ex_reg_inst (
@@ -275,10 +268,6 @@ module cpu_top (
     // --- Writeback Logic ---
     assign wb_wr_data = wb_mem_to_reg ? wb_mem_read_data : wb_alu_result;
     
-    // Hook up outputs for inspection
-    assign wb_wr_data_out = wb_wr_data;
-    assign wb_reg_write_out = wb_reg_write;
-    assign wb_rd_addr_out = wb_wr_addr;
     
     // --- Hazard Unit ---
     hazard_unit hazard_unit_inst (
