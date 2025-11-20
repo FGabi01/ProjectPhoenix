@@ -44,34 +44,45 @@ module id_ex_reg (
 );
 
     always_ff @(posedge clk or posedge reset) begin
-        if (reset || flush_in) begin
-            // On reset or flush, clear control signals and Rd to create a true NOP.
+        if (reset) begin
+            // On reset, clear control signals and Rd to create a true NOP.
             alu_op_out     <= 4'b0000;
             alu_src_out    <= 1'b0;
             reg_write_out  <= 1'b0;
             mem_write_out  <= 1'b0;
             mem_read_out   <= 1'b0;
             mem_to_reg_out <= 1'b0;
-            rd_addr_out    <= 4'b0000; // Zero out Rd on flush
-        end else if (!stall_in) begin
-            // Pass through all signals
-            alu_op_out     <= alu_op_in;
-            alu_src_out    <= alu_src_in;
-            reg_write_out  <= reg_write_in;
-            mem_write_out  <= mem_write_in;
-            mem_read_out   <= mem_read_in;
-            mem_to_reg_out <= mem_to_reg_in;
-            
-            pc_out         <= pc_in;
-            rd_data_a_out  <= rd_data_a_in;
-            rd_data_b_out  <= rd_data_b_in;
-            rd_addr_out    <= rd_addr_in;
-            rs_addr_out    <= rs_addr_in;
-            imm4_shamt_out <= imm4_shamt_in;
-            imm4_ldi_out   <= imm4_ldi_in;
-            shamt_ldi_out  <= shamt_ldi_in;
+            rd_addr_out    <= 4'b0000;
+        end else begin
+            if (flush_in) begin
+                // On flush, clear control signals and Rd to create a true NOP.
+                alu_op_out     <= 4'b0000;
+                alu_src_out    <= 1'b0;
+                reg_write_out  <= 1'b0;
+                mem_write_out  <= 1'b0;
+                mem_read_out   <= 1'b0;
+                mem_to_reg_out <= 1'b0;
+                rd_addr_out    <= 4'b0000; // Zero out Rd on flush
+            end else if (!stall_in) begin
+                // Pass through all signals
+                alu_op_out     <= alu_op_in;
+                alu_src_out    <= alu_src_in;
+                reg_write_out  <= reg_write_in;
+                mem_write_out  <= mem_write_in;
+                mem_read_out   <= mem_read_in;
+                mem_to_reg_out <= mem_to_reg_in;
+                
+                pc_out         <= pc_in;
+                rd_data_a_out  <= rd_data_a_in;
+                rd_data_b_out  <= rd_data_b_in;
+                rd_addr_out    <= rd_addr_in;
+                rs_addr_out    <= rs_addr_in;
+                imm4_shamt_out <= imm4_shamt_in;
+                imm4_ldi_out   <= imm4_ldi_in;
+                shamt_ldi_out  <= shamt_ldi_in;
+            end
+            // If stalled, all registers hold their previous values implicitly.
         end
-        // If stalled, all registers hold their previous values implicitly.
     end
 
 endmodule
