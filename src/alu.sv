@@ -28,12 +28,14 @@ module alu (
     logic        overflow;
     logic        negative;
     logic        zero;
+    logic [16:0] sum_internal;
 
     always_comb begin
         // Default values
         result = 16'h0000;
         carry_out = 1'b0;
         overflow = 1'b0;
+        sum_internal = '0;
 
         case (op)
             OP_CPY: begin
@@ -43,7 +45,6 @@ module alu (
                 overflow = 1'b0;
             end
             OP_ADD: begin
-                logic [16:0] sum_internal;
                 sum_internal = {1'b0, a} + {1'b0, b};
                 result = sum_internal[15:0];
                 carry_out = sum_internal[16];
@@ -101,7 +102,8 @@ module alu (
                 carry_out = 1'b0;
             end
             OP_LDI: begin // Same as ADD, but doesn't set V or C flags.
-                result = a + b;
+                sum_internal = {1'b0, a} + {1'b0, b};
+                result = sum_internal[15:0];
                 carry_out = 1'b0;
                 overflow = 1'b0;
             end
