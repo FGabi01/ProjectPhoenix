@@ -30,8 +30,10 @@ module l1_cache (
     logic [15:0]         data_ram [LINE_COUNT-1:0];
     logic                valid_ram [LINE_COUNT-1:0];
 
-    logic [TAG_BITS-1:0]   addr_tag   = cpu_addr[INDEX_BITS +: TAG_BITS];
-    logic [INDEX_BITS-1:0] addr_index = cpu_addr[0 +: INDEX_BITS];
+    logic [TAG_BITS-1:0]   addr_tag;
+    logic [INDEX_BITS-1:0] addr_index;
+	 assign addr_index = cpu_addr[0 +: INDEX_BITS];
+	 assign addr_tag = cpu_addr[INDEX_BITS +: TAG_BITS];
 
     typedef enum logic [1:0] { S_IDLE, S_COMPARE, S_ALLOCATE, S_WRITE } state_t;
     state_t state;

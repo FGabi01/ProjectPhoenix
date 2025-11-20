@@ -26,7 +26,7 @@ module jtag_sdram_tester (
     logic controller_reset;
 
     // Active high reset for controller: (Button Pressed OR PLL Unlock)
-    assign controller_reset = ~reset;// || !pll_locked;
+    assign controller_reset = ~reset || !pll_locked;
 
     // PLL Instantiation
     pll pll_inst (

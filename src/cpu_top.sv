@@ -3,25 +3,6 @@
 module cpu_top (
     input  logic clk,
     input  logic reset,
-    
-    // Outputs for testbench inspection
-    output logic [15:0] if_pc,
-    output logic [15:0] id_pc,
-    output logic [15:0] id_instr,
-    output logic [3:0]  id_alu_op,
-    output logic        id_reg_write,
-    output logic [3:0]  id_rd_addr,
-    output logic [3:0]  id_rs_addr,
-    output logic [15:0] ex_alu_result,
-    output logic [3:0]  ex_rd_addr,
-    output logic [15:0] wb_wr_data_out,
-    output logic        wb_reg_write_out,
-    output logic [3:0]  wb_rd_addr_out,
-    // Outputs for hazard unit monitoring
-    output logic        pc_stall_out,
-    output logic        if_id_stall_out,
-    output logic        if_id_flush_out,
-    output logic        id_ex_flush_out,
 
     // SDRAM Physical Interface
     output logic        sdram_clk,
