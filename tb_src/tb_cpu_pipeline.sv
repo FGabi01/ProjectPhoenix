@@ -80,9 +80,9 @@ module tb_cpu_pipeline;
         #7; // De-assert reset between clock edges for stability
         reset = 0;
         
-        // The LDRAL instruction result should be in the WB stage on cycle 22
-        // after accounting for SDRAM stalls from STRAL and LDRAL.
-        repeat (21) @(posedge clk);
+        // The LDRAL instruction result should be in the WB stage after SDRAM init
+        // and memory access stalls are complete, around cycle 98.
+        repeat (97) @(posedge clk);
         @(negedge clk);
         
         $display("\nChecking results at t=%0t ps...", $time);
