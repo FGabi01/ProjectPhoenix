@@ -41,6 +41,7 @@ module sdram_controller (
     localparam T_RP        = 2;
     localparam T_RCD       = 2;
     localparam T_CAS       = 2;
+    localparam T_WR        = 2; // Write Recovery time
     localparam T_REFRESH   = 780; // ~7.8us
 
     // SDRAM Commands
@@ -62,7 +63,7 @@ module sdram_controller (
     logic [2:0] refresh_count;
     
     logic [15:0] write_data_reg;
-    logic read_data_valid;
+    logic [15:0] read_data_reg;
     
     // Decode address
     logic [BANK_BITS-1:0] bank_addr = addr[COL_BITS + ROW_BITS +: BANK_BITS];
@@ -75,16 +76,15 @@ module sdram_controller (
 
     // Data bus handling
     assign sdram_dq = (state == S_WRITE_WAIT) ? write_data_reg : 16'hZZZZ;
-    assign read_data = (read_data_valid) ? sdram_dq : 16'h0000;
+    assign read_data = read_data_reg;
     
     always_ff @(posedge clk or posedge reset) begin
         if (reset) begin
             state <= S_INIT_WAIT;
             timer <= 0;
             refresh_count <= 0;
-            read_data_valid <= 1'b0;
+            read_data_reg <= 16'h0;
         end else begin
-            read_data_valid <= 1'b0; // Default to not valid
             timer <= timer + 1;
             
             case(state)
@@ -109,11 +109,11 @@ module sdram_controller (
                     else state <= S_WRITE_WAIT;
                 end
                 S_READ_WAIT: if (timer == T_CAS) begin
-                    read_data_valid <= 1'b1;
+                    read_data_reg <= sdram_dq;
                     state <= S_PRECHARGE_WAIT;
                     timer <= 0;
                 end
-                S_WRITE_WAIT: begin
+                S_WRITE_WAIT: if (timer == T_WR) begin
                     state <= S_PRECHARGE_WAIT;
                     timer <= 0;
                 end
