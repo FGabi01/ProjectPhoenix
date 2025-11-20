@@ -66,6 +66,7 @@ module sdram_controller (
     logic [15:0] read_data_reg;
     logic        is_read_op_reg;
     logic [BANK_BITS-1:0] bank_addr_reg;
+    logic [ROW_BITS-1:0]  row_addr_reg;
     logic [COL_BITS-1:0]  col_addr_reg;
     
     // Decode address
@@ -106,6 +107,7 @@ module sdram_controller (
                         write_data_reg <= write_data;
                         is_read_op_reg <= read_req;
                         bank_addr_reg  <= bank_addr;
+                        row_addr_reg   <= row_addr;
                         col_addr_reg   <= col_addr;
                     end
                 end
@@ -152,8 +154,8 @@ module sdram_controller (
             S_IDLE: wait_request = 1'b0;
             S_ACTIVATE: begin
                 {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_ACTIVE;
-                sdram_ba = bank_addr;
-                sdram_a = row_addr;
+                sdram_ba = bank_addr_reg;
+                sdram_a = row_addr_reg;
             end
             S_READ_WAIT: begin
                 {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} = CMD_READ;
