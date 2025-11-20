@@ -11,6 +11,12 @@ module fetch_stage (
     input  logic        exception_taken,
     input  logic [15:0] exception_vector,
     
+    // Memory Interface for Instruction Fetch
+    input  logic [15:0] if_read_data_in,
+    input  logic        if_wait_request_in,
+    output logic [23:0] if_phys_addr_out,
+    output logic        if_read_req_out,
+
     // Outputs to IF/ID register
     output logic [15:0] pc_out,
     output logic [15:0] instr_out
@@ -23,7 +29,7 @@ module fetch_stage (
         .clk(clk),
         .reset(reset),
         .branch_taken(branch_taken),
-        .pc_stall(pc_stall),
+        .pc_stall(pc_stall || if_wait_request_in),
         .exception_taken(exception_taken),
         .branch_offset(branch_offset),
         .exception_vector(exception_vector),
@@ -32,10 +38,15 @@ module fetch_stage (
         .physical_pc_out() // Not used yet
     );
 
-    boot_rom boot_rom_inst (
-        .addr(pc_current[7:0]),
-        .data_out(instr_out)
-    );
+    // Always request an instruction. The memory system will provide it when ready.
+    // If the pipeline is stalled, we keep requesting the same instruction until the stall is resolved.
+    assign if_read_req_out = 1'b1;
+    
+    // Physical address generation (simplified)
+    assign if_phys_addr_out = {cs_reg, pc_current};
+
+    // Instruction comes from the memory system
+    assign instr_out = if_read_data_in;
     
     // Assign PC output for pipeline register
     assign pc_out = pc_current;

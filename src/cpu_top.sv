@@ -83,6 +83,13 @@ module cpu_top (
     logic [15:0] mem_read_data;
 
     // --- L1 Cache and Memory Stall ---
+    // Instruction fetch interface
+    logic [23:0] if_phys_addr;
+    logic        if_read_req;
+    logic [15:0] if_read_data;
+    logic        if_wait_request;
+    
+    // Data memory interface (from MEM stage)
     logic [23:0] phys_addr;
     logic [15:0] cache_read_data;
     logic        cache_wait_request;
@@ -120,6 +127,10 @@ module cpu_top (
         .branch_offset(branch_offset),
         .exception_taken(dec_illegal_op_exception_out),
         .exception_vector(EXCEPTION_VECTOR),
+        .if_read_data_in(if_read_data),
+        .if_wait_request_in(if_wait_request),
+        .if_phys_addr_out(if_phys_addr),
+        .if_read_req_out(if_read_req),
         .pc_out(if_pc),
         .instr_out(if_instr_out)
     );
@@ -219,13 +230,51 @@ module cpu_top (
         .mem_read_data_out(wb_mem_read_data), .alu_result_out(wb_alu_result), .rd_addr_out(wb_wr_addr)
     );
 
+    // --- Boot ROM and Instruction Memory Arbiter ---
+    logic [15:0] boot_rom_data_out;
+    logic boot_rom_addr_sel;
+    
+    // Boot ROM is mapped to 0x000000 - 0x0000FF
+    assign boot_rom_addr_sel = (if_phys_addr[23:8] == 16'h00);
+
+    boot_rom boot_rom_inst (
+        .addr(if_phys_addr[7:0]),
+        .data_out(boot_rom_data_out)
+    );
+
+    // Mux for instruction data from either boot ROM or L1 cache
+    assign if_read_data = boot_rom_addr_sel ? boot_rom_data_out : cache_read_data;
+
+    // --- L1 Cache Arbiter (IF vs MEM) ---
+    logic mem_access, if_access_to_cache;
+    logic grant_mem, grant_if;
+    logic [23:0] arb_addr_to_cache;
+    logic        arb_read_req_to_cache;
+
+    assign mem_access = mem_to_cache_read_req || mem_to_cache_write_req;
+    // IF only accesses cache if address is not in boot ROM range
+    assign if_access_to_cache = if_read_req && !boot_rom_addr_sel;
+    
+    // Simple static priority: MEM stage wins over IF stage
+    assign grant_mem = mem_access;
+    assign grant_if = if_access_to_cache && !grant_mem;
+
+    // Mux for L1 Cache inputs
+    assign arb_addr_to_cache = grant_mem ? phys_addr : if_phys_addr;
+    assign arb_read_req_to_cache = (grant_mem & mem_to_cache_read_req) | grant_if;
+    
+    // Wait request for IF stage
+    // Stall IF if it wants to access cache but lost arbitration or cache is busy.
+    // Boot ROM is combinational (no wait).
+    assign if_wait_request = if_access_to_cache && (!grant_if || cache_wait_request);
+
     // --- L1 Cache ---
     l1_cache l1_cache_inst (
         .clk(clk_133),
         .reset(controller_reset),
-        .cpu_addr(phys_addr),
-        .cpu_read_req(mem_to_cache_read_req),
-        .cpu_write_req(mem_to_cache_write_req),
+        .cpu_addr(arb_addr_to_cache),
+        .cpu_read_req(arb_read_req_to_cache),
+        .cpu_write_req(grant_mem & mem_to_cache_write_req),
         .cpu_write_data(mem_to_cache_write_data),
         .cpu_read_data(cache_read_data),
         .cpu_wait_request(cache_wait_request),
@@ -260,7 +309,9 @@ module cpu_top (
     );
 
     // --- Stall Logic ---
-    assign mem_stall = cache_wait_request;
+    // Stall MEM stage if it's accessing memory and cache is busy. Since MEM has priority, 
+    // it only stalls on cache waits, not arbitration.
+    assign mem_stall = mem_access && cache_wait_request;
     assign final_pc_stall    = pc_stall | mem_stall;
     assign final_if_id_stall = if_id_stall | mem_stall;
     assign final_id_ex_flush = id_ex_flush & !mem_stall;
