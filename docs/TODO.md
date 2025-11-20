@@ -37,3 +37,6 @@
 
 ## Phase 7: Interrupts & Exceptions
 - [X] Implement exception logic & verify with `cpu_tb.sv`.
+
+## Phase 8: ISA Finalization
+- [X] Fully implement `DIV` instruction in ALU.

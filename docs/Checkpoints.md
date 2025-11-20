@@ -55,3 +55,6 @@
 
 ## Phase 7: Interrupts & Exceptions
 - [X] **Checkpoint 19:** Implement basic exception handling for illegal opcodes.
+
+## Phase 8: ISA Finalization
+- [X] **Checkpoint 20:** Fully implement `DIV` instruction in ALU.

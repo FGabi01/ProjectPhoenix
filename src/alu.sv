@@ -13,6 +13,8 @@ module alu (
     localparam OP_CPY = 4'b0001;
     localparam OP_ADD = 4'b0100;
     localparam OP_SUB = 4'b0101;
+    localparam OP_MUL = 4'b0110;
+    localparam OP_DIV = 4'b0111;
     localparam OP_AND = 4'b1000;
     localparam OP_OR  = 4'b1001;
     localparam OP_XOR = 4'b1010;
@@ -81,6 +83,16 @@ module alu (
                 result = a << imm;
                 carry_out = 1'b0;
                 overflow = 1'b0;
+            end
+            OP_DIV: begin
+                if (b == 16'h0000) begin
+                    result = 16'hFFFF; // Division by zero
+                    overflow = 1'b1;
+                end else begin
+                    result = a / b;
+                    overflow = 1'b0;
+                end
+                carry_out = 1'b0;
             end
             default: begin
                 result = 16'h0000;
