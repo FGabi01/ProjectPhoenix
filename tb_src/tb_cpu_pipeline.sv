@@ -57,6 +57,19 @@ module tb_cpu_pipeline;
         .sdram_dq(sdram_dq)
     );
 
+    // Instantiate the SDRAM model to respond to controller requests
+    sdram_model sdram_model_inst (
+        .clk(sdram_clk),
+        .cke(sdram_cke),
+        .cs_n(sdram_cs_n),
+        .ras_n(sdram_ras_n),
+        .cas_n(sdram_cas_n),
+        .we_n(sdram_we_n),
+        .ba(sdram_ba),
+        .a(sdram_a),
+        .dq(sdram_dq)
+    );
+
     // Clock generator
     always #5 clk = ~clk;
 
@@ -67,9 +80,9 @@ module tb_cpu_pipeline;
         #7; // De-assert reset between clock edges for stability
         reset = 0;
         
-        // The LDRAL instruction result should be in the WB stage on cycle 21
+        // The LDRAL instruction result should be in the WB stage on cycle 22
         // after accounting for SDRAM stalls from STRAL and LDRAL.
-        repeat (20) @(posedge clk);
+        repeat (21) @(posedge clk);
         @(negedge clk);
         
         $display("\nChecking results at t=%0t ps...", $time);
