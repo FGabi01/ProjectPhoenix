@@ -19,7 +19,8 @@ module debouncer (
 
     // Synchronizer to prevent metastability
     always_ff @(posedge clk) begin
-        sync_reg <= {sync_reg[0], noisy_in};
+        sync_reg[0] <= noisy_in;
+        sync_reg[1] <= sync_reg[0];
     end
     
     // Debounce FSM

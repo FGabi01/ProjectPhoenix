@@ -6,7 +6,7 @@
 module seven_seg_decoder (
     input  logic [3:0] data_in,      // The number to display (0-9, A-F)
 	 input logic dot,
-    output logic [7:0] segments_out  // 7 segment signals {g,f,e,d,c,b,a,d}
+    output logic [7:0] segments_out  // 8 segment signals {dp,g,f,e,d,c,b,a}
 );
 
     // --- Configuration ---
@@ -19,7 +19,7 @@ module seven_seg_decoder (
     // This block is "combinational" - it updates instantly
     // when data_in changes.
     always_comb begin
-        // {g, f, e, d, c, b, a,d}
+        // {dp, g, f, e, d, c, b, a}
         case (data_in)
             4'h0: segments_out = {~dot, LED_OFF, LED_ON,  LED_ON,  LED_ON,  LED_ON,  LED_ON,  LED_ON};  // 0
             4'h1: segments_out = {~dot, LED_OFF, LED_OFF, LED_OFF, LED_OFF, LED_ON,  LED_ON,  LED_OFF}; // 1

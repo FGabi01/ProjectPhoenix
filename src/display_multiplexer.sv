@@ -6,6 +6,7 @@
 //
 module display_multiplexer (
     input  logic        clk,     // System clock (e.g., 50MHz)
+    input  logic        reset,
     input  logic [15:0] data_in, // 4-digit data {digit3, digit2, digit1, digit0}
 	 input  logic [3:0] dot_on,
     
@@ -21,8 +22,11 @@ module display_multiplexer (
     localparam COUNTER_BITS = 18;
     logic [COUNTER_BITS-1:0] counter;
     
-    always_ff @(posedge clk) begin
-        counter <= counter + 1;
+    always_ff @(posedge clk or posedge reset) begin
+        if (reset)
+            counter <= '0;
+        else
+            counter <= counter + 1;
     end
     
     // Select which digit is active (0, 1, 2, or 3)

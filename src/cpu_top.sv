@@ -417,6 +417,7 @@ module cpu_top (
 
     display_multiplexer display_mux_inst (
         .clk(clk_133),
+        .reset(controller_reset),
         .data_in(id_instr), // Display instruction from ID stage
         .dot_on(4'b0000),   // Dots are off
         .segments(seven_seg_segments),
