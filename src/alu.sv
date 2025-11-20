@@ -21,6 +21,7 @@ module alu (
     localparam OP_INV = 4'b1011;
     localparam OP_SHR = 4'b1100;
     localparam OP_SHL = 4'b1101;
+    localparam OP_LDI = 4'b1111;
 
     // Internal wires for clarity
     logic        carry_out;
@@ -98,6 +99,13 @@ module alu (
                     overflow = 1'b0;
                 end
                 carry_out = 1'b0;
+            end
+            OP_LDI: begin // Same as ADD
+                logic [16:0] sum_internal;
+                sum_internal = {1'b0, a} + {1'b0, b};
+                result = sum_internal[15:0];
+                carry_out = sum_internal[16];
+                overflow = (a[15] & b[15] & ~result[15]) | (~a[15] & ~b[15] & result[15]);
             end
             default: begin
                 result = 16'h0000;

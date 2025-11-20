@@ -5,8 +5,9 @@ module cpu_top (
     input  logic reset,
 
     // MMIO
-    output logic [15:0] leds_out,
+    output logic [3:0]  leds_out,
     output logic        uart_tx_out,
+    input  logic        uart_rx_in,
 
     // SDRAM Physical Interface
     output logic        sdram_clk,
@@ -117,8 +118,10 @@ module cpu_top (
     logic [15:0] mmio_write_data;
     logic        leds_cs, switches_cs, buzzer_cs, uart_cs;
     logic        seven_seg_cs, ps2_cs, segment_regs_cs;
-    logic [15:0] leds_reg;
+    logic [3:0]  leds_reg;
     logic        uart_tx_busy;
+    logic [7:0]  uart_rx_data;
+    logic        uart_rx_data_valid;
     
     // --- WB Stage ---
     logic [15:0] wb_mem_read_data, wb_alu_result;
@@ -265,9 +268,9 @@ module cpu_top (
     // --- LED Register ---
     always_ff @(posedge clk_133 or posedge controller_reset) begin
         if (controller_reset)
-            leds_reg <= 16'h0000;
+            leds_reg <= 4'h0;
         else if (leds_cs && mmio_write_req)
-            leds_reg <= mmio_write_data;
+            leds_reg <= mmio_write_data[3:0];
     end
     assign leds_out = leds_reg;
 
@@ -277,18 +280,33 @@ module cpu_top (
         .clk(clk_133),
         .reset(controller_reset),
         .tx_data_in(mmio_write_data[7:0]),
-        .tx_start(uart_cs && mmio_write_req),
+        .tx_start(uart_cs && mmio_write_req && (mem_alu_result == 16'hFF10)),
         .tx_serial_out(uart_tx_out),
         .tx_busy(uart_tx_busy)
     );
 
+    // --- UART Receiver ---
+    // Note: Parameter is calculated for 133MHz clock (133e6 / 115200 = 1154).
+    uart_rx #( .CLKS_PER_BIT(1154) ) uart_rx_inst (
+        .clk(clk_133),
+        .reset(controller_reset),
+        .rx_serial_in(uart_rx_in),
+        .rx_data_out(uart_rx_data),
+        .rx_data_valid_out(uart_rx_data_valid)
+    );
+
     // --- MMIO Read Data Mux ---
     // This mux combines read data from various peripherals back to the CPU.
-    // For now, only the UART's busy status is readable.
     always_comb begin
         mmio_read_data = 16'h0000;
-        if (uart_cs)
-            mmio_read_data = {15'b0, uart_tx_busy};
+        if (uart_cs) begin
+            case(mem_alu_result)
+                16'hFF10: mmio_read_data = {15'b0, uart_tx_busy};       // TX Status
+                16'hFF11: mmio_read_data = {15'b0, uart_rx_data_valid}; // RX Status
+                16'hFF12: mmio_read_data = {8'b0, uart_rx_data};      // RX Data
+                default: mmio_read_data = 16'h0000;
+            endcase
+        end
     end
 
 
