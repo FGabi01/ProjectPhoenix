@@ -10,7 +10,11 @@ module tb_uart;
     wire      tx_serial_out;
     wire      tx_busy;
 
-    uart_tx dut (
+    // UART RX Interface
+    wire [7:0] rx_data_out;
+    wire       rx_data_valid;
+
+    uart_tx dut_tx (
         .clk(clk),
         .reset(reset),
         .tx_data_in(tx_data_in),
@@ -19,11 +23,19 @@ module tb_uart;
         .tx_busy(tx_busy)
     );
 
+    uart_rx dut_rx (
+        .clk(clk),
+        .reset(reset),
+        .rx_serial_in(tx_serial_out), // Loopback
+        .rx_data_out(rx_data_out),
+        .rx_data_valid(rx_data_valid)
+    );
+
     // Clock generator
     always #5 clk = ~clk;
 
-    // Task to send a byte
-    task send_byte(input [7:0] data);
+    // Task to send and verify a byte
+    task send_and_verify_byte(input [7:0] data);
         $display("@%0t: Sending byte 0x%h ('%s')", $time, data, data);
         wait (tx_busy == 1'b0);
         @(posedge clk);
@@ -31,9 +43,19 @@ module tb_uart;
         tx_start <= 1'b1;
         @(posedge clk);
         tx_start <= 1'b0;
-        wait (tx_busy == 1'b1); // Wait for transmission to start
-        wait (tx_busy == 1'b0); // Wait for transmission to end
-        $display("@%0t: Finished sending byte 0x%h", $time, data);
+        
+        // Wait for receiver to signal data is valid
+        wait (rx_data_valid == 1'b1);
+        $display("@%0t: Received byte 0x%h", $time, rx_data_out);
+        
+        if (rx_data_out === data) begin
+            $display("SUCCESS: Received data matches sent data!");
+        end else begin
+            $display("FAILURE: Received 0x%h, expected 0x%h", rx_data_out, data);
+        end
+        
+        @(posedge clk); // Let valid signal go low
+        wait (tx_busy == 1'b0); // Wait for transmission to fully end
     endtask
 
     initial begin
@@ -47,12 +69,12 @@ module tb_uart;
 
         #100;
 
-        // Send a few bytes
-        send_byte(8'h41);
+        // Send a few bytes and verify them
+        send_and_verify_byte(8'h41); // 'A'
         #2000;
-        send_byte(8'h42);
+        send_and_verify_byte(8'h42); // 'B'
         #2000;
-        send_byte(8'h43);
+        send_and_verify_byte(8'h43); // 'C'
 
         #100000;
 
