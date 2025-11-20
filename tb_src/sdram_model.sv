@@ -14,9 +14,8 @@ module sdram_model (
     inout  wire  [15:0] dq
 );
 
-    // Use an associative array for memory to save simulation resources.
-    // It will only store addresses that are written to.
-    logic [15:0] mem [logic [21:0]];
+    // A simple 64K-word memory array to model the SDRAM storage.
+    logic [15:0] mem [65535:0];
 
     // SDRAM Commands
     localparam CMD_ACTIVE = 4'b0011;
@@ -45,7 +44,7 @@ module sdram_model (
                 CMD_WRITE: begin
                     // Column address is in `a` during write command. Reconstruct address.
                     current_addr <= {ba, active_row[ba], a[7:0]};
-                    mem[current_addr] <= dq;
+                    mem[current_addr[15:0]] <= dq;
                 end
                 CMD_READ: begin
                     current_addr <= {ba, active_row[ba], a[7:0]};
@@ -59,12 +58,9 @@ module sdram_model (
             read_latency <= read_latency - 1;
             if (read_latency == 1) begin // On the last cycle of latency
                 is_reading <= 1'b1;
-                // Look up data using the address captured when READ was issued
-                if (mem.exists(current_addr)) begin
-                    read_data_out <= mem[current_addr];
-                end else begin
-                    read_data_out <= 16'hDEAD; // Default value for uninitialized memory
-                end
+                // Read from the memory array. If a location was not written to,
+                // it will return 'x', which is a reasonable simulation behavior.
+                read_data_out <= mem[current_addr[15:0]];
             end
         end else begin
             is_reading <= 1'b0;
