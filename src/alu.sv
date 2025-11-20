@@ -40,7 +40,8 @@ module alu (
                 overflow = 1'b0;
             end
             OP_ADD: begin
-                logic [16:0] sum_internal = {1'b0, a} + {1'b0, b};
+                logic [16:0] sum_internal;
+                sum_internal = {1'b0, a} + {1'b0, b};
                 result = sum_internal[15:0];
                 carry_out = sum_internal[16];
                 overflow = (a[15] & b[15] & ~result[15]) | (~a[15] & ~b[15] & result[15]);
