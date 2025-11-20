@@ -28,8 +28,57 @@ module tb_sdram;
         .sdram_ba(sdram_ba), .sdram_a(sdram_a), .sdram_dq(sdram_dq)
     );
     
-    // Mock SDRAM data bus
-    assign sdram_dq = 'bz; // High-Z by default
+    // Mock SDRAM model
+    reg [15:0] memory_array [0:4095];
+    reg [15:0] sdram_dq_out;
+    reg        sdram_dq_oe;
+    reg [2:0]  cas_counter;
+    reg [11:0] active_row [0:3]; // One active row per bank
+    
+    // Command decoding from command monitor
+    logic active_cmd, read_cmd, write_cmd;
+    assign active_cmd = {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} == 4'b0011;
+    assign read_cmd   = {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} == 4'b0101;
+    assign write_cmd  = {sdram_cs_n, sdram_ras_n, sdram_cas_n, sdram_we_n} == 4'b0100;
+
+    // Simplified address mapping for the model's memory
+    function automatic [11:0] get_model_addr(input [1:0] bank, input [11:0] row, input [11:0] col);
+        return {bank, row[7:0], col[1:0]}; // Use parts of addr to fit in 4k model memory
+    endfunction
+
+    assign sdram_dq = sdram_dq_oe ? sdram_dq_out : 16'bz;
+
+    always @(posedge clk) begin
+        if (reset) begin
+            sdram_dq_oe <= 1'b0;
+            cas_counter <= 0;
+        end else begin
+            // Latch active row for the specified bank
+            if (active_cmd) begin
+                active_row[sdram_ba] <= sdram_a;
+            end
+
+            // Write data to model memory
+            if (write_cmd) begin
+                memory_array[get_model_addr(sdram_ba, active_row[sdram_ba], sdram_a)] <= sdram_dq;
+            end
+
+            // Start CAS counter on read command
+            if (read_cmd) begin
+                cas_counter <= dut.T_CAS; // Start CAS countdown
+            end else if (cas_counter > 0) begin
+                cas_counter <= cas_counter - 1;
+                // Drive data bus when counter reaches 1 (data valid on next cycle)
+                if (cas_counter == 1) begin
+                    sdram_dq_out <= memory_array[get_model_addr(sdram_ba, active_row[sdram_ba], sdram_a)];
+                    sdram_dq_oe <= 1'b1;
+                end
+            end else begin
+                // Stop driving the data bus
+                sdram_dq_oe <= 1'b0;
+            end
+        end
+    end
 
     // Clock
     always #5 clk = ~clk;
@@ -46,25 +95,31 @@ module tb_sdram;
         wait (dut.state == dut.S_IDLE);
         $display("Initialization complete, controller is IDLE.");
 
-        // --- Test Read ---
-        $display("\nTesting Read Request...");
+        // --- Test 1: Write a value ---
+        $display("\n--- Test 1: Write 0xCAFE to 0x123456 ---");
         addr_in = 24'h123456;
-        read_req_in = 1'b1;
-        #10;
-        read_req_in = 1'b0;
-        wait (wait_request_out == 1'b0);
-        $display("Read cycle finished.");
-
-        // --- Test Write ---
-        #100;
-        $display("\nTesting Write Request...");
-        addr_in = 24'hABCDEF;
-        write_data_in = 16'hBEEF;
+        write_data_in = 16'hCAFE;
         write_req_in = 1'b1;
         #10;
         write_req_in = 1'b0;
         wait (wait_request_out == 1'b0);
         $display("Write cycle finished.");
+
+        // --- Test 2: Read it back and verify ---
+        #100;
+        $display("\n--- Test 2: Read from 0x123456 ---");
+        addr_in = 24'h123456;
+        read_req_in = 1'b1;
+        #10;
+        read_req_in = 1'b0;
+        wait (wait_request_out == 1'b0);
+        $display("Read cycle finished. Data read: 0x%h", read_data_out);
+        
+        if (read_data_out === 16'hCAFE) begin
+            $display("SUCCESS: Read data matches written data!");
+        end else begin
+            $display("FAILURE: Read data (0x%h) does not match written data (0x%h)!", read_data_out, 16'hCAFE);
+        end
 
         $display("\n--- Testbench Finished ---");
         $finish;
