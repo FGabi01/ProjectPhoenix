@@ -4,6 +4,10 @@ module cpu_top (
     input  logic clk,
     input  logic reset,
 
+    // MMIO
+    output logic [15:0] leds_out,
+    output logic        uart_tx_out,
+
     // SDRAM Physical Interface
     output logic        sdram_clk,
     output logic        sdram_cke,
@@ -106,6 +110,15 @@ module cpu_top (
     logic        sdram_to_cache_wait_request;
     logic        mem_stall;
     logic        final_pc_stall, final_if_id_stall, final_id_ex_flush;
+    
+    // --- MMIO Peripherals ---
+    logic [15:0] mmio_read_data;
+    logic        mmio_write_req;
+    logic [15:0] mmio_write_data;
+    logic        leds_cs, switches_cs, buzzer_cs, uart_cs;
+    logic        seven_seg_cs, ps2_cs, segment_regs_cs;
+    logic [15:0] leds_reg;
+    logic        uart_tx_busy;
     
     // --- WB Stage ---
     logic [15:0] wb_mem_read_data, wb_alu_result;
@@ -214,10 +227,13 @@ module cpu_top (
         .mem_write_in(mem_mem_write), .mem_read_in(mem_mem_read),
         .alu_result_in(mem_alu_result), .store_data_in(mem_store_data),
         .cache_read_data_in(cache_read_data),
+        .mmio_read_data_in(mmio_read_data),
         .phys_addr_out(phys_addr),
         .cache_read_req_out(mem_to_cache_read_req),
         .cache_write_req_out(mem_to_cache_write_req),
         .cache_write_data_out(mem_to_cache_write_data),
+        .mmio_write_req_out(mmio_write_req),
+        .mmio_write_data_out(mmio_write_data),
         .mem_read_data_out(mem_read_data)
     );
     
@@ -229,6 +245,52 @@ module cpu_top (
         .reg_write_out(wb_reg_write), .mem_to_reg_out(wb_mem_to_reg),
         .mem_read_data_out(wb_mem_read_data), .alu_result_out(wb_alu_result), .rd_addr_out(wb_wr_addr)
     );
+
+    //========================================================================
+    //== MMIO PERIPHERALS
+    //========================================================================
+    
+    mmio_decoder mmio_decoder_inst (
+        .addr(mem_alu_result), // Logical address from EX stage
+        .leds_cs(leds_cs),
+        .keys_cs(), // Unused
+        .switches_cs(switches_cs),
+        .buzzer_cs(buzzer_cs),
+        .uart_cs(uart_cs),
+        .seven_seg_cs(seven_seg_cs),
+        .ps2_cs(ps2_cs),
+        .segment_regs_cs(segment_regs_cs)
+    );
+
+    // --- LED Register ---
+    always_ff @(posedge clk_133 or posedge controller_reset) begin
+        if (controller_reset)
+            leds_reg <= 16'h0000;
+        else if (leds_cs && mmio_write_req)
+            leds_reg <= mmio_write_data;
+    end
+    assign leds_out = leds_reg;
+
+    // --- UART Transmitter ---
+    // Note: Parameter is calculated for 133MHz clock (133e6 / 115200 = 1154).
+    uart_tx #( .CLKS_PER_BIT(1154) ) uart_tx_inst (
+        .clk(clk_133),
+        .reset(controller_reset),
+        .tx_data_in(mmio_write_data[7:0]),
+        .tx_start(uart_cs && mmio_write_req),
+        .tx_serial_out(uart_tx_out),
+        .tx_busy(uart_tx_busy)
+    );
+
+    // --- MMIO Read Data Mux ---
+    // This mux combines read data from various peripherals back to the CPU.
+    // For now, only the UART's busy status is readable.
+    always_comb begin
+        mmio_read_data = 16'h0000;
+        if (uart_cs)
+            mmio_read_data = {15'b0, uart_tx_busy};
+    end
+
 
     // --- Boot ROM and Instruction Memory Arbiter ---
     logic [15:0] boot_rom_data_out;

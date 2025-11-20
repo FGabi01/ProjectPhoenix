@@ -7,16 +7,22 @@ module boot_rom (
 );
 
     always_comb begin
+        // Test program:
+        // 1. Write 0x000A to LED register at 0xFF00.
+        // 2. Write 0x0040 ('@') to UART TX register at 0xFF10.
+        // 3. Halt.
         case (addr)
-            // Test program: Cause an illegal instruction exception.
-            8'h00: data_out = 16'hF144; // LDI R1, 4, shamt=4 (Valid instruction)
-            8'h01: data_out = 16'h7000; // DIVEQ R0, R0 (Now a valid instruction)
-            8'h02: data_out = 16'h4E12; // ADDAL R1, R2 (Should be flushed)
-            
-            // Exception handler at 0xFFFE (masked to 8 bits for boot ROM)
-            8'hFE: data_out = 16'h0000; // HLT
-            
-            default: data_out = 16'h0000; // HLT
+            8'h00: data_out = 16'hF1FC; // LDI R1, 0xF, shamt=12 ; R1 = 0xF000
+            8'h01: data_out = 16'hF2F8; // LDI R2, 0xF, shamt=8  ; R2 = 0x0F00
+            8'h02: data_out = 16'h9E12; // OR R1, R1, R2       ; R1 = 0xFF00 (LED address)
+            8'h03: data_out = 16'hF2A0; // LDI R2, 0xA, shamt=0  ; R2 = 0x000A (LED data)
+            8'h04: data_out = 16'h3E21; // STR R2, [R1]        ; Write to LEDs
+            8'h05: data_out = 16'hF214; // LDI R2, 0x1, shamt=4  ; R2 = 0x0010
+            8'h06: data_out = 16'h9E12; // OR R1, R1, R2       ; R1 = 0xFF10 (UART address)
+            8'h07: data_out = 16'hF244; // LDI R2, 0x4, shamt=4  ; R2 = 0x0040 ('@')
+            8'h08: data_out = 16'h3E21; // STR R2, [R1]        ; Write to UART
+            8'h09: data_out = 16'h0E00; // HLTAL
+            default: data_out = 16'h0E00; // HLTAL
         endcase
     end
 
