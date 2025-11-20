@@ -269,7 +269,7 @@ module cpu_top (
     // --- LED Register ---
     always_ff @(posedge clk_133 or posedge controller_reset) begin
         if (controller_reset)
-            leds_reg <= 4'h0;
+            leds_reg <= 4'hF; // Default to HIGH (OFF) for active-low LEDs.
         else if (leds_cs && mmio_write_req)
             leds_reg <= mmio_write_data[3:0];
     end
