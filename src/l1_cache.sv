@@ -38,35 +38,53 @@ module l1_cache (
     typedef enum logic [2:0] { S_IDLE, S_COMPARE, S_ALLOCATE, S_WRITE, S_READ_HIT } state_t;
     state_t state;
     
-    logic hit;
-    assign hit = valid_ram[addr_index] && (tag_ram[addr_index] == addr_tag);
+    // Pipelining registers for synchronous memory access
+    logic [INDEX_BITS-1:0] addr_index_reg;
+    logic [TAG_BITS-1:0]   addr_tag_reg;
+    logic                  cpu_read_req_reg;
+    logic                  cpu_write_req_reg;
+    logic                  hit;
 
     always_ff @(posedge clk or posedge reset) begin
         if (reset) begin
             state <= S_IDLE;
-            for (int i=0; i<LINE_COUNT; i++) valid_ram[i] <= 1'b0;
+            // NOTE: Rely on BRAM initialization to all zeros. The explicit
+            // reset of valid_ram is removed to allow BRAM inference.
         end else begin
+            // Pipeline input signals for one-cycle delay
+            addr_index_reg    <= addr_index;
+            addr_tag_reg      <= addr_tag;
+            cpu_read_req_reg  <= cpu_read_req;
+            cpu_write_req_reg <= cpu_write_req;
+
+            // Synchronous hit calculation (uses registered inputs from previous cycle)
+            hit <= valid_ram[addr_index_reg] && (tag_ram[addr_index_reg] == addr_tag_reg);
+
             case(state)
-                S_IDLE: if (cpu_read_req || cpu_write_req) state <= S_COMPARE;
+                S_IDLE:
+                    if (cpu_read_req || cpu_write_req) begin
+                        state <= S_COMPARE;
+                    end
                 S_COMPARE: begin
-                    if (cpu_read_req) begin
+                    // Decisions are based on the pipelined request from the previous cycle
+                    if (cpu_read_req_reg) begin
                         if (hit) state <= S_READ_HIT;
                         else state <= S_ALLOCATE;
-                    end else begin // cpu_write_req
+                    end else begin // cpu_write_req_reg
                         state <= S_WRITE; // Write-through, always go to SDRAM
                     end
                 end
                 S_ALLOCATE: begin // Waiting for SDRAM read
                     if (!sdram_wait_request) begin
-                        data_ram[addr_index] <= sdram_read_data;
-                        tag_ram[addr_index] <= addr_tag;
-                        valid_ram[addr_index] <= 1'b1;
+                        data_ram[addr_index_reg] <= sdram_read_data;
+                        tag_ram[addr_index_reg] <= addr_tag_reg;
+                        valid_ram[addr_index_reg] <= 1'b1;
                         state <= S_IDLE;
                     end
                 end
                 S_WRITE: begin // Waiting for SDRAM write
                     if (!sdram_wait_request) begin
-                        if (hit) data_ram[addr_index] <= cpu_write_data; // Update cache on write hit
+                        if (hit) data_ram[addr_index_reg] <= cpu_write_data; // Update cache on write hit
                         state <= S_IDLE;
                     end
                 end
@@ -74,8 +92,8 @@ module l1_cache (
             endcase
 
             // Register the read data output to allow RAM inference
-            if (state == S_COMPARE && cpu_read_req && hit) begin
-                cpu_read_data <= data_ram[addr_index];
+            if (state == S_COMPARE && cpu_read_req_reg && hit) begin
+                cpu_read_data <= data_ram[addr_index_reg];
             end else if (state == S_ALLOCATE && !sdram_wait_request) begin
                 cpu_read_data <= sdram_read_data;
             end
@@ -84,7 +102,7 @@ module l1_cache (
     
     assign cpu_wait_request = (state != S_IDLE);
 
-    assign sdram_addr = cpu_addr;
+    assign sdram_addr = {addr_tag_reg, addr_index_reg};
     assign sdram_read_req = (state == S_ALLOCATE);
     assign sdram_write_req = (state == S_WRITE); 
     assign sdram_write_data = cpu_write_data;
