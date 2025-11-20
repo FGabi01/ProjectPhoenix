@@ -54,6 +54,11 @@ module alu (
                 carry_out = (a >= b);
                 overflow = (a[15] & ~b[15] & ~result[15]) | (~a[15] & b[15] & result[15]);
             end
+            OP_MUL: begin
+                result = a * b;
+                carry_out = 1'b0;
+                overflow = 1'b0;
+            end
             OP_AND: begin
                 result = a & b;
                 carry_out = 1'b0;

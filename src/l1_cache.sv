@@ -35,7 +35,7 @@ module l1_cache (
 	 assign addr_index = cpu_addr[0 +: INDEX_BITS];
 	 assign addr_tag = cpu_addr[INDEX_BITS +: TAG_BITS];
 
-    typedef enum logic [1:0] { S_IDLE, S_COMPARE, S_ALLOCATE, S_WRITE } state_t;
+    typedef enum logic [2:0] { S_IDLE, S_COMPARE, S_ALLOCATE, S_WRITE, S_READ_HIT } state_t;
     state_t state;
     
     logic hit;
@@ -50,7 +50,7 @@ module l1_cache (
                 S_IDLE: if (cpu_read_req || cpu_write_req) state <= S_COMPARE;
                 S_COMPARE: begin
                     if (cpu_read_req) begin
-                        if (hit) state <= S_IDLE;
+                        if (hit) state <= S_READ_HIT;
                         else state <= S_ALLOCATE;
                     end else begin // cpu_write_req
                         state <= S_WRITE; // Write-through, always go to SDRAM
@@ -70,14 +70,19 @@ module l1_cache (
                         state <= S_IDLE;
                     end
                 end
+                S_READ_HIT: state <= S_IDLE;
             endcase
+
+            // Register the read data output to allow RAM inference
+            if (state == S_COMPARE && cpu_read_req && hit) begin
+                cpu_read_data <= data_ram[addr_index];
+            end else if (state == S_ALLOCATE && !sdram_wait_request) begin
+                cpu_read_data <= sdram_read_data;
+            end
         end
     end
     
     assign cpu_wait_request = (state != S_IDLE);
-    // On a miss, the data is forwarded directly from the SDRAM bus as it arrives.
-    // On a hit, data comes from the internal data RAM.
-    assign cpu_read_data = (state == S_ALLOCATE && !sdram_wait_request) ? sdram_read_data : data_ram[addr_index];
 
     assign sdram_addr = cpu_addr;
     assign sdram_read_req = (state == S_ALLOCATE);
