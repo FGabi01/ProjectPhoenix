@@ -16,14 +16,13 @@ Based on the completed items in those files, you can identify the next checkpoin
                                                                                                                                                                               
 ### Current Status & Next Steps                                                                                                                                               
                                                                                                                                                                               
-**Status:**                                                                                                                                                                   
-*   All major components have been integrated into `cpu_top.sv` (Checkpoint 15).                                                                                              
-*   A comprehensive memory test using `STRAL` and `LDRAL` instructions has been implemented in `boot_rom.sv` and `tb_src/tb_cpu_pipeline.sv`.                                 
-*   The memory test is currently **FAILING** in simulation.                                                                                                                   
-                                                                                                                                                                              
-**Next Task:**                                                                                                                                                                
-*   The immediate priority is to debug the `sdram_controller.sv`. The current testbench (`tb_cpu_pipeline.sv`) should be used to identify and fix the logic errors until the  
-store/load test passes.                                                                                                                                                       
+**Status:**
+*   Implementation of basic exception handling for illegal opcodes is complete (Checkpoint 19).
+*   The pipeline testbench (`tb_cpu_pipeline.sv`) has been updated to verify this feature by executing an illegal instruction.
+*   The exception test is currently **FAILING** in simulation. The test output indicates that the pipeline flush signals are not being asserted correctly, and the PC is not jumping to the exception vector as expected.
+
+**Next Task:**
+*   The immediate priority is to debug the exception handling logic within the CPU pipeline. The `tb_cpu_pipeline.sv` test should be used to identify and fix the errors until the illegal opcode test passes successfully.
 
                                                                                                                                                                               
 ### CPU Architecture Summary                                                                                                                                                  
