@@ -48,11 +48,11 @@ module tb_uart;
         #100;
 
         // Send a few bytes
-        send_byte('A');
+        send_byte(8'h41);
         #2000;
-        send_byte('B');
+        send_byte(8'h42);
         #2000;
-        send_byte('C');
+        send_byte(8'h43);
 
         #100000;
 
