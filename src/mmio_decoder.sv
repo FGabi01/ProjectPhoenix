@@ -17,7 +17,7 @@ module mmio_decoder (
     
     always_comb begin
         leds_cs         = (addr == 16'hFF00);
-        keys_cs         = (addr == 16'hFF01);
+        keys_cs         = 1'b0; // Disabled
         switches_cs     = (addr == 16'hFF02);
         buzzer_cs       = (addr == 16'hFF03);
         uart_cs         = (addr >= 16'hFF10 && addr <= 16'hFF1F);
