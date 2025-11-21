@@ -21,7 +21,7 @@ module boot_rom (
             8'h04: data_out = 16'hF2A0; // LDI R2, 0xA, shamt=0  ; R2 = 0x0000 + 0x000A = 0x000A
             8'h05: data_out = 16'h3E21; // STR R2, [R1]          ; Write to LEDs
             // Load address 0xFF10 into R1
-            8'h06: data_out = 16'hF141; // LDI R1, 0x1, shamt=4  ; R1 = 0xFF00 + 0x0010 = 0xFF10
+            8'h06: data_out = 16'hF114; // LDI R1, 0x1, shamt=4  ; R1 = 0xFF00 + 0x0010 = 0xFF10
             // Load data 0x0040 into R2 and write to UART
             8'h07: data_out = 16'hAE22; // XORAL R2, R2          ; R2 = 0
             8'h08: data_out = 16'hF244; // LDI R2, 0x4, shamt=4  ; R2 = 0x0000 + 0x0040 = 0x0040
