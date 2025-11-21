@@ -14,6 +14,7 @@ module decode_stage (
     input  logic [15:0] wb_wr_data,
     
     // Outputs to ID/EX Register
+    output logic [3:0]  dec_cond,
     output logic [3:0]  dec_alu_op,
     output logic        dec_alu_src,
     output logic        dec_reg_write,
@@ -52,6 +53,10 @@ module decode_stage (
     );
 
     assign dec_illegal_op_exception = illegal_op_exception;
+    
+    // Condition code is always in bits [11:8] for all instruction formats
+    // that have one. For others, it doesn't matter what we extract.
+    assign dec_cond = instr_in[11:8];
 
     reg_file reg_file_inst (
         .clk(clk),

@@ -69,6 +69,7 @@ module cpu_top (
     logic [15:0] id_instr;
 
     // --- ID/EX Stage ---
+    logic [3:0]  dec_cond_out;
     logic [3:0]  dec_rs_addr_out, dec_rd_addr_out, dec_alu_op_out;
     logic        dec_illegal_op_exception_out;
     logic [15:0] dec_rd_data_a_out, dec_rd_data_b_out;
@@ -78,7 +79,7 @@ module cpu_top (
 
     // --- EX Stage ---
     logic [15:0] ex_pc, ex_rd_data_a, ex_rd_data_b, ex_alu_result;
-    logic [3:0]  ex_alu_op, ex_rs_addr, ex_rd_addr;
+    logic [3:0]  ex_cond, ex_alu_op, ex_rs_addr, ex_rd_addr;
     logic [3:0]  ex_imm4_shamt, ex_imm4_ldi, ex_shamt_ldi;
     logic        ex_alu_src, ex_reg_write, ex_mem_write, ex_mem_read, ex_mem_to_reg;
     logic [15:0] ex_store_data;
@@ -176,6 +177,7 @@ module cpu_top (
         .wb_reg_write(wb_reg_write),
         .wb_wr_addr(wb_wr_addr),
         .wb_wr_data(wb_wr_data),
+        .dec_cond(dec_cond_out),
         .dec_alu_op(dec_alu_op_out),
         .dec_alu_src(dec_alu_src_out),
         .dec_reg_write(dec_reg_write_out),
@@ -195,6 +197,7 @@ module cpu_top (
     // --- ID/EX Register ---
     id_ex_reg id_ex_reg_inst (
         .clk(clk_133), .reset(controller_reset), .stall_in(pipeline_stall), .flush_in(final_id_ex_flush),
+        .cond_in(dec_cond_out),
         .pc_in(id_pc), .rd_data_a_in(dec_rd_data_a_out), .rd_data_b_in(dec_rd_data_b_out),
         .rd_addr_in(dec_rd_addr_out), .rs_addr_in(dec_rs_addr_out),
         .imm4_shamt_in(dec_imm4_shamt_out), .imm4_ldi_in(dec_imm4_ldi_out), .shamt_ldi_in(dec_shamt_ldi_out),
@@ -203,6 +206,7 @@ module cpu_top (
         .pc_out(ex_pc), .rd_data_a_out(ex_rd_data_a), .rd_data_b_out(ex_rd_data_b),
         .rd_addr_out(ex_rd_addr), .rs_addr_out(ex_rs_addr),
         .imm4_shamt_out(ex_imm4_shamt), .imm4_ldi_out(ex_imm4_ldi), .shamt_ldi_out(ex_shamt_ldi),
+        .cond_out(ex_cond),
         .alu_op_out(ex_alu_op), .alu_src_out(ex_alu_src), .reg_write_out(ex_reg_write),
         .mem_write_out(ex_mem_write), .mem_read_out(ex_mem_read), .mem_to_reg_out(ex_mem_to_reg)
     );
@@ -216,6 +220,7 @@ module cpu_top (
         .mem_wb_write_data_in(wb_wr_data),
         .pc_in(ex_pc), .rd_data_a_in(ex_rd_data_a), .rd_data_b_in(ex_rd_data_b),
         .rd_addr_in(ex_rd_addr), .imm4_shamt_in(ex_imm4_shamt), .imm4_ldi_in(ex_imm4_ldi), .shamt_ldi_in(ex_shamt_ldi),
+        .cond_in(ex_cond),
         .alu_op_in(ex_alu_op), .alu_src_in(ex_alu_src),
         .reg_write_in(ex_reg_write), .mem_write_in(ex_mem_write), .mem_read_in(ex_mem_read), .mem_to_reg_in(ex_mem_to_reg),
         .alu_result_out(ex_alu_result), .flags_out(ex_flags), .store_data_out(ex_store_data), .rd_addr_out(),

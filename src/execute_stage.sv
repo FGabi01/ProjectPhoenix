@@ -17,6 +17,7 @@ module execute_stage (
     input  logic [3:0]  shamt_ldi_in,
 
     // Control Signals from ID/EX
+    input  logic [3:0]  cond_in,
     input  logic [3:0]  alu_op_in,
     input  logic        alu_src_in,
     input  logic        reg_write_in,
@@ -107,9 +108,26 @@ module execute_stage (
     assign mem_to_reg_out = mem_to_reg_in;
 
     // --- Branch Logic ---
-    // For now, assume any instruction with opcode 0xE is an unconditional branch (B AL, Rn).
-    // The condition check logic would require the condition code from instruction and flags from ALU.
-    assign branch_taken_out = (alu_op_in == 4'hE);
+    logic Z, N, C, V;
+    assign {V, C, N, Z} = flags_out;
+
+    logic cond_eq, cond_ne, cond_ge, cond_gt, cond_le, cond_lt, cond_al;
+
+    // Evaluate all possible conditions based on ALU flags.
+    assign cond_eq = (cond_in == 4'b0000) & Z;                  // EQ: Z=1
+    assign cond_ne = (cond_in == 4'b0001) & ~Z;                 // NE: Z=0
+    assign cond_ge = (cond_in == 4'b0010) & (N == V);            // GE: N=V (signed)
+    assign cond_gt = (cond_in == 4'b0011) & ~Z & (N == V);       // GT: Z=0 and N=V (signed)
+    assign cond_le = (cond_in == 4'b0100) & (Z | (N != V));      // LE: Z=1 or N!=V (signed)
+    assign cond_lt = (cond_in == 4'b0101) & (N != V);            // LT: N!=V (signed)
+    assign cond_al = (cond_in == 4'b1110);                       // AL: Always
+
+    logic cond_match;
+    assign cond_match = cond_eq | cond_ne | cond_ge | cond_gt | cond_le | cond_lt | cond_al;
+
+    // A branch is taken if the opcode is Branch (0xE) AND the condition is met.
+    assign branch_taken_out = (alu_op_in == 4'hE) & cond_match;
+
     // The target address for a B instruction comes from the register specified in Rs field.
     // In our ALU connection, this corresponds to the 'b' operand.
     assign branch_target_out = alu_b_operand;
