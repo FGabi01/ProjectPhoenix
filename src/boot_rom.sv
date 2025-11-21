@@ -15,8 +15,7 @@ module boot_rom (
 		  end
 		  // The path to the hex file should be relative to the Quartus project
 		  // root directory.
-		  $readmemh("src/bootloader.hex", rom_data);
+		  $readmemh("../ProjectPhoenix/src/bootloader.hex", rom_data);
 	 end
-	 
 	 assign data_out = rom_data[addr];
 endmodule
