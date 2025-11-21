@@ -524,10 +524,11 @@ def assemble(input_file, output_file):
 
     # Write all assembled lines to the output file in a format suitable
     # for Verilog's $readmemh function.
-    with open(output_file, 'w') as f_out:
+    with open(output_file, 'wb') as f_out:
         for hex_code in assembled_lines:
             # Strip the "0x" prefix and write the hex value followed by a newline.
-            f_out.write(f"{hex_code[2:]}\n")
+            f_out.write(bytes.fromhex(hex_code[2:]))
+            # f_out.write(f"{hex_code[2:]}\n")
             
     print(f"\nAssembly successful. {len(assembled_lines)} words written.")
     return True  # Indicate success

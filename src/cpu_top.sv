@@ -4,7 +4,6 @@ module cpu_top (
     input  logic clk,
     input  logic reset,
     input  logic [3:0]  key_in,
-    input  logic [3:0]  switch_in,
 
     // MMIO
     output logic [3:0]  leds,
@@ -299,7 +298,7 @@ module cpu_top (
         .reset(controller_reset),
         .rx_serial_in(uart_rx_in),
         .rx_data_out(uart_rx_data),
-        .rx_data_valid_out(uart_rx_data_valid)
+        .rx_data_valid(uart_rx_data_valid)
     );
 
     // --- MMIO Read Data Mux ---
@@ -410,15 +409,26 @@ module cpu_top (
     );
     
     // RUN/STEP mode is controlled by SW0. OFF=RUN, ON=STEP
-    assign run_mode = ~switch_in[0];
+    assign run_mode = ~key_in[3];
     
     // The CPU is halted if we are in STEP mode and there is no step pulse
     assign cpu_is_halted = !run_mode && !step_key_pulse;
+	 
+	 logic [15:0] data;
+	 always_comb begin
+		if(~key_in[2]) begin
+			data = ex_alu_result;
+		end else if(~key_in[1]) begin
+			data = if_pc;
+		end else begin
+			data = id_instr;
+		end
+	 end
 
     display_multiplexer display_mux_inst (
         .clk(clk_133),
         .reset(controller_reset),
-        .data_in(id_instr), // Display instruction from ID stage
+        .data_in(data), // Display instruction from ID stage
         .dot_on(4'b0000),   // Dots are off
         .segments(seven_seg_segments),
         .anodes(seven_seg_anodes)
