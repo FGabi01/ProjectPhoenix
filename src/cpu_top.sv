@@ -57,7 +57,7 @@ module cpu_top (
     logic if_id_flush;
     logic id_ex_flush;
     logic branch_taken;
-    logic [15:0] branch_offset;
+    logic [15:0] branch_target_addr;
 
     // --- Forwarding Unit ---
     logic [1:0] forward_a, forward_b;
@@ -147,7 +147,7 @@ module cpu_top (
         .reset(controller_reset),
         .pc_stall(final_pc_stall),
         .branch_taken(branch_taken),
-        .branch_offset(branch_offset),
+        .branch_target_addr(branch_target_addr),
         .exception_taken(dec_illegal_op_exception_out),
         .exception_vector(EXCEPTION_VECTOR),
         .if_read_data_in(if_read_data),
@@ -227,7 +227,7 @@ module cpu_top (
         .alu_result_out(ex_alu_result), .flags_out(ex_flags), .store_data_out(ex_store_data), .rd_addr_out(),
         .reg_write_out(ex_mem_reg_write), .mem_write_out(ex_mem_mem_write), .mem_read_out(ex_mem_mem_read), .mem_to_reg_out(ex_mem_mem_to_reg),
         .branch_taken_out(branch_taken_from_ex),
-        .branch_target_out(branch_offset)
+        .branch_target_out(branch_target_addr)
     );
 
     // --- EX/MEM Register ---

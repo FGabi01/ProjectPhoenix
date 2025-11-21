@@ -10,7 +10,7 @@ module pc_unit (
     input  logic        exception_taken,
     
     // Data inputs
-    input  logic [15:0] branch_offset, // From register file (Rs)
+    input  logic [15:0] branch_target_addr, // From EX stage
     input  logic [15:0] exception_vector,
     input  logic [7:0]  cs,            // From segment registers
     
@@ -28,7 +28,7 @@ module pc_unit (
             pc_reg <= exception_vector;
         end else if (!pc_stall) begin
             if (branch_taken) begin
-                pc_reg <= pc_reg + branch_offset;
+                pc_reg <= branch_target_addr;
             end else begin
                 pc_reg <= pc_reg + 1;
             end

@@ -7,7 +7,7 @@ module fetch_stage (
     // Control from later stages
     input  logic        pc_stall,
     input  logic        branch_taken,
-    input  logic [15:0] branch_offset,
+    input  logic [15:0] branch_target_addr,
     input  logic        exception_taken,
     input  logic [15:0] exception_vector,
     
@@ -31,7 +31,7 @@ module fetch_stage (
         .branch_taken(branch_taken),
         .pc_stall(pc_stall || if_wait_request_in),
         .exception_taken(exception_taken),
-        .branch_offset(branch_offset),
+        .branch_target_addr(branch_target_addr),
         .exception_vector(exception_vector),
         .cs(cs_reg),
         .pc_out(pc_current),
