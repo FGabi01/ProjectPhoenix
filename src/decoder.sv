@@ -102,11 +102,12 @@ module decoder (
             end
             OP_B: begin
                 branch = cond_met;
+					 alu_op = opcode;
             end
             OP_LDI: begin
                 reg_write = 1'b1; // Unconditional
                 alu_src   = 1'b1; // Use immediate for operand B
-                alu_op    = OP_ADD;
+                alu_op    = OP_LDI;
             end
             default: begin // HLT and undefined opcodes are NOPs or exceptions
                 if (opcode != OP_HLT) begin

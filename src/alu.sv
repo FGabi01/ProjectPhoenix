@@ -104,8 +104,6 @@ module alu (
             OP_LDI: begin // Same as ADD, but doesn't set V or C flags.
                 sum_internal = {1'b0, a} + {1'b0, b};
                 result = sum_internal[15:0];
-                carry_out = 1'b0;
-                overflow = 1'b0;
             end
             default: begin
                 result = 16'h0000;

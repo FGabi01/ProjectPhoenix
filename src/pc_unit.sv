@@ -28,7 +28,7 @@ module pc_unit (
             pc_reg <= exception_vector;
         end else if (!pc_stall) begin
             if (branch_taken) begin
-                pc_reg <= pc_reg + 1 + branch_offset;
+                pc_reg <= pc_reg + branch_offset;
             end else begin
                 pc_reg <= pc_reg + 1;
             end
