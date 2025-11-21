@@ -1,6 +1,8 @@
 `timescale 1ns / 1ps
 
 module execute_stage (
+    input  logic clk,
+	 input  logic reset,
     // Forwarding Inputs
     input  logic [1:0]  forward_a_in,
     input  logic [1:0]  forward_b_in,
@@ -38,7 +40,8 @@ module execute_stage (
 
     // Branch control
     output logic        branch_taken_out,
-    output logic [15:0] branch_target_out
+    output logic [15:0] branch_target_out,
+	 output logic alu_done
 );
 
     logic [15:0] alu_a_operand;
@@ -90,12 +93,15 @@ module execute_stage (
     assign alu_a_operand = forwarded_a;
 
     alu alu_inst (
+	     .clk(clk),
+		  .reset(reset),
         .a(alu_a_operand),
         .b(alu_b_operand),
         .imm(imm4_shamt_in),
         .op(alu_op_in),
         .result(alu_result_out),
-        .flags(flags_out)
+        .flags(flags_out),
+		  .done(alu_done)
     );
     
     // Pass through signals for next stage

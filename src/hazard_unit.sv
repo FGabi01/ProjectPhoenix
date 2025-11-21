@@ -4,6 +4,9 @@ module hazard_unit (
     // Inputs from ID/EX register
     input  logic        id_ex_mem_read,
     input  logic [3:0]  id_ex_rd_addr,
+    
+    // NEW: Input from ALU (Execute Stage)
+    input  logic        alu_done, 
 
     // Inputs from Decode Stage (current instruction's register addresses)
     input  logic [3:0]  dec_rs_addr,
@@ -13,12 +16,18 @@ module hazard_unit (
     // Outputs to control pipeline
     output logic        pc_stall,
     output logic        if_id_stall,
+    output logic        id_ex_stall, // NEW: Required to hold the MUL/DIV op in EX
     output logic        if_id_flush,
-    output logic        id_ex_flush // To insert a NOP
+    output logic        id_ex_flush  // To insert a NOP
 );
 
     logic load_use_hazard;
     logic rs_match, rd_match;
+    logic alu_busy;
+
+    // Logic to detect if ALU is still processing (Multi-cycle op)
+    // If alu_done is 0, we are busy.
+    assign alu_busy = ~alu_done;
 
     // A load-use hazard occurs when an instruction in the Decode stage wants to read
     // a register that the instruction in the Execute stage is currently loading from memory.
@@ -31,12 +40,23 @@ module hazard_unit (
     // This is a conservative check; some instructions don't read Rd. But it's safe.
     assign load_use_hazard = id_ex_mem_read && (rs_match || rd_match);
     
-    // When a hazard is detected:
-    // 1. Stall the Program Counter to stop fetching new instructions.
-    // 2. Stall the IF/ID register to hold the current instruction.
-    // 3. Flush the ID/EX register to insert a NOP (bubble) into the pipeline.
-    assign pc_stall    = load_use_hazard && !illegal_op_exception;
-    assign if_id_stall = load_use_hazard && !illegal_op_exception;
+    // --- Control Logic ---
+
+    // 1. PC Stall: Stop fetching if we have a Load-Use Hazard OR the ALU is busy.
+    assign pc_stall    = (load_use_hazard || alu_busy) && !illegal_op_exception;
+
+    // 2. IF/ID Stall: Hold the current decode instruction if Load-Use OR ALU busy.
+    assign if_id_stall = (load_use_hazard || alu_busy) && !illegal_op_exception;
+
+    // 3. ID/EX Stall (NEW): 
+    // If the ALU is busy, we MUST stall the ID/EX register to keep the 
+    // MUL/DIV operands stable for the extra cycles.
+    // (Load-Use does NOT stall ID/EX; it flushes it to insert a bubble).
+    assign id_ex_stall = alu_busy;
+
+    // 4. Flushes:
+    // We only flush ID/EX for Load-Use hazards or Exceptions.
+    // We DO NOT flush for ALU busy (we want the instruction to finish!).
     assign id_ex_flush = load_use_hazard || illegal_op_exception;
     assign if_id_flush = illegal_op_exception;
 

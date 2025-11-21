@@ -57,6 +57,7 @@ module cpu_top (
     logic if_id_flush;
     logic id_ex_flush;
     logic branch_taken;
+	 logic alu_done;
     logic [15:0] branch_target_addr;
 
     // --- Forwarding Unit ---
@@ -84,6 +85,9 @@ module cpu_top (
     logic        ex_alu_src, ex_reg_write, ex_mem_write, ex_mem_read, ex_mem_to_reg;
     logic [15:0] ex_store_data;
     logic [3:0]  ex_flags;
+	 
+	 logic [1:0] early_fwd_a, early_fwd_b;
+    logic [1:0] ex_fwd_a, ex_fwd_b;
 
     // --- MEM Stage ---
     logic ex_mem_reg_write, ex_mem_mem_write, ex_mem_mem_read, ex_mem_mem_to_reg;
@@ -193,6 +197,44 @@ module cpu_top (
         .dec_shamt_ldi(dec_shamt_ldi_out),
         .dec_illegal_op_exception(dec_illegal_op_exception_out)
     );
+	 
+	 // ========================================================================
+    // == EARLY FORWARDING LOGIC (Moves timing path to Decode Stage)
+    // ========================================================================
+	 always_comb begin
+        // --- Forwarding A (Control for ALU Input A / Rd / Destination-as-Source) ---
+        // "forwarded_a" in execute_stage defaults to Rd.
+        // We must check if the instructions in MEM or EX write to OUR Rd.
+        
+        early_fwd_a = 2'b00; // Default: No forwarding
+
+        // Priority 2: Forward from MEM_WB (Instruction 2 cycles ahead)
+        // Check against dec_rd_addr_out (Because ALU A is Rd)
+        if (mem_reg_write && (mem_rd_addr == dec_rd_addr_out) && (mem_rd_addr != 4'd0))
+            early_fwd_a = 2'b10;
+
+        // Priority 1: Forward from EX_MEM (Instruction 1 cycle ahead)
+        // Check against dec_rd_addr_out
+        if (ex_reg_write && (ex_rd_addr == dec_rd_addr_out) && (ex_rd_addr != 4'd0))
+            early_fwd_a = 2'b01;
+
+
+        // --- Forwarding B (Control for ALU Input B / Rs / Source) ---
+        // "forwarded_b" in execute_stage defaults to Rs.
+        // We must check if the instructions in MEM or EX write to OUR Rs.
+
+        early_fwd_b = 2'b00; 
+
+        // Priority 2: Forward from MEM_WB
+        // Check against dec_rs_addr_out (Because ALU B is Rs)
+        if (mem_reg_write && (mem_rd_addr == dec_rs_addr_out) && (mem_rd_addr != 4'd0))
+            early_fwd_b = 2'b10;
+
+        // Priority 1: Forward from EX_MEM
+        // Check against dec_rs_addr_out
+        if (ex_reg_write && (ex_rd_addr == dec_rs_addr_out) && (ex_rd_addr != 4'd0))
+            early_fwd_b = 2'b01;
+    end
 
     // --- ID/EX Register ---
     id_ex_reg id_ex_reg_inst (
@@ -208,14 +250,18 @@ module cpu_top (
         .imm4_shamt_out(ex_imm4_shamt), .imm4_ldi_out(ex_imm4_ldi), .shamt_ldi_out(ex_shamt_ldi),
         .cond_out(ex_cond),
         .alu_op_out(ex_alu_op), .alu_src_out(ex_alu_src), .reg_write_out(ex_reg_write),
-        .mem_write_out(ex_mem_write), .mem_read_out(ex_mem_read), .mem_to_reg_out(ex_mem_to_reg)
+        .mem_write_out(ex_mem_write), .mem_read_out(ex_mem_read), .mem_to_reg_out(ex_mem_to_reg),
+		  .forward_a_cmd_in(early_fwd_a), .forward_b_cmd_in(early_fwd_b),
+        .forward_a_cmd_out(ex_fwd_a), .forward_b_cmd_out(ex_fwd_b)
     );
 
     // --- Execute Stage ---
     logic branch_taken_from_ex;
     execute_stage execute_stage_inst (
-        .forward_a_in(forward_a),
-        .forward_b_in(forward_b),
+	     .clk(clk_133),
+		  .reset(controller_reset),
+        .forward_a_in(ex_fwd_a),
+        .forward_b_in(ex_fwd_b),
         .ex_mem_alu_result_in(mem_alu_result),
         .mem_wb_write_data_in(wb_wr_data),
         .flags_from_mem_in(mem_flags),
@@ -227,7 +273,8 @@ module cpu_top (
         .alu_result_out(ex_alu_result), .flags_out(ex_flags), .store_data_out(ex_store_data),
         .reg_write_out(ex_mem_reg_write), .mem_write_out(ex_mem_mem_write), .mem_read_out(ex_mem_mem_read), .mem_to_reg_out(ex_mem_mem_to_reg),
         .branch_taken_out(branch_taken_from_ex),
-        .branch_target_out(branch_target_addr)
+        .branch_target_out(branch_target_addr),
+		  .alu_done(alu_done)
     );
 
     // --- EX/MEM Register ---
@@ -480,19 +527,7 @@ module cpu_top (
         .pc_stall(pc_stall),
         .if_id_stall(if_id_stall),
         .if_id_flush(if_id_flush),
-        .id_ex_flush(id_ex_flush)
+        .id_ex_flush(id_ex_flush),
+		  .alu_done(alu_done)
     );
-    
-    // --- Forwarding Unit ---
-    forwarding_unit forwarding_unit_inst (
-        .ex_mem_reg_write(mem_reg_write),
-        .ex_mem_rd_addr(mem_rd_addr),
-        .mem_wb_reg_write(wb_reg_write),
-        .mem_wb_rd_addr(wb_wr_addr),
-        .id_ex_rs_addr(ex_rs_addr),
-        .id_ex_rd_addr(ex_rd_addr),
-        .forward_a(forward_a),
-        .forward_b(forward_b)
-    );
-
 endmodule
