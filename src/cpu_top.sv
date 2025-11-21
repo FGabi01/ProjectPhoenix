@@ -220,11 +220,11 @@ module cpu_top (
         .mem_wb_write_data_in(wb_wr_data),
         .flags_from_mem_in(mem_flags),
         .pc_in(ex_pc), .rd_data_a_in(ex_rd_data_a), .rd_data_b_in(ex_rd_data_b),
-        .rd_addr_in(ex_rd_addr), .imm4_shamt_in(ex_imm4_shamt), .imm4_ldi_in(ex_imm4_ldi), .shamt_ldi_in(ex_shamt_ldi),
+        .imm4_shamt_in(ex_imm4_shamt), .imm4_ldi_in(ex_imm4_ldi), .shamt_ldi_in(ex_shamt_ldi),
         .cond_in(ex_cond),
         .alu_op_in(ex_alu_op), .alu_src_in(ex_alu_src),
         .reg_write_in(ex_reg_write), .mem_write_in(ex_mem_write), .mem_read_in(ex_mem_read), .mem_to_reg_in(ex_mem_to_reg),
-        .alu_result_out(ex_alu_result), .flags_out(ex_flags), .store_data_out(ex_store_data), .rd_addr_out(),
+        .alu_result_out(ex_alu_result), .flags_out(ex_flags), .store_data_out(ex_store_data),
         .reg_write_out(ex_mem_reg_write), .mem_write_out(ex_mem_mem_write), .mem_read_out(ex_mem_mem_read), .mem_to_reg_out(ex_mem_mem_to_reg),
         .branch_taken_out(branch_taken_from_ex),
         .branch_target_out(branch_target_addr)

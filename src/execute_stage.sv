@@ -12,7 +12,6 @@ module execute_stage (
     input  logic [15:0] pc_in,
     input  logic [15:0] rd_data_a_in, // Value from Rs
     input  logic [15:0] rd_data_b_in, // Value from Rd
-    input  logic [3:0]  rd_addr_in,
     input  logic [3:0]  imm4_shamt_in,
     input  logic [3:0]  imm4_ldi_in,
     input  logic [3:0]  shamt_ldi_in,
@@ -30,7 +29,6 @@ module execute_stage (
     output logic [15:0] alu_result_out,
     output logic [3:0]  flags_out,
     output logic [15:0] store_data_out,
-    output logic [3:0]  rd_addr_out,
     
     // Control signal pass-through
     output logic        reg_write_out,
@@ -102,7 +100,6 @@ module execute_stage (
     
     // Pass through signals for next stage
     assign store_data_out = forwarded_b; // For STR, this is Rs
-    assign rd_addr_out    = rd_addr_in;
     assign reg_write_out  = reg_write_in;
     assign mem_write_out  = mem_write_in;
     assign mem_read_out   = mem_read_in;
