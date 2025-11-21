@@ -218,6 +218,7 @@ module cpu_top (
         .forward_b_in(forward_b),
         .ex_mem_alu_result_in(mem_alu_result),
         .mem_wb_write_data_in(wb_wr_data),
+        .flags_from_mem_in(mem_flags),
         .pc_in(ex_pc), .rd_data_a_in(ex_rd_data_a), .rd_data_b_in(ex_rd_data_b),
         .rd_addr_in(ex_rd_addr), .imm4_shamt_in(ex_imm4_shamt), .imm4_ldi_in(ex_imm4_ldi), .shamt_ldi_in(ex_shamt_ldi),
         .cond_in(ex_cond),
@@ -284,9 +285,9 @@ module cpu_top (
         if (controller_reset)
             leds_reg <= 4'b1111; // Default to HIGH (OFF) for active-low LEDs.
         else if (leds_cs && mmio_write_req)
-            leds_reg <= mmio_write_data[2:0];
+            leds_reg <= mmio_write_data[3:0];
     end
-    assign leds[3:1] = leds_reg;
+    assign leds[3:1] = leds_reg[3:1];
 
     // --- UART Transmitter ---
     // Note: Parameter is calculated for 133MHz clock (133e6 / 115200 = 1154).

@@ -6,6 +6,7 @@ module execute_stage (
     input  logic [1:0]  forward_b_in,
     input  logic [15:0] ex_mem_alu_result_in,
     input  logic [15:0] mem_wb_write_data_in,
+    input  logic [3:0]  flags_from_mem_in,
 
     // Inputs from ID/EX register
     input  logic [15:0] pc_in,
@@ -109,7 +110,9 @@ module execute_stage (
 
     // --- Branch Logic ---
     logic Z, N, C, V;
-    assign {V, C, N, Z} = flags_out;
+    // The flags for a conditional branch come from the previous instruction,
+    // which is now in the MEM stage. We use forwarded flags.
+    assign {V, C, N, Z} = flags_from_mem_in;
 
     logic cond_eq, cond_ne, cond_ge, cond_gt, cond_le, cond_lt, cond_al;
 
