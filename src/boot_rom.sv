@@ -7,13 +7,13 @@ module boot_rom (
 );
 
     localparam ROM_DEPTH = 256;
-	 logic [15:0] rom_data [ROM_DEPTH-1:0]
+	 logic [15:0] rom_data [ROM_DEPTH-1:0];
 	 
 	 initial begin
-	     for (int i = 0; i < ROM_DEPTH; i++) begin
-		      rom_data[i] = 16h0000;
+	     for (int i=0; i < ROM_DEPTH; i++) begin
+		      rom_data[i] = 16'h0000;
 		  end
-		  $readmemh("src/boot_rom.hex", rom_data);
+		  $readmemh("../ProjectPhoenix/src/bootloader.hex", rom_data);
 	 end
 	 
 	 assign data_out = rom_data[addr];

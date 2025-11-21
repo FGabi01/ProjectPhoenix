@@ -279,9 +279,9 @@ module cpu_top (
         if (controller_reset)
             leds_reg <= 4'b1111; // Default to HIGH (OFF) for active-low LEDs.
         else if (leds_cs && mmio_write_req)
-            leds_reg <= mmio_write_data[3:0];
+            leds_reg <= mmio_write_data[2:0];
     end
-    assign leds = leds_reg;
+    assign leds[3:1] = leds_reg;
 
     // --- UART Transmitter ---
     // Note: Parameter is calculated for 133MHz clock (133e6 / 115200 = 1154).
@@ -427,6 +427,8 @@ module cpu_top (
 			data = id_instr;
 		end
 	 end
+	 
+	 assign leds[0] = ~branch_taken_from_ex;
 
     display_multiplexer display_mux_inst (
         .clk(clk_133),
