@@ -36,6 +36,11 @@ module ex_mem_reg (
             mem_write_out  <= 1'b0;
             mem_read_out   <= 1'b0;
             mem_to_reg_out <= 1'b0;
+            
+            alu_result_out <= 16'b0;
+            flags_out      <= 4'b0;
+            store_data_out <= 16'b0;
+            rd_addr_out    <= 4'b0;
         end else if (!stall_in) begin
             reg_write_out  <= reg_write_in;
             mem_write_out  <= mem_write_in;

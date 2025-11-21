@@ -26,8 +26,11 @@ module mem_wb_reg (
     
     always_ff @(posedge clk or posedge reset) begin
         if (reset) begin
-            reg_write_out  <= 1'b0;
-            mem_to_reg_out <= 1'b0;
+            reg_write_out     <= 1'b0;
+            mem_to_reg_out    <= 1'b0;
+            mem_read_data_out <= 16'b0;
+            alu_result_out    <= 16'b0;
+            rd_addr_out       <= 4'b0;
         end else if (!stall_in) begin
             reg_write_out     <= reg_write_in;
             mem_to_reg_out    <= mem_to_reg_in;
