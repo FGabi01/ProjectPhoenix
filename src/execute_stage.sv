@@ -34,7 +34,11 @@ module execute_stage (
     output logic        reg_write_out,
     output logic        mem_write_out,
     output logic        mem_read_out,
-    output logic        mem_to_reg_out
+    output logic        mem_to_reg_out,
+
+    // Branch control
+    output logic        branch_taken_out,
+    output logic [15:0] branch_target_out
 );
 
     logic [15:0] alu_a_operand;
@@ -101,5 +105,13 @@ module execute_stage (
     assign mem_write_out  = mem_write_in;
     assign mem_read_out   = mem_read_in;
     assign mem_to_reg_out = mem_to_reg_in;
+
+    // --- Branch Logic ---
+    // For now, assume any instruction with opcode 0xE is an unconditional branch (B AL, Rn).
+    // The condition check logic would require the condition code from instruction and flags from ALU.
+    assign branch_taken_out = (alu_op_in == 4'hE);
+    // The target address for a B instruction comes from the register specified in Rs field.
+    // In our ALU connection, this corresponds to the 'b' operand.
+    assign branch_target_out = alu_b_operand;
 
 endmodule

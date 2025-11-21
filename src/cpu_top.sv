@@ -56,8 +56,8 @@ module cpu_top (
     logic if_id_stall;
     logic if_id_flush;
     logic id_ex_flush;
-    logic branch_taken = 1'b0;
-    logic [15:0] branch_offset = 16'h0000;
+    logic branch_taken;
+    logic [15:0] branch_offset;
 
     // --- Forwarding Unit ---
     logic [1:0] forward_a, forward_b;
@@ -161,7 +161,7 @@ module cpu_top (
         .clk(clk_133),
         .reset(controller_reset),
         .stall_in(final_if_id_stall),
-        .flush_in(if_id_flush),
+        .flush_in(final_if_id_flush),
         .pc_in(if_pc),
         .instr_in(if_instr_out),
         .pc_out(id_pc),
@@ -208,6 +208,7 @@ module cpu_top (
     );
 
     // --- Execute Stage ---
+    logic branch_taken_from_ex;
     execute_stage execute_stage_inst (
         .forward_a_in(forward_a),
         .forward_b_in(forward_b),
@@ -218,7 +219,9 @@ module cpu_top (
         .alu_op_in(ex_alu_op), .alu_src_in(ex_alu_src),
         .reg_write_in(ex_reg_write), .mem_write_in(ex_mem_write), .mem_read_in(ex_mem_read), .mem_to_reg_in(ex_mem_to_reg),
         .alu_result_out(ex_alu_result), .flags_out(ex_flags), .store_data_out(ex_store_data), .rd_addr_out(),
-        .reg_write_out(ex_mem_reg_write), .mem_write_out(ex_mem_mem_write), .mem_read_out(ex_mem_mem_read), .mem_to_reg_out(ex_mem_mem_to_reg)
+        .reg_write_out(ex_mem_reg_write), .mem_write_out(ex_mem_mem_write), .mem_read_out(ex_mem_mem_read), .mem_to_reg_out(ex_mem_mem_to_reg),
+        .branch_taken_out(branch_taken_from_ex),
+        .branch_target_out(branch_offset)
     );
 
     // --- EX/MEM Register ---
@@ -437,9 +440,15 @@ module cpu_top (
     // --- Stall Logic ---
     assign mem_stall = mem_access && cache_wait_request;
     assign pipeline_stall = mem_stall | cpu_is_halted;
+
+    // A branch taken in EX stage requires flushing IF and ID stages.
+    assign branch_taken = branch_taken_from_ex;
+    logic final_if_id_flush;
+    assign final_if_id_flush = if_id_flush | branch_taken;
+    
     assign final_pc_stall    = pc_stall | pipeline_stall;
     assign final_if_id_stall = if_id_stall | pipeline_stall;
-    assign final_id_ex_flush = id_ex_flush & !pipeline_stall;
+    assign final_id_ex_flush = (id_ex_flush | branch_taken) & !pipeline_stall;
 
     // --- Writeback Logic ---
     assign wb_wr_data = wb_mem_to_reg ? wb_mem_read_data : wb_alu_result;
