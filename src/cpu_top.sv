@@ -56,6 +56,7 @@ module cpu_top (
     logic if_id_stall;
     logic if_id_flush;
     logic id_ex_flush;
+    logic id_ex_stall;
     logic branch_taken;
 	 logic alu_done;
     logic [15:0] branch_target_addr;
@@ -121,7 +122,7 @@ module cpu_top (
     logic        mem_stall;
     logic        cpu_is_halted;
     logic        pipeline_stall;
-    logic        final_pc_stall, final_if_id_stall, final_id_ex_flush;
+    logic        final_pc_stall, final_if_id_stall, final_id_ex_flush, final_id_ex_stall;
     
     // --- MMIO Peripherals ---
     logic [15:0] mmio_read_data;
@@ -238,7 +239,7 @@ module cpu_top (
 
     // --- ID/EX Register ---
     id_ex_reg id_ex_reg_inst (
-        .clk(clk_133), .reset(controller_reset), .stall_in(pipeline_stall), .flush_in(final_id_ex_flush),
+        .clk(clk_133), .reset(controller_reset), .stall_in(final_id_ex_stall), .flush_in(final_id_ex_flush),
         .cond_in(dec_cond_out),
         .pc_in(id_pc), .rd_data_a_in(dec_rd_data_a_out), .rd_data_b_in(dec_rd_data_b_out),
         .rd_addr_in(dec_rd_addr_out), .rs_addr_in(dec_rs_addr_out),
@@ -511,6 +512,7 @@ module cpu_top (
     
     assign final_pc_stall    = pc_stall | pipeline_stall;
     assign final_if_id_stall = if_id_stall | pipeline_stall;
+    assign final_id_ex_stall = pipeline_stall | id_ex_stall;
     assign final_id_ex_flush = (id_ex_flush | branch_taken) & !pipeline_stall;
 
     // --- Writeback Logic ---
@@ -527,6 +529,7 @@ module cpu_top (
         .pc_stall(pc_stall),
         .if_id_stall(if_id_stall),
         .if_id_flush(if_id_flush),
+        .id_ex_stall(id_ex_stall),
         .id_ex_flush(id_ex_flush),
 		  .alu_done(alu_done)
     );
