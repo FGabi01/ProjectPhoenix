@@ -136,10 +136,16 @@ module alu (
             end
 
             // --- Logic Group ---
-            OP_AND, OP_OR, OP_XOR, OP_INV, OP_SHR, OP_SHL, OP_CPY: begin
+            OP_AND, OP_OR, OP_XOR, OP_INV: begin
                 result = logic_result;
                 // Logic ops clear V and C.
                 flags = {1'b0, 1'b0, logic_result[15], (logic_result == 0)};
+            end
+
+            // --- Logic Group (No Flags) ---
+            OP_SHR, OP_SHL, OP_CPY: begin
+                result = logic_result;
+                flags  = 4'b0000;
             end
 
             // --- Multi-Cycle Group ---

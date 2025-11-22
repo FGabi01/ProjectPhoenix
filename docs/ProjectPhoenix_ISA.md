@@ -96,14 +96,14 @@ Used for `LDI`. **Unconditional.** `[Opcode 15:12] [Rd 11:8] [Imm 7:4] [Shift 3:
 
 ### 4.5 C-Type (Control)
 
-Used for `HLT`. `[Opcode 15:12] [Unused 11:0]`
+Used for `HLT`. `[Opcode 15:12] [Cond 11:8] [Unused 7:0]`
 
 ## 5.0 Instruction Set Summary
 
 |Opcode|Mnemonic|Format|Operation|Flags|
 |---|---|---|---|---|
-|`0000`|`HLT`|C|Halt execution|-|
-|`0001`|`CPY`|R|`Rd = Rs`|-|
+|`0000`|`HLT`|C|`if(Cond) Halt Execution`|-|
+|`0001`|`CPY`|R|`Rd = Rs`|Flags Cleared|
 |`0010`|`LDR`|R|`Rd = Mem[{DS, Rs}]` (Load from address in Rs)|-|
 |`0011`|`STR`|R|`Mem[{DS, Rd}] = Rs` (Store Rs to address in Rd)|-|
 |`0100`|`ADD`|R|`Rd = Rd + Rs`|Z,N,C,V|
@@ -114,10 +114,12 @@ Used for `HLT`. `[Opcode 15:12] [Unused 11:0]`
 |`1001`|`OR`|R|`Rd = Rd | Rs`|Z,N|
 |`1010`|`XOR`|R|`Rd = Rd ^ Rs`|Z,N|
 |`1011`|`INV`|R|`Rd = ~Rd`|Z,N|
-|`1100`|`SHR`|I|`Rd = Rd >> Imm`|-|
-|`1101`|`SHL`|I|`Rd = Rd << Imm`|-|
-|`1110`|`B`|B|`if(Cond) PC = PC + 1 + Rs`|-|
+|`1100`|`SHR`|I|`Rd = Rd >> Imm`|Flags Cleared|
+|`1101`|`SHL`|I|`Rd = Rd << Imm`|Flags Cleared|
+|`1110`|`B`|B|`if(Cond) PC = Rs`|-|
 |`1111`|`LDI`|L|`Rd = Rd + (Imm << Shift)`|-|
+
+**Note on NOP:** The `HLT` instruction is conditional. To perform an unconditional halt, use `HLTAL`. The canonical `NOP` (No Operation) instruction is `HLTNV` (HLT with a Never condition), which guarantees the halt condition is never met.
 
 ## 6.0 System Memory Map (V2.1)
 

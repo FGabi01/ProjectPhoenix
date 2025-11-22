@@ -14,6 +14,7 @@ module id_ex_reg (
     input  logic        mem_write_in,
     input  logic        mem_read_in,
     input  logic        mem_to_reg_in,
+    input  logic        halt_request_in,
 
     // Data In
     input  logic [15:0] pc_in,
@@ -34,6 +35,7 @@ module id_ex_reg (
     output logic        mem_write_out,
     output logic        mem_read_out,
     output logic        mem_to_reg_out,
+    output logic        halt_request_out,
 
     // Data Out
     output logic [15:0] pc_out,
@@ -56,6 +58,7 @@ module id_ex_reg (
             mem_write_out  <= 1'b0;
             mem_read_out   <= 1'b0;
             mem_to_reg_out <= 1'b0;
+            halt_request_out <= 1'b0;
             
             pc_out         <= 16'b0;
             rd_data_a_out  <= 16'b0;
@@ -73,6 +76,7 @@ module id_ex_reg (
             mem_write_out  <= 1'b0;
             mem_read_out   <= 1'b0;
             mem_to_reg_out <= 1'b0;
+            halt_request_out <= 1'b0;
             rd_addr_out    <= 4'b0000; // Zero out Rd on flush
         end else if (!stall_in) begin
             cond_out       <= cond_in;
@@ -82,6 +86,7 @@ module id_ex_reg (
             mem_write_out  <= mem_write_in;
             mem_read_out   <= mem_read_in;
             mem_to_reg_out <= mem_to_reg_in;
+            halt_request_out <= halt_request_in;
             pc_out         <= pc_in;
             rd_data_a_out  <= rd_data_a_in;
             rd_data_b_out  <= rd_data_b_in;

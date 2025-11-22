@@ -3,6 +3,7 @@
 module fetch_stage (
     input  logic        clk,
     input  logic        reset,
+    input  logic [7:0]  cs_in,
     
     // Control from later stages
     input  logic        pc_stall,
@@ -23,7 +24,6 @@ module fetch_stage (
 );
     
     logic [15:0] pc_current;
-    logic [7:0] cs_reg; // Assume CS is 0 for now
     
     pc_unit pc_inst (
         .clk(clk),
@@ -33,7 +33,7 @@ module fetch_stage (
         .exception_taken(exception_taken),
         .branch_target_addr(branch_target_addr),
         .exception_vector(exception_vector),
-        .cs(cs_reg),
+        .cs(cs_in),
         .pc_out(pc_current),
         .physical_pc_out() // Not used yet
     );
@@ -43,7 +43,7 @@ module fetch_stage (
     assign if_read_req_out = 1'b1;
     
     // Physical address generation (simplified)
-    assign if_phys_addr_out = {cs_reg, pc_current};
+    assign if_phys_addr_out = {cs_in, pc_current};
 
     // Instruction comes from the memory system
     assign instr_out = if_read_data_in;

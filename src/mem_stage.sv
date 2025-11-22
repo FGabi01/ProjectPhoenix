@@ -3,6 +3,7 @@
 module mem_stage (
     input  logic        clk,
     input  logic        reset,
+    input  logic [7:0]  ds_in,
 
     // Inputs from EX/MEM Register
     input  logic        mem_write_in,
@@ -32,11 +33,8 @@ module mem_stage (
     logic is_mmio_access;
     assign is_mmio_access = (alu_result_in[15:8] == 8'hFF);
     
-    // Tie off segment register for now.
-    logic [7:0] ds_reg = 8'h00; 
-    
     // Physical address calculation (only for cache)
-    assign phys_addr_out = {ds_reg, alu_result_in};
+    assign phys_addr_out = {ds_in, alu_result_in};
     
     // Generate requests to either cache or MMIO, but not both
     assign cache_read_req_out   = mem_read_in & !is_mmio_access;

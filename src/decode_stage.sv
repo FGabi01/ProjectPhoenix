@@ -13,6 +13,9 @@ module decode_stage (
     input  logic [3:0]  wb_wr_addr,
     input  logic [15:0] wb_wr_data,
     
+    // Input flags for conditional execution
+    input  logic [3:0]  flags_in,
+    
     // Outputs to ID/EX Register
     output logic [3:0]  dec_cond,
     output logic [3:0]  dec_alu_op,
@@ -29,6 +32,7 @@ module decode_stage (
     output logic [3:0]  dec_imm4_ldi,
     output logic [3:0]  dec_shamt_ldi,
     output logic        dec_illegal_op_exception,
+    output logic        dec_halt_request,
 	 input  logic [3:0]  dread_addr,
     output logic [15:0] dread_data
 );
@@ -38,7 +42,7 @@ module decode_stage (
 
     decoder dec_inst (
         .instr(instr_in),
-        .flags(4'b0000), // Flags tied to 0 for now
+        .flags(flags_in), // Flags tied to 0 for now
         .alu_op(dec_alu_op),
         .alu_src(dec_alu_src),
         .reg_write(dec_reg_write),
@@ -51,7 +55,8 @@ module decode_stage (
         .imm4_shamt(dec_imm4_shamt),
         .imm4_ldi(dec_imm4_ldi),
         .shamt_ldi(dec_shamt_ldi),
-        .illegal_op_exception(illegal_op_exception)
+        .illegal_op_exception(illegal_op_exception),
+        .halt_request(dec_halt_request)
     );
 
     assign dec_illegal_op_exception = illegal_op_exception;

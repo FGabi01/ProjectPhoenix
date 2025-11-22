@@ -74,6 +74,7 @@ module cpu_top (
     logic [3:0]  dec_cond_out;
     logic [3:0]  dec_rs_addr_out, dec_rd_addr_out, dec_alu_op_out;
     logic        dec_illegal_op_exception_out;
+    logic        id_halt_request;
     logic [15:0] dec_rd_data_a_out, dec_rd_data_b_out;
     logic        dec_reg_write_out, dec_alu_src_out, dec_mem_write_out;
     logic        dec_mem_read_out, dec_mem_to_reg_out;
@@ -84,6 +85,7 @@ module cpu_top (
     logic [3:0]  ex_cond, ex_alu_op, ex_rs_addr, ex_rd_addr;
     logic [3:0]  ex_imm4_shamt, ex_imm4_ldi, ex_shamt_ldi;
     logic        ex_alu_src, ex_reg_write, ex_mem_write, ex_mem_read, ex_mem_to_reg;
+    logic        ex_halt_request;
     logic [15:0] ex_store_data;
     logic [3:0]  ex_flags;
 	 
@@ -119,6 +121,7 @@ module cpu_top (
     logic        sdram_to_cache_wait_request;
     logic        mem_stall;
     logic        cpu_is_halted;
+    logic        is_halted_reg;
     logic        pipeline_stall;
     logic        final_pc_stall, final_if_id_stall, final_id_ex_flush, final_id_ex_stall;
     
@@ -132,6 +135,10 @@ module cpu_top (
     logic        uart_tx_busy;
     logic [7:0]  uart_rx_data;
     logic        uart_rx_data_valid;
+
+    // --- Segment Registers ---
+    logic [7:0] cs_out;
+    logic [7:0] ds_out;
     
     // --- WB Stage ---
     logic [15:0] wb_mem_read_data, wb_alu_result;
@@ -151,6 +158,7 @@ module cpu_top (
     fetch_stage fetch_stage_inst (
         .clk(clk_133),
         .reset(controller_reset),
+        .cs_in(cs_out),
         .pc_stall(final_pc_stall),
         .branch_taken(branch_taken),
         .branch_target_addr(branch_target_addr),
@@ -183,6 +191,7 @@ module cpu_top (
         .wb_reg_write(wb_reg_write),
         .wb_wr_addr(wb_wr_addr),
         .wb_wr_data(wb_wr_data),
+        .flags_in(ex_flags),
         .dec_cond(dec_cond_out),
         .dec_alu_op(dec_alu_op_out),
         .dec_alu_src(dec_alu_src_out),
@@ -198,6 +207,7 @@ module cpu_top (
         .dec_imm4_ldi(dec_imm4_ldi_out),
         .dec_shamt_ldi(dec_shamt_ldi_out),
         .dec_illegal_op_exception(dec_illegal_op_exception_out),
+        .dec_halt_request(id_halt_request),
 		  .dread_addr(dreg_selector),
         .dread_data(dreg_value)
     );
@@ -212,12 +222,14 @@ module cpu_top (
         .imm4_shamt_in(dec_imm4_shamt_out), .imm4_ldi_in(dec_imm4_ldi_out), .shamt_ldi_in(dec_shamt_ldi_out),
         .alu_op_in(dec_alu_op_out), .alu_src_in(dec_alu_src_out), .reg_write_in(dec_reg_write_out),
         .mem_write_in(dec_mem_write_out), .mem_read_in(dec_mem_read_out), .mem_to_reg_in(dec_mem_to_reg_out),
+        .halt_request_in(id_halt_request),
         .pc_out(ex_pc), .rd_data_a_out(ex_rd_data_a), .rd_data_b_out(ex_rd_data_b),
         .rd_addr_out(ex_rd_addr), .rs_addr_out(ex_rs_addr),
         .imm4_shamt_out(ex_imm4_shamt), .imm4_ldi_out(ex_imm4_ldi), .shamt_ldi_out(ex_shamt_ldi),
         .cond_out(ex_cond),
         .alu_op_out(ex_alu_op), .alu_src_out(ex_alu_src), .reg_write_out(ex_reg_write),
-        .mem_write_out(ex_mem_write), .mem_read_out(ex_mem_read), .mem_to_reg_out(ex_mem_to_reg)
+        .mem_write_out(ex_mem_write), .mem_read_out(ex_mem_read), .mem_to_reg_out(ex_mem_to_reg),
+        .halt_request_out(ex_halt_request)
     );
 
     // --- Execute Stage ---
@@ -254,6 +266,7 @@ module cpu_top (
     // --- Memory Stage ---
     mem_stage mem_stage_inst (
         .clk(clk_133), .reset(controller_reset),
+        .ds_in(ds_out),
         .mem_write_in(mem_mem_write), .mem_read_in(mem_mem_read),
         .alu_result_in(mem_alu_result), .store_data_in(mem_store_data),
         .cache_read_data_in(cache_read_data),
@@ -290,6 +303,16 @@ module cpu_top (
         .seven_seg_cs(seven_seg_cs),
         .ps2_cs(ps2_cs),
         .segment_regs_cs(segment_regs_cs)
+    );
+
+    segment_regs segment_regs_inst (
+        .clk(clk_133),
+        .reset(controller_reset),
+        .mmio_addr(mem_alu_result),
+        .mmio_wr_data(mmio_write_data),
+        .mmio_we(segment_regs_cs && mmio_write_req),
+        .cs(cs_out),
+        .ds(ds_out)
     );
 
     // --- LED Register ---
@@ -456,7 +479,15 @@ module cpu_top (
     
     // --- Stall Logic ---
     assign mem_stall = mem_access && cache_wait_request;
-    assign pipeline_stall = mem_stall | cpu_is_halted;
+    
+    always_ff @(posedge clk_133 or posedge controller_reset) begin
+        if (controller_reset)
+            is_halted_reg <= 1'b0;
+        else if (ex_halt_request)
+            is_halted_reg <= 1'b1;
+    end
+
+    assign pipeline_stall = mem_stall | cpu_is_halted | is_halted_reg;
 
     // A branch taken in EX stage requires flushing IF and ID stages.
     assign branch_taken = branch_taken_from_ex;
