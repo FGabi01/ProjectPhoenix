@@ -266,8 +266,8 @@ module cpu_top (
     execute_stage execute_stage_inst (
 	     .clk(clk_133),
 		  .reset(controller_reset),
-        .forward_a_in(ex_fwd_a),
-        .forward_b_in(ex_fwd_b),
+        .forward_a_in(ex_fwd_b),
+        .forward_b_in(ex_fwd_a),
         .ex_mem_alu_result_in(mem_alu_result),
         .mem_wb_write_data_in(wb_wr_data),
         .flags_from_mem_in(mem_flags),

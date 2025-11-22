@@ -82,15 +82,14 @@ module execute_stage (
         endcase
     end
 
-    // For STR, the address is Rd.
-    // For all other R-type ops (including LDR), B is Rs.
-    //assign alu_b_reg_operand = mem_write_in ? forwarded_a : forwarded_b;
-	 assign alu_b_reg_operand = forwarded_a;
+    // For STR, the address is in Rd, which is forwarded_b. For CPY, this must be ALU input B.
+    // For other R-type ops, the second operand is Rs, which is forwarded_a.
+    assign alu_b_reg_operand = mem_write_in ? forwarded_b : forwarded_a;
 	 
     // MUX for ALU's second operand
     assign alu_b_operand = alu_src_in ? ldi_immediate : alu_b_reg_operand;
 
-    // ALU A is Rd for SUB, ADD, INV, SHL/R.
+    // ALU A is Rd for SUB, ADD, INV, SHL/R. For STR, this is store data, but unused by ALU.
     assign alu_a_operand = forwarded_b;
 
     alu alu_inst (
