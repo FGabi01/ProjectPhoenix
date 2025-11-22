@@ -483,12 +483,17 @@ module cpu_top (
 	 
 	 logic [15:0] data;
 	 always_comb begin
+	     // Default view: instruction in Decode stage.
+	     data = id_instr;
+
 		if(~key_in[2]) begin
-			data = ex_alu_result;
+			// KEY2: Show forwarding commands and operand addresses for the instruction in the EX stage.
+			// Format on 7-seg: {fwd_a, fwd_b, Rd, Rs} e.g. 10 01 C 7 -> fwd_a=2, fwd_b=1, Rd=R12, Rs=R7
+			data = {ex_fwd_a, ex_fwd_b, ex_rd_addr, ex_rs_addr};
 		end else if(~key_in[1]) begin
-			data = if_pc;
-		end else begin
-			data = id_instr;
+			// KEY1: Show forwarding commands being generated for the instruction in the ID stage.
+			// Format on 7-seg: {0, early_a, early_b, Rd, Rs} e.g. 0 10 01 C 7 -> fwd_a=2, fwd_b=1, Rd=R12, Rs=R7
+			data = {4'b0, early_fwd_a, early_fwd_b, dec_rd_addr_out, dec_rs_addr_out};
 		end
 	 end
 	 
