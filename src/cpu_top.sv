@@ -191,7 +191,7 @@ module cpu_top (
         .wb_reg_write(wb_reg_write),
         .wb_wr_addr(wb_wr_addr),
         .wb_wr_data(wb_wr_data),
-        .flags_in(ex_flags),
+        .flags_in(mem_flags),
         .dec_cond(dec_cond_out),
         .dec_alu_op(dec_alu_op_out),
         .dec_alu_src(dec_alu_src_out),
