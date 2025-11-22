@@ -340,6 +340,7 @@ module cpu_top (
     assign boot_rom_addr_sel = (if_phys_addr[23:8] == 16'h00);
 
     boot_rom boot_rom_inst (
+	     .clk(clk),
         .addr(if_phys_addr[7:0]),
         .data_out(boot_rom_data_out)
     );

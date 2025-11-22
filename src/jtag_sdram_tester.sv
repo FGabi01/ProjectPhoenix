@@ -20,7 +20,7 @@ module jtag_sdram_tester (
     inout  wire  [15:0] sdram_dq
 );
 
-    logic clk_133;
+    logic clk_50;
     logic clk_sdram; // Phase shifted for output pin
     logic pll_locked;
     logic controller_reset;
@@ -29,10 +29,10 @@ module jtag_sdram_tester (
     assign controller_reset = ~reset || !pll_locked;
 
     // PLL Instantiation
-    pll pll_inst (
+    pll_50 pll_inst (
         .areset ( ~reset ),
         .inclk0 ( clk ),
-        .c0     ( clk_133 ),   // 0 shift (Logic)
+        .c0     ( clk_50 ),   // 0 shift (Logic)
         .c1     ( clk_sdram ), // 3.75ns shift (Output Pin)
         .locked ( pll_locked )
     );
@@ -48,13 +48,13 @@ module jtag_sdram_tester (
     // --- JTAG Probe Instantiation ---
     // [FIX] Added source_clk connection so the IP runs synchronously
     jtag_probe u0 (
-        .source_clk ( clk_133 ), 
+        .source_clk ( clk_50 ), 
         .probe      ( {jtag_read_data, jtag_wait_request} ),
         .source     ( {jtag_addr, jtag_write_data, jtag_write_req, jtag_read_req} )
     );
 	 
 	 logic [25:0] heartbeat_counter;
-    always_ff @(posedge clk_133) begin
+    always_ff @(posedge clk_50) begin
         heartbeat_counter <= heartbeat_counter + 1;
     end
 	 
@@ -65,7 +65,7 @@ module jtag_sdram_tester (
 
     // --- SDRAM Controller Instantiation ---
     sdram_controller dut (
-        .clk          (clk_133),
+        .clk          (clk_50),
         .clk_sdram    (clk_sdram),
         .reset        (controller_reset),
 

@@ -43,7 +43,7 @@ module id_ex_reg (
     output logic [3:0]  rs_addr_out,
     output logic [3:0]  imm4_shamt_out,
     output logic [3:0]  imm4_ldi_out,
-    output logic [3:0]  shamt_ldi_out,
+    output logic [3:0]  shamt_ldi_out
 	 
 );
 
