@@ -527,6 +527,7 @@ module cpu_top (
     hazard_unit hazard_unit_inst (
         .id_ex_mem_read(ex_mem_read),
         .id_ex_rd_addr(ex_rd_addr),
+        .id_ex_reg_write(ex_reg_write),
         .dec_rs_addr(dec_rs_addr_out),
         .dec_rd_addr(dec_rd_addr_out),
         .illegal_op_exception(dec_illegal_op_exception_out),
