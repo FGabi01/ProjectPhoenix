@@ -66,19 +66,19 @@ module execute_stage (
 
     always_comb begin
         case(forward_a_in)
-            2'b00: forwarded_a = rd_data_a_in;
+            2'b00: forwarded_a = rd_data_b_in;
             2'b01: forwarded_a = ex_mem_alu_result_in;
             2'b10: forwarded_a = mem_wb_write_data_in;
-            default: forwarded_a = rd_data_a_in;
+            default: forwarded_a = rd_data_b_in;
         endcase
     end
     
     always_comb begin
         case(forward_b_in)
-            2'b00: forwarded_b = rd_data_b_in;
+            2'b00: forwarded_b = rd_data_a_in;
             2'b01: forwarded_b = ex_mem_alu_result_in;
             2'b10: forwarded_b = mem_wb_write_data_in;
-            default: forwarded_b = rd_data_b_in;
+            default: forwarded_b = rd_data_a_in;
         endcase
     end
 
