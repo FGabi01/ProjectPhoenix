@@ -3,11 +3,6 @@
 module execute_stage (
     input  logic clk,
 	 input  logic reset,
-    // Forwarding Inputs
-    input  logic [1:0]  forward_a_in,
-    input  logic [1:0]  forward_b_in,
-    input  logic [15:0] ex_mem_alu_result_in,
-    input  logic [15:0] mem_wb_write_data_in,
     input  logic [3:0]  flags_from_mem_in,
 
     // Inputs from ID/EX register
@@ -60,27 +55,14 @@ module execute_stage (
         endcase
     end
     
-    // --- Forwarding Muxes ---
-    logic [15:0] forwarded_a; // For Rs operand
-    logic [15:0] forwarded_b; // For Rd operand
+    // --- Operand Selection (Forwarding Disabled) ---
+    logic [15:0] forwarded_a; // For Rs operand, from reg_file port A
+    logic [15:0] forwarded_b; // For Rd operand, from reg_file port B
 
-    always_comb begin
-        case(forward_a_in)
-            2'b00: forwarded_a = rd_data_a_in;
-            2'b01: forwarded_a = ex_mem_alu_result_in;
-            2'b10: forwarded_a = mem_wb_write_data_in;
-            default: forwarded_a = rd_data_a_in;
-        endcase
-    end
-    
-    always_comb begin
-        case(forward_b_in)
-            2'b00: forwarded_b = rd_data_b_in;
-            2'b01: forwarded_b = ex_mem_alu_result_in;
-            2'b10: forwarded_b = mem_wb_write_data_in;
-            default: forwarded_b = rd_data_b_in;
-        endcase
-    end
+    // With forwarding disabled, we just use the data from the register file.
+    // The hazard unit will stall the pipeline until the correct data is available.
+    assign forwarded_a = rd_data_a_in;
+    assign forwarded_b = rd_data_b_in;
 
     // For STR, the address is in Rd, which is forwarded_b. For CPY, this must be ALU input B.
     // For other R-type ops, the second operand is Rs, which is forwarded_a.
