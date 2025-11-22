@@ -345,17 +345,7 @@ module cpu_top (
     );
 
     // Mux for instruction data from either boot ROM or L1 cache
-    //assign if_read_data = boot_rom_addr_sel ? boot_rom_data_out : cache_read_data;
-	 /*always_comb begin
-		if (boot_rom_addr_sel) begin
-			if_read_data = boot_rom_data_out;
-		end else if (grant_if) begin
-			if_read_data = cache_read_data;
-		end else begin
-			if_read_data = 16'h0100;
-		end
-	 end*/
-	 assign if_read_data = boot_rom_data_out;
+    assign if_read_data = boot_rom_addr_sel ? boot_rom_data_out : cache_read_data;
 
     // --- L1 Cache Arbiter (IF vs MEM) ---
     logic mem_access, if_access_to_cache;
