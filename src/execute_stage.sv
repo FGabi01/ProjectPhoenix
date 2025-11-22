@@ -84,8 +84,9 @@ module execute_stage (
 
     // For STR, the address is Rd. CPY copies B, so B must be Rd.
     // For all other R-type ops (including LDR), B is Rs.
-    assign alu_b_reg_operand = mem_write_in ? forwarded_a : forwarded_b;
-
+    //assign alu_b_reg_operand = mem_write_in ? forwarded_a : forwarded_b;
+	 assign alu_b_reg_operand = forwarded_b;
+	 
     // MUX for ALU's second operand
     assign alu_b_operand = alu_src_in ? ldi_immediate : alu_b_reg_operand;
 
@@ -105,7 +106,7 @@ module execute_stage (
     );
     
     // Pass through signals for next stage
-    assign store_data_out = forwarded_b; // For STR, this is Rs
+    assign store_data_out = forwarded_a;
     assign reg_write_out  = reg_write_in;
     assign mem_write_out  = mem_write_in;
     assign mem_read_out   = mem_read_in;
@@ -136,7 +137,6 @@ module execute_stage (
 
     // The target address for a B instruction comes from the register specified in Rs field.
     // In our ALU connection, this corresponds to the 'b' operand.
-    // The final target is PC-relative. pc_in is the address of the branch instruction.
-    assign branch_target_out = alu_b_operand;
+    assign branch_target_out = alu_a_operand;
 
 endmodule
