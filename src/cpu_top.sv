@@ -303,8 +303,8 @@ module cpu_top (
 	 //assign leds = ~ex_flags;
 
     // --- UART Transmitter ---
-    // Note: Parameter is calculated for 133MHz clock (133e6 / 115200 = 1154).
-    uart_tx #( .CLKS_PER_BIT(1154) ) uart_tx_inst (
+    // Note: Parameter is calculated for 50MHz clock (50e6 / 115200 = 434).
+    uart_tx #( .CLKS_PER_BIT(434) ) uart_tx_inst (
         .clk(clk_133),
         .reset(controller_reset),
         .tx_data_in(mmio_write_data[7:0]),
@@ -314,8 +314,8 @@ module cpu_top (
     );
 
     // --- UART Receiver ---
-    // Note: Parameter is calculated for 133MHz clock (133e6 / 115200 = 1154).
-    uart_rx #( .CLKS_PER_BIT(1154) ) uart_rx_inst (
+    // Note: Parameter is calculated for 50MHz clock (50e6 / 115200 = 434).
+    uart_rx #( .CLKS_PER_BIT(434) ) uart_rx_inst (
         .clk(clk_133),
         .reset(controller_reset),
         .rx_serial_in(uart_rx_in),

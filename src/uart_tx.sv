@@ -1,8 +1,8 @@
 `timescale 1ns / 1ps
 
-// UART Transmitter (115200 Baud, 8-N-1)
+// UART Transmitter (57600 Baud, 8-N-1)
 module uart_tx #(
-    parameter CLKS_PER_BIT = 868 // for 115200 baud @ 100MHz (100e6/115200)
+   parameter CLKS_PER_BIT = 868 // for 115200 baud @ 100MHz (100e6/115200)
 ) (
     input  logic        clk,
     input  logic        reset,
