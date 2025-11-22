@@ -42,7 +42,7 @@ module cpu_top (
         // This is the PLL IP core generated from the Quartus IP Catalog.
         // It takes the 50MHz `clk` and produces a 133MHz clock (c0)
         // and a phase-shifted 133MHz clock for the SDRAM (c1).
-        pll pll_inst (
+        pll_50 pll_inst (
             .areset ( ~reset ),
             .inclk0 ( clk ),
             .c0     ( clk_133 ),
@@ -289,7 +289,7 @@ module cpu_top (
     // --- LED Register ---
     always_ff @(posedge clk_133 or posedge controller_reset) begin
         if (controller_reset)
-            leds_reg <= 4'b1111; // Default to HIGH (OFF) for active-low LEDs.
+            leds_reg <= ~4'b1111; // Default to HIGH (OFF) for active-low LEDs.
         else if (leds_cs && mmio_write_req)
             leds_reg <= mmio_write_data[3:0];
     end
@@ -346,7 +346,7 @@ module cpu_top (
 
     // Mux for instruction data from either boot ROM or L1 cache
     //assign if_read_data = boot_rom_addr_sel ? boot_rom_data_out : cache_read_data;
-	 always_comb begin
+	 /*always_comb begin
 		if (boot_rom_addr_sel) begin
 			if_read_data = boot_rom_data_out;
 		end else if (grant_if) begin
@@ -354,7 +354,8 @@ module cpu_top (
 		end else begin
 			if_read_data = 16'h0100;
 		end
-	end
+	 end*/
+	 assign if_read_data = boot_rom_data_out;
 
     // --- L1 Cache Arbiter (IF vs MEM) ---
     logic mem_access, if_access_to_cache;
@@ -439,11 +440,9 @@ module cpu_top (
 	 logic [15:0] data;
 	 always_comb begin
         // Logic to choose which register index (0-15) to look at
-        if (~key_in[2])      dreg_selector = 4'd12; // Show R12
-        else if (~key_in[1]) dreg_selector = 4'd7;  // Show R7
-        else                 dreg_selector = 4'd3;  // Show R3 (Default)
-		  
-		  data = dreg_value;
+        if (~key_in[2])      data = ex_alu_result; // Show R12
+        else if (~key_in[1]) data = if_pc;  // Show R7
+        else                 data = id_instr;  // Show R3 (Default)
     end
     
     // The CPU is halted if we are in STEP mode and there is no step pulse
@@ -468,7 +467,7 @@ module cpu_top (
     assign final_if_id_flush = if_id_flush | branch_taken;
     
     assign final_pc_stall    = pc_stall | pipeline_stall;
-    assign final_if_id_stall = if_id_stall | pipeline_stall;
+    assign final_if_id_stall = if_id_stall | pipeline_stall | if_wait_request;
     assign final_id_ex_stall = pipeline_stall | id_ex_stall;
     assign final_id_ex_flush = (id_ex_flush | branch_taken) & !pipeline_stall;
 
