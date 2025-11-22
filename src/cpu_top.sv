@@ -216,12 +216,12 @@ module cpu_top (
 
         // Priority 2: Forward from MEM_WB (Instruction 2 cycles ahead)
         // Check against dec_rd_addr_out (Because ALU A is Rd)
-        if (mem_reg_write && (mem_rd_addr == dec_rd_addr_out) && (mem_rd_addr != 4'd0))
+        if (wb_reg_write && (wb_wr_addr == dec_rd_addr_out) && (wb_wr_addr != 4'd0))
             early_fwd_a = 2'b10;
 
         // Priority 1: Forward from EX_MEM (Instruction 1 cycle ahead)
         // Check against dec_rd_addr_out
-        if (ex_reg_write && (ex_rd_addr == dec_rd_addr_out) && (ex_rd_addr != 4'd0))
+        if (mem_reg_write && (mem_rd_addr == dec_rd_addr_out) && (mem_rd_addr != 4'd0))
             early_fwd_a = 2'b01;
 
 
@@ -233,12 +233,12 @@ module cpu_top (
 
         // Priority 2: Forward from MEM_WB
         // Check against dec_rs_addr_out (Because ALU B is Rs)
-        if (mem_reg_write && (mem_rd_addr == dec_rs_addr_out) && (mem_rd_addr != 4'd0))
+        if (wb_reg_write && (wb_wr_addr == dec_rs_addr_out) && (wb_wr_addr != 4'd0))
             early_fwd_b = 2'b10;
 
         // Priority 1: Forward from EX_MEM
         // Check against dec_rs_addr_out
-        if (ex_reg_write && (ex_rd_addr == dec_rs_addr_out) && (ex_rd_addr != 4'd0))
+        if (mem_reg_write && (mem_rd_addr == dec_rs_addr_out) && (mem_rd_addr != 4'd0))
             early_fwd_b = 2'b01;
     end
 
