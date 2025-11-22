@@ -15,7 +15,9 @@ module reg_file (
 
     // Read Port B
     input  logic [3:0]  rd_addr_b,
-    output logic [15:0] rd_data_b
+    output logic [15:0] rd_data_b,
+	 input  logic [3:0]  dread_addr,
+    output logic [15:0] dread_data
 );
 
     // 16 general-purpose registers, each 16 bits wide.
@@ -25,6 +27,7 @@ module reg_file (
     // R0 is special: it always reads as zero.
     assign rd_data_a = (rd_addr_a == 4'b0000) ? 16'h0000 : registers[rd_addr_a];
     assign rd_data_b = (rd_addr_b == 4'b0000) ? 16'h0000 : registers[rd_addr_b];
+	 assign dread_data = registers[dread_addr];
 
     // Synchronous Write Logic (Sequential)
     always_ff @(posedge clk or posedge reset) begin

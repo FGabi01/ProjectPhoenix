@@ -141,6 +141,9 @@ module cpu_top (
     logic        wb_reg_write;
     logic [3:0]  wb_wr_addr;
     logic [15:0] wb_wr_data;
+	 
+	 logic [3:0]  dreg_selector;
+    logic [15:0] dreg_value;
 
     //========================================================================
     //== MODULE INSTANTIATIONS
@@ -196,7 +199,9 @@ module cpu_top (
         .dec_imm4_shamt(dec_imm4_shamt_out),
         .dec_imm4_ldi(dec_imm4_ldi_out),
         .dec_shamt_ldi(dec_shamt_ldi_out),
-        .dec_illegal_op_exception(dec_illegal_op_exception_out)
+        .dec_illegal_op_exception(dec_illegal_op_exception_out),
+		  .dread_addr(dreg_selector),
+        .dread_data(dreg_value)
     );
 	 
 	 // ========================================================================
@@ -477,25 +482,19 @@ module cpu_top (
     
     // RUN/STEP mode is controlled by SW0. OFF=RUN, ON=STEP
     assign run_mode = ~key_in[3];
-    
-    // The CPU is halted if we are in STEP mode and there is no step pulse
-    assign cpu_is_halted = !run_mode && !step_key_pulse;
 	 
 	 logic [15:0] data;
 	 always_comb begin
-	     // Default view: instruction in Decode stage.
-	     data = id_instr;
-
-		if(~key_in[2]) begin
-			// KEY2: Shows the forwarding commands passed TO the EX stage.
-			// Format: 00AB, where A is fwd_a command, B is fwd_b command.
-			data = {8'h00, ex_fwd_a, ex_fwd_b};
-		end else if(~key_in[1]) begin
-			// KEY1: Shows the forwarding commands generated IN the ID stage.
-			// Format: 00AB, where A is early_fwd_a, B is early_fwd_b.
-			data = {8'h00, early_fwd_a, early_fwd_b};
-		end
-	 end
+        // Logic to choose which register index (0-15) to look at
+        if (~key_in[2])      dreg_selector = 4'd12; // Show R12
+        else if (~key_in[1]) dreg_selector = 4'd7;  // Show R7
+        else                 dreg_selector = 4'd3;  // Show R3 (Default)
+		  
+		  data = dreg_value;
+    end
+    
+    // The CPU is halted if we are in STEP mode and there is no step pulse
+    assign cpu_is_halted = !run_mode && !step_key_pulse;
 	 
     display_multiplexer display_mux_inst (
         .clk(clk_133),

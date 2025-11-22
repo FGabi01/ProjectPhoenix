@@ -28,7 +28,9 @@ module decode_stage (
     output logic [3:0]  dec_imm4_shamt,
     output logic [3:0]  dec_imm4_ldi,
     output logic [3:0]  dec_shamt_ldi,
-    output logic        dec_illegal_op_exception
+    output logic        dec_illegal_op_exception,
+	 input  logic [3:0]  dread_addr,
+    output logic [15:0] dread_data
 );
 
     logic branch; // Not used yet
@@ -64,10 +66,12 @@ module decode_stage (
         .wr_addr(wb_wr_addr),
         .wr_data(wb_wr_data),
         .we(wb_reg_write),
-        .rd_addr_a(dec_rs_addr), // Typically Rs is port A
+        .rd_addr_a(dec_rs_addr),
         .rd_data_a(dec_rd_data_a),
-        .rd_addr_b(dec_rd_addr), // Typically Rd is port B
-        .rd_data_b(dec_rd_data_b)
+        .rd_addr_b(dec_rd_addr),
+        .rd_data_b(dec_rd_data_b),
+		  .dread_addr(dread_addr),
+        .dread_data(dread_data)
     );
     
 endmodule

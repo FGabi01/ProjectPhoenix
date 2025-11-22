@@ -12,8 +12,8 @@ module execute_stage (
 
     // Inputs from ID/EX register
     input  logic [15:0] pc_in,
-    input  logic [15:0] rd_data_a_in, // Value from Rs
-    input  logic [15:0] rd_data_b_in, // Value from Rd
+    input  logic [15:0] rd_data_a_in,
+    input  logic [15:0] rd_data_b_in,
     input  logic [3:0]  imm4_shamt_in,
     input  logic [3:0]  imm4_ldi_in,
     input  logic [3:0]  shamt_ldi_in,
@@ -66,26 +66,26 @@ module execute_stage (
 
     always_comb begin
         case(forward_a_in)
-            2'b00: forwarded_a = rd_data_b_in;
-            2'b10: forwarded_a = ex_mem_alu_result_in; // Swapped
-            2'b01: forwarded_a = mem_wb_write_data_in; // Swapped
-            default: forwarded_a = rd_data_b_in;
+            2'b00: forwarded_a = rd_data_a_in;
+            2'b01: forwarded_a = ex_mem_alu_result_in;
+            2'b10: forwarded_a = mem_wb_write_data_in;
+            default: forwarded_a = rd_data_a_in;
         endcase
     end
     
     always_comb begin
         case(forward_b_in)
-            2'b00: forwarded_b = rd_data_a_in;
-            2'b10: forwarded_b = ex_mem_alu_result_in; // Swapped
-            2'b01: forwarded_b = mem_wb_write_data_in; // Swapped
-            default: forwarded_b = rd_data_a_in;
+            2'b00: forwarded_b = rd_data_b_in;
+            2'b01: forwarded_b = ex_mem_alu_result_in;
+            2'b10: forwarded_b = mem_wb_write_data_in;
+            default: forwarded_b = rd_data_b_in;
         endcase
     end
 
-    // For STR, the address is Rd. CPY copies B, so B must be Rd.
+    // For STR, the address is Rd.
     // For all other R-type ops (including LDR), B is Rs.
-    //assign alu_b_reg_operand = mem_write_in ? forwarded_a : forwarded_b;
-	 assign alu_b_reg_operand = forwarded_b;
+    assign alu_b_reg_operand = mem_write_in ? forwarded_a : forwarded_b;
+	 //assign alu_b_reg_operand = forwarded_b;
 	 
     // MUX for ALU's second operand
     assign alu_b_operand = alu_src_in ? ldi_immediate : alu_b_reg_operand;
@@ -106,7 +106,7 @@ module execute_stage (
     );
     
     // Pass through signals for next stage
-    assign store_data_out = forwarded_a;
+    assign store_data_out = forwarded_b;
     assign reg_write_out  = reg_write_in;
     assign mem_write_out  = mem_write_in;
     assign mem_read_out   = mem_read_in;
@@ -135,8 +135,6 @@ module execute_stage (
     // A branch is taken if the opcode is Branch (0xE) AND the condition is met.
     assign branch_taken_out = (alu_op_in == 4'hE) & cond_match;
 
-    // The target address for a B instruction comes from the register specified in Rs field.
-    // In our ALU connection, this corresponds to the 'b' operand.
     assign branch_target_out = alu_b_operand;
 
 endmodule
