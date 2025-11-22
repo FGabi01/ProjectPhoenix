@@ -84,14 +84,14 @@ module execute_stage (
 
     // For STR, the address is Rd.
     // For all other R-type ops (including LDR), B is Rs.
-    assign alu_b_reg_operand = mem_write_in ? forwarded_a : forwarded_b;
-	 //assign alu_b_reg_operand = forwarded_b;
+    //assign alu_b_reg_operand = mem_write_in ? forwarded_a : forwarded_b;
+	 assign alu_b_reg_operand = forwarded_a;
 	 
     // MUX for ALU's second operand
     assign alu_b_operand = alu_src_in ? ldi_immediate : alu_b_reg_operand;
 
     // ALU A is Rd for SUB, ADD, INV, SHL/R.
-    assign alu_a_operand = forwarded_a;
+    assign alu_a_operand = forwarded_b;
 
     alu alu_inst (
 	     .clk(clk),
@@ -106,7 +106,7 @@ module execute_stage (
     );
     
     // Pass through signals for next stage
-    assign store_data_out = forwarded_b;
+    assign store_data_out = forwarded_a;
     assign reg_write_out  = reg_write_in;
     assign mem_write_out  = mem_write_in;
     assign mem_read_out   = mem_read_in;
