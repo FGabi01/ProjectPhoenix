@@ -487,13 +487,13 @@ module cpu_top (
 	     data = id_instr;
 
 		if(~key_in[2]) begin
-			// KEY2: Show forwarding commands and operand addresses for the instruction in the EX stage.
-			// Format on 7-seg: {fwd_a, fwd_b, Rd, Rs} e.g. 10 01 C 7 -> fwd_a=2, fwd_b=1, Rd=R12, Rs=R7
-			data = {ex_fwd_a, ex_fwd_b, ex_rd_addr, ex_rs_addr};
+			// KEY2: Shows the forwarding commands passed TO the EX stage.
+			// Format: 00AB, where A is fwd_a command, B is fwd_b command.
+			data = {8'h00, ex_fwd_a, ex_fwd_b};
 		end else if(~key_in[1]) begin
-			// KEY1: Show forwarding commands being generated for the instruction in the ID stage.
-			// Format on 7-seg: {0, early_a, early_b, Rd, Rs} e.g. 0 10 01 C 7 -> fwd_a=2, fwd_b=1, Rd=R12, Rs=R7
-			data = {4'b0, early_fwd_a, early_fwd_b, dec_rd_addr_out, dec_rs_addr_out};
+			// KEY1: Shows the forwarding commands generated IN the ID stage.
+			// Format: 00AB, where A is early_fwd_a, B is early_fwd_b.
+			data = {8'h00, early_fwd_a, early_fwd_b};
 		end
 	 end
 	 
