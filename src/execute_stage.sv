@@ -137,6 +137,6 @@ module execute_stage (
 
     // The target address for a B instruction comes from the register specified in Rs field.
     // In our ALU connection, this corresponds to the 'b' operand.
-    assign branch_target_out = alu_a_operand;
+    assign branch_target_out = alu_b_operand;
 
 endmodule
