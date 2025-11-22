@@ -477,6 +477,7 @@ module cpu_top (
         .id_ex_rd_addr(ex_rd_addr),
         .id_ex_reg_write(ex_reg_write),
         .id_ex_mem_read(ex_mem_read),
+        .ex_rs_addr(ex_rs_addr),
         .ex_mem_rd_addr(mem_rd_addr),
         .ex_mem_reg_write(mem_reg_write),
         .mem_wb_rd_addr(wb_wr_addr),

@@ -5,6 +5,7 @@ module hazard_unit (
     input  logic [3:0]  id_ex_rd_addr,
     input  logic        id_ex_reg_write,
     input  logic        id_ex_mem_read,  // NEW: Needed for load-use hazard detection
+    input  logic [3:0]  ex_rs_addr,      // NEW: Rs addr for instruction in EX stage
 
     // Inputs from EX/MEM register
     input  logic [3:0]  ex_mem_rd_addr,
@@ -41,22 +42,27 @@ module hazard_unit (
     assign alu_busy = ~alu_done;
 
     // --- Forwarding Logic ---
+    // This logic determines if the operands for the instruction in the EXECUTE stage
+    // need to be forwarded from the MEM or WB stages. It compares the source registers
+    // of the EX-stage instruction (ex_rs_addr, id_ex_rd_addr) with the destination
+    // registers of the MEM-stage and WB-stage instructions.
     always_comb begin
         // Default: no forwarding
         forward_a_sel = 2'b00;
         forward_b_sel = 2'b00;
 
-        // Forwarding for Rs operand (Port A) from EX/MEM stage takes priority
-        if (ex_mem_reg_write && (ex_mem_rd_addr != 4'b0) && (ex_mem_rd_addr == dec_rs_addr)) begin
+        // Forwarding for Rs operand (Port A). Priority to MEM stage over WB.
+        if (ex_mem_reg_write && (ex_mem_rd_addr != 4'b0) && (ex_mem_rd_addr == ex_rs_addr)) begin
             forward_a_sel = 2'b01; // Forward from EX/MEM stage
-        end else if (mem_wb_reg_write && (mem_wb_rd_addr != 4'b0) && (mem_wb_rd_addr == dec_rs_addr)) begin
+        end else if (mem_wb_reg_write && (mem_wb_rd_addr != 4'b0) && (mem_wb_rd_addr == ex_rs_addr)) begin
             forward_a_sel = 2'b10; // Forward from MEM/WB stage
         end
 
-        // Forwarding for Rd operand (Port B) from EX/MEM stage takes priority
-        if (ex_mem_reg_write && (ex_mem_rd_addr != 4'b0) && (ex_mem_rd_addr == dec_rd_addr)) begin
+        // Forwarding for Rd operand (Port B). Priority to MEM stage over WB.
+        // For R-type instructions, Rd is a source operand. Its address is id_ex_rd_addr.
+        if (ex_mem_reg_write && (ex_mem_rd_addr != 4'b0) && (ex_mem_rd_addr == id_ex_rd_addr)) begin
             forward_b_sel = 2'b01; // Forward from EX/MEM stage
-        end else if (mem_wb_reg_write && (mem_wb_rd_addr != 4'b0) && (mem_wb_rd_addr == dec_rd_addr)) begin
+        end else if (mem_wb_reg_write && (mem_wb_rd_addr != 4'b0) && (mem_wb_rd_addr == id_ex_rd_addr)) begin
             forward_b_sel = 2'b10; // Forward from MEM/WB stage
         end
     end
