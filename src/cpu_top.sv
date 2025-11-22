@@ -42,7 +42,7 @@ module cpu_top (
         // This is the PLL IP core generated from the Quartus IP Catalog.
         // It takes the 50MHz `clk` and produces a 133MHz clock (c0)
         // and a phase-shifted 133MHz clock for the SDRAM (c1).
-        pll_50 pll_inst (
+        pll_100 pll_inst (
             .areset ( ~reset ),
             .inclk0 ( clk ),
             .c0     ( clk_133 ),
