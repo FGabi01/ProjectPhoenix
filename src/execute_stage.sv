@@ -22,6 +22,12 @@ module execute_stage (
     input  logic        mem_read_in,
     input  logic        mem_to_reg_in,
 
+    // NEW: Forwarding Inputs
+    input  logic [1:0]  forward_a_sel_in,
+    input  logic [1:0]  forward_b_sel_in,
+    input  logic [15:0] ex_mem_fwd_data_in,
+    input  logic [15:0] mem_wb_fwd_data_in,
+
     // Outputs to EX/MEM register
     output logic [15:0] alu_result_out,
     output logic [3:0]  flags_out,
@@ -55,14 +61,27 @@ module execute_stage (
         endcase
     end
     
-    // --- Operand Selection (Forwarding Disabled) ---
-    logic [15:0] forwarded_a; // For Rs operand, from reg_file port A
-    logic [15:0] forwarded_b; // For Rd operand, from reg_file port B
+    // --- Operand Selection (with Forwarding) ---
+    logic [15:0] forwarded_a; // For Rs operand, can be forwarded
+    logic [15:0] forwarded_b; // For Rd operand, can be forwarded
 
-    // With forwarding disabled, we just use the data from the register file.
-    // The hazard unit will stall the pipeline until the correct data is available.
-    assign forwarded_a = rd_data_a_in;
-    assign forwarded_b = rd_data_b_in;
+    always_comb begin
+        case (forward_a_sel_in)
+            2'b00:  forwarded_a = rd_data_a_in;       // Use register file data
+            2'b01:  forwarded_a = ex_mem_fwd_data_in; // Forward from EX/MEM stage
+            2'b10:  forwarded_a = mem_wb_fwd_data_in; // Forward from MEM/WB stage
+            default: forwarded_a = rd_data_a_in;
+        endcase
+    end
+
+    always_comb begin
+        case (forward_b_sel_in)
+            2'b00:  forwarded_b = rd_data_b_in;       // Use register file data
+            2'b01:  forwarded_b = ex_mem_fwd_data_in; // Forward from EX/MEM stage
+            2'b10:  forwarded_b = mem_wb_fwd_data_in; // Forward from MEM/WB stage
+            default: forwarded_b = rd_data_b_in;
+        endcase
+    end
 
     // For STR, the address is in Rd, which is forwarded_b. For CPY, this must be ALU input B.
     // For other R-type ops, the second operand is Rs, which is forwarded_a.

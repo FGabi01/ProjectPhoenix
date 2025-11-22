@@ -60,6 +60,8 @@ module cpu_top (
     logic branch_taken;
 	 logic alu_done;
     logic [15:0] branch_target_addr;
+    logic [1:0]  forward_a_sel;
+    logic [1:0]  forward_b_sel;
 
 
     // --- IF/ID Stage ---
@@ -229,6 +231,10 @@ module cpu_top (
         .cond_in(ex_cond),
         .alu_op_in(ex_alu_op), .alu_src_in(ex_alu_src),
         .reg_write_in(ex_reg_write), .mem_write_in(ex_mem_write), .mem_read_in(ex_mem_read), .mem_to_reg_in(ex_mem_to_reg),
+        .forward_a_sel_in(forward_a_sel),
+        .forward_b_sel_in(forward_b_sel),
+        .ex_mem_fwd_data_in(mem_alu_result),
+        .mem_wb_fwd_data_in(wb_wr_data),
         .alu_result_out(ex_alu_result), .flags_out(ex_flags), .store_data_out(ex_store_data),
         .reg_write_out(ex_mem_reg_write), .mem_write_out(ex_mem_mem_write), .mem_read_out(ex_mem_mem_read), .mem_to_reg_out(ex_mem_mem_to_reg),
         .branch_taken_out(branch_taken_from_ex),
@@ -470,8 +476,11 @@ module cpu_top (
     hazard_unit hazard_unit_inst (
         .id_ex_rd_addr(ex_rd_addr),
         .id_ex_reg_write(ex_reg_write),
+        .id_ex_mem_read(ex_mem_read),
         .ex_mem_rd_addr(mem_rd_addr),
         .ex_mem_reg_write(mem_reg_write),
+        .mem_wb_rd_addr(wb_wr_addr),
+        .mem_wb_reg_write(wb_reg_write),
         .dec_rs_addr(dec_rs_addr_out),
         .dec_rd_addr(dec_rd_addr_out),
         .illegal_op_exception(dec_illegal_op_exception_out),
@@ -480,6 +489,8 @@ module cpu_top (
         .if_id_flush(if_id_flush),
         .id_ex_stall(id_ex_stall),
         .id_ex_flush(id_ex_flush),
-		  .alu_done(alu_done)
+		  .alu_done(alu_done),
+        .forward_a_sel(forward_a_sel),
+        .forward_b_sel(forward_b_sel)
     );
 endmodule

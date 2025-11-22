@@ -4,11 +4,16 @@ module hazard_unit (
     // Inputs from ID/EX register
     input  logic [3:0]  id_ex_rd_addr,
     input  logic        id_ex_reg_write,
+    input  logic        id_ex_mem_read,  // NEW: Needed for load-use hazard detection
 
     // Inputs from EX/MEM register
     input  logic [3:0]  ex_mem_rd_addr,
     input  logic        ex_mem_reg_write,
     
+    // NEW: Inputs from MEM/WB register for forwarding
+    input  logic [3:0]  mem_wb_rd_addr,
+    input  logic        mem_wb_reg_write,
+
     // NEW: Input from ALU (Execute Stage)
     input  logic        alu_done, 
 
@@ -20,51 +25,64 @@ module hazard_unit (
     // Outputs to control pipeline
     output logic        pc_stall,
     output logic        if_id_stall,
-    output logic        id_ex_stall, // NEW: Required to hold the MUL/DIV op in EX
+    output logic        id_ex_stall,
     output logic        if_id_flush,
-    output logic        id_ex_flush  // To insert a NOP
+    output logic        id_ex_flush,
+    
+    // NEW: Forwarding control outputs
+    output logic [1:0]  forward_a_sel,
+    output logic [1:0]  forward_b_sel
 );
 
-    logic ex_hazard, mem_hazard, data_hazard;
     logic alu_busy;
+    logic load_use_hazard;
 
     // Logic to detect if ALU is still processing (Multi-cycle op)
     assign alu_busy = ~alu_done;
 
-    // A data hazard occurs when an instruction in Decode wants to read a register
-    // that a preceding instruction in Execute or Memory stage is going to write to.
-    
-    // Check dependency on instruction in EX stage.
-    logic rs_match_ex, rd_match_ex;
-    assign rs_match_ex = (id_ex_rd_addr == dec_rs_addr) && (dec_rs_addr != 4'b0000);
-    assign rd_match_ex = (id_ex_rd_addr == dec_rd_addr) && (dec_rd_addr != 4'b0000);
-    assign ex_hazard = id_ex_reg_write && (rs_match_ex || rd_match_ex);
+    // --- Forwarding Logic ---
+    always_comb begin
+        // Default: no forwarding
+        forward_a_sel = 2'b00;
+        forward_b_sel = 2'b00;
 
-    // Check dependency on instruction in MEM stage.
-    logic rs_match_mem, rd_match_mem;
-    assign rs_match_mem = (ex_mem_rd_addr == dec_rs_addr) && (dec_rs_addr != 4'b0000);
-    assign rd_match_mem = (ex_mem_rd_addr == dec_rd_addr) && (dec_rd_addr != 4'b0000);
-    assign mem_hazard = ex_mem_reg_write && (rs_match_mem || rd_match_mem);
+        // Forwarding for Rs operand (Port A) from EX/MEM stage takes priority
+        if (ex_mem_reg_write && (ex_mem_rd_addr != 4'b0) && (ex_mem_rd_addr == dec_rs_addr)) begin
+            forward_a_sel = 2'b01; // Forward from EX/MEM stage
+        end else if (mem_wb_reg_write && (mem_wb_rd_addr != 4'b0) && (mem_wb_rd_addr == dec_rs_addr)) begin
+            forward_a_sel = 2'b10; // Forward from MEM/WB stage
+        end
 
-    assign data_hazard = ex_hazard || mem_hazard;
+        // Forwarding for Rd operand (Port B) from EX/MEM stage takes priority
+        if (ex_mem_reg_write && (ex_mem_rd_addr != 4'b0) && (ex_mem_rd_addr == dec_rd_addr)) begin
+            forward_b_sel = 2'b01; // Forward from EX/MEM stage
+        end else if (mem_wb_reg_write && (mem_wb_rd_addr != 4'b0) && (mem_wb_rd_addr == dec_rd_addr)) begin
+            forward_b_sel = 2'b10; // Forward from MEM/WB stage
+        end
+    end
+
+    // --- Stall Logic for Load-Use Hazard ---
+    // A stall is required if an instruction in the ID stage depends on the result of a
+    // LDR instruction that is currently in the EX stage. The data will not be available
+    // from memory until the end of the MEM stage, so we can't forward it back to EX.
+    assign load_use_hazard = id_ex_mem_read &&
+                            (((id_ex_rd_addr != 4'b0) && (id_ex_rd_addr == dec_rs_addr)) ||
+                             ((id_ex_rd_addr != 4'b0) && (id_ex_rd_addr == dec_rd_addr)));
     
     // --- Control Logic ---
 
-    // 1. PC Stall: Stop fetching if we have a Hazard OR the ALU is busy.
-    assign pc_stall    = (data_hazard || alu_busy) && !illegal_op_exception;
+    // Stall the PC and IF/ID stages for a load-use hazard or a busy multi-cycle ALU op.
+    assign pc_stall    = (load_use_hazard || alu_busy) && !illegal_op_exception;
+    assign if_id_stall = (load_use_hazard || alu_busy) && !illegal_op_exception;
 
-    // 2. IF/ID Stall: Hold the current decode instruction if Hazard OR ALU busy.
-    assign if_id_stall = (data_hazard || alu_busy) && !illegal_op_exception;
-
-    // 3. ID/EX Stall:
-    // If the ALU is busy, we MUST stall the ID/EX register to keep the 
-    // MUL/DIV operands stable for the extra cycles.
+    // Stall ID/EX only for multi-cycle ALU ops to hold the operands.
     assign id_ex_stall = alu_busy;
 
-    // 4. Flushes:
-    // We flush ID/EX for data hazards to insert a bubble into the pipeline.
-    // We DO NOT flush for ALU busy (we want the instruction to finish!).
-    assign id_ex_flush = data_hazard || illegal_op_exception;
+    // Flush ID/EX to insert a bubble for a load-use hazard.
+    // Also flush for illegal opcodes.
+    assign id_ex_flush = load_use_hazard || illegal_op_exception;
+    
+    // Only flush IF/ID for illegal opcodes. Branch flushes are handled in cpu_top.
     assign if_id_flush = illegal_op_exception;
 
 endmodule
