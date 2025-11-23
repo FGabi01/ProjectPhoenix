@@ -177,7 +177,7 @@ def pass_one(lines):
     print("  Starting Pass 1...")
     symbol_table = {}
     lines_info = []
-    text_addr, data_addr = 0, 0
+    text_offset, data_offset = 0, 0 # Byte offsets
     section = '.text'
 
     for ln, text in enumerate(lines, 1):
@@ -189,9 +189,9 @@ def pass_one(lines):
                 if mne == '.text': section = '.text'
                 elif mne == '.data': section = '.data'
 
-            current_word_offset = text_addr if section == '.text' else data_addr
+            current_byte_offset = text_offset if section == '.text' else data_offset
             current_base_addr = TEXT_BASE_ADDR if section == '.text' else DATA_BASE_ADDR
-            phys_addr = current_base_addr + current_word_offset * 2
+            phys_addr = current_base_addr + current_byte_offset
 
             if lbl:
                 if lbl.upper() in symbol_table: raise ValueError(f"Duplicate label: {lbl}")
@@ -199,32 +199,36 @@ def pass_one(lines):
 
             if not mne or mne in ['.text', '.data']: continue
 
-            size = 0
+            size_in_bytes = 0
             if mne.startswith('.'):
                 if mne == '.word':
                     if section != '.data': raise ValueError(".word directive can only be used in .data section")
-                    size = len(ops.split(','))
+                    size_in_bytes = len(ops.split(',')) * 2
                 elif mne == '.string':
                     if section != '.data': raise ValueError(".string directive can only be used in .data section")
                     s = re.match(r'^"([^"]*)"$', ops).group(1)
-                    size = (len(s) + 2) // 2 # Words needed for string + null terminator + padding
+                    # Bytes for string + null terminator, padded to a multiple of 2 bytes
+                    size_in_bytes = ((len(s) + 1 + 1) // 2) * 2
             elif section == '.text':
                 base, _, _type = parse_mnemonic_cond(mne)
                 is_addsub_imm = False
                 if base in {'ADD', 'SUB'}:
                     o = [x.strip() for x in ops.split(',')]
                     if len(o) == 2 and not is_register(o[1]): is_addsub_imm = True
-                if is_addsub_imm: size = 6
-                elif mne.upper() == 'LOAD_ADDR': size = 5
-                elif _type == 'B' and not is_register(ops): size = 6
-                else: size = 1
+                
+                word_size = 0
+                if is_addsub_imm: word_size = 6
+                elif mne.upper() == 'LOAD_ADDR': word_size = 5
+                elif _type == 'B' and not is_register(ops): word_size = 6
+                else: word_size = 1
+                size_in_bytes = word_size * 2
 
             lines_info.append({
                 'ln': ln, 'text': text, 'mne': mne, 'ops': ops,
                 'sec': section, 'addr': phys_addr, 'label_def': lbl
             })
-            if section == '.text': text_addr += size
-            else: data_addr += size
+            if section == '.text': text_offset += size_in_bytes
+            else: data_offset += size_in_bytes
         except Exception as e:
             print(f"Pass 1 Error Line {ln}: {e}", file=sys.stderr)
             return None, None

@@ -30,7 +30,7 @@ module pc_unit (
             if (branch_taken) begin
                 pc_reg <= branch_target_addr;
             end else begin
-                pc_reg <= pc_reg + 1;
+                pc_reg <= pc_reg + 2;
             end
         end
     end

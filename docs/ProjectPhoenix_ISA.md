@@ -14,7 +14,7 @@ This document specifies the Instruction Set Architecture (ISA) for the Project P
     
 - **Logical Address Space:** 64K Words (16-bit internal pointers)
     
-- **Physical Address Space:** 16M Words (24-bit external bus)
+- **Physical Address Space:** 16 MBytes (24-bit external bus, byte-addressable)
     
 - **Pipeline:** 5-Stage (IF, ID, EX, MEM, WB)
     
@@ -35,7 +35,7 @@ There are 16 general-purpose registers, each 16 bits wide.
 |`R1` - `R12`|`General Purpose`|Can be used for any data or addressing.|
 |`R13`|`SP` (suggested)|Stack Pointer.|
 |`R14`|`LR` (suggested)|Link Register (for subroutines).|
-|`R15`|`PC`|**Program Counter.** Holds the 16-bit _logical_ address of the next instruction.|
+|`R15`|`PC`|**Program Counter.** Holds the 16-bit _logical_ **byte** address of the next instruction. Since all instructions are 16-bits wide (2 bytes), the PC should always hold an even address. It is incremented by 2 to fetch the next sequential instruction.|
 
 ### 2.2 Segment Registers (Memory Mapped)
 
