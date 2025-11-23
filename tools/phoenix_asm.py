@@ -141,14 +141,9 @@ def build_b_register(op, cond, ops):
 
 def build_pseudo_setup_r12(target_addr, branch_instr_addr):
     """Generates the 5 instructions to load R12 with the offset."""
-    # Offset = Target - (Branch_Instr_Addr + 1 + Rs) => Rs = Target - Branch_Instr_Addr - 1
-    # Wait, PC = PC + 1 + Rs. The PC at execution is Branch_Instr_Addr.
-    # Next PC is Branch_Instr_Addr + 1.
-    # Jump Target = (Branch_Instr_Addr + 1) + Rs.
-    # So Rs = Target - (Branch_Instr_Addr + 1).
     
-    offset = target_addr - (branch_instr_addr + 2)
-    offset_u16 = offset & 0xFFFF
+    offset = target_addr
+    offset_u16 = offset
     
     codes = []
     # CPY R12, R0
@@ -263,8 +258,7 @@ def pass_two(sym_table, lines_info):
                         if target_label.upper() not in sym_table: raise ValueError(f"Missing label: {target_label}")
                         target_addr = sym_table[target_label.upper()]
                         
-                        branch_op_addr = curr['addr'] + 12
-                        setup_code = build_pseudo_setup_r12(target_addr, branch_op_addr)
+                        setup_code = build_pseudo_setup_r12(target_addr, 0) # branch_op_addr not used
                         for c in setup_code: text_hex.append(f"0x{c:04X}")
                         
                         alu_words = []
@@ -316,8 +310,7 @@ def pass_two(sym_table, lines_info):
                         else:
                             t_lbl = curr['ops'].lstrip('.')
                             if t_lbl.upper() not in sym_table: raise ValueError(f"Missing: {t_lbl}")
-                            branch_op_addr = curr['addr'] + 10
-                            setup = build_pseudo_setup_r12(sym_table[t_lbl.upper()], branch_op_addr)
+                            setup = build_pseudo_setup_r12(sym_table[t_lbl.upper()], 0) # branch_op_addr not used
                             words = setup + [(op_val << 12) | (cond_val << 8) | (ASSEMBLER_TEMP_REG << 4) | 0]
                     elif type == 'PSEUDO': words = build_pseudo_load_addr(curr['ops'], sym_table)
                     for w in words: text_hex.append(f"0x{w:04X}")
