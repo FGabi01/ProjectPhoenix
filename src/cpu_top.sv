@@ -368,25 +368,22 @@ module cpu_top (
     
     // --- Access logic: determine if IF or MEM stage is accessing ROM or Cache ---
     logic if_access_is_text_rom;
-    logic mem_access_is_text_rom;
     logic mem_access_is_data_rom;
 
-    // An access is for the text ROM if the physical address is in the first 8KB (0x000000-0x001FFF).
+    // IF stage accesses text ROM if physical address is in the 0x000000-0x001FFF range.
     assign if_access_is_text_rom = (if_phys_addr[23:13] == 0);
-    assign mem_access_is_text_rom = 1'b0; // MEM stage cannot access the text ROM.
     
-    // An access is for the data ROM if the physical address is in the 0x010000-0x011FFF range (8KB block at 64KB offset).
+    // MEM stage accesses data ROM if physical address is in the 0x010000-0x011FFF range.
     assign mem_access_is_data_rom = (phys_addr[23:13] == 11'd16);
 
     logic mem_access_is_cache_read;
-    assign mem_access_is_cache_read = mem_to_cache_read_req && !mem_access_is_text_rom && !mem_access_is_data_rom;
+    assign mem_access_is_cache_read = mem_to_cache_read_req && !mem_access_is_data_rom;
     logic mem_access_is_cache_write;
     assign mem_access_is_cache_write = mem_to_cache_write_req; // Writes never go to ROM
 
-    // --- ROM Arbitration: MEM stage has priority over IF stage for text_rom ---
-    logic grant_mem_text_rom, grant_if_text_rom;
-    assign grant_mem_text_rom = mem_to_cache_read_req && mem_access_is_text_rom;
-    assign grant_if_text_rom = if_read_req && if_access_is_text_rom; // No contention from MEM
+    // --- Grants for ROMs ---
+    logic grant_if_text_rom;
+    assign grant_if_text_rom = if_read_req && if_access_is_text_rom;
     
     logic grant_mem_data_rom;
     assign grant_mem_data_rom = mem_to_cache_read_req && mem_access_is_data_rom;
