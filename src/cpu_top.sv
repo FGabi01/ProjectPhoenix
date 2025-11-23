@@ -466,7 +466,7 @@ module cpu_top (
 	 
 	 assign cache_to_sdram_addr       = arb_addr_to_cache;
 	 assign cache_to_sdram_read_req   = arb_read_req_to_cache;
-	 assign cache_to_sdram_write_req  = grant_mem & mem_to_cache_write_req;
+	 assign cache_to_sdram_write_req  = grant_mem_cache & mem_to_cache_write_req;
 	 assign cache_to_sdram_write_data = mem_to_cache_write_data;
 	 assign cache_read_data      = sdram_to_cache_read_data;
 	 assign cache_wait_request   = sdram_to_cache_wait_request;
