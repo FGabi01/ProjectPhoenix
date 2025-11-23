@@ -322,7 +322,8 @@ module cpu_top (
         else if (leds_cs && mmio_write_req)
             leds_reg <= mmio_write_data[3:0];
     end
-    assign leds[3:0] = ~leds_reg[3:0];
+    assign leds[3:1] = ~leds_reg[3:1];
+	 assign leds[0] = ~uart_tx_busy;
 	 //assign leds = ~ex_flags;
 
     // --- UART Transmitter ---
