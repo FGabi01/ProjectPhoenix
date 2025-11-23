@@ -45,3 +45,6 @@
 - [x] Synthesize the final design for the target FPGA.
 - [x] Develop a comprehensive test bootrom for hardware validation.
 - [x] Write the final bootrom with a defined application.
+
+## Future Work
+- [ ] Support separate .text and .data sections (e.g. .text at 0x0... and .data at 0x1...).
