@@ -53,6 +53,7 @@ module l1_cache (
     logic [TAG_BITS-1:0]   addr_tag_reg;
     logic                  cpu_read_req_reg;
     logic                  cpu_write_req_reg;
+	 logic [15:0]           cpu_write_data_reg;
 
     logic hit_comb;
 
@@ -100,6 +101,7 @@ module l1_cache (
             addr_tag_reg      <= addr_tag;
             cpu_read_req_reg  <= cpu_read_req;
             cpu_write_req_reg <= cpu_write_req;
+				cpu_write_data_reg <= cpu_write_data;
 
             case(state)
                 S_IDLE: begin
@@ -125,7 +127,7 @@ module l1_cache (
                     if (!sdram_wait_request) begin
                         valid_ram[addr_index_reg] <= 1'b1;
                         cpu_read_data <= sdram_read_data;
-                        state <= S_IDLE;
+                        state <= S_READ_HIT;
                     end
                 end
 
@@ -153,7 +155,7 @@ module l1_cache (
         end
         else if (state == S_WRITE && !sdram_wait_request && hit_comb) begin
             data_write_en = 1'b1;
-            ram_write_data_mux = cpu_write_data;
+            ram_write_data_mux = cpu_write_data_reg;
         end
     end
 
@@ -161,6 +163,6 @@ module l1_cache (
     assign sdram_addr = {addr_tag_reg, addr_index_reg};
     assign sdram_read_req = (state == S_ALLOCATE);
     assign sdram_write_req = (state == S_WRITE);
-    assign sdram_write_data = cpu_write_data;
+    assign sdram_write_data = cpu_write_data_reg;
 
 endmodule

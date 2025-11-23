@@ -365,8 +365,8 @@ module cpu_top (
     logic [15:0] boot_rom_data_out;
     logic boot_rom_addr_sel;
     
-    // Boot ROM is mapped to 0x000000 - 0x0000FF
-    assign boot_rom_addr_sel = (if_phys_addr[23:8] == 16'h00);
+    // Boot ROM is mapped to 0x000000 - 0x000FFF
+    assign boot_rom_addr_sel = (if_phys_addr[23:12] == 24'h000);
 
     boot_rom boot_rom_inst (
 	     .clk(clk),
@@ -401,7 +401,7 @@ module cpu_top (
     assign if_wait_request = if_access_to_cache && (!grant_if || cache_wait_request);
 
     // --- L1 Cache ---
-    l1_cache l1_cache_inst (
+    /*l1_cache l1_cache_inst (
         .clk(clk_133),
         .reset(controller_reset),
         .cpu_addr(arb_addr_to_cache),
@@ -416,7 +416,14 @@ module cpu_top (
         .sdram_write_data(cache_to_sdram_write_data),
         .sdram_read_data(sdram_to_cache_read_data),
         .sdram_wait_request(sdram_to_cache_wait_request)
-    );
+    );*/
+	 
+	 assign cache_to_sdram_addr       = arb_addr_to_cache;
+	 assign cache_to_sdram_read_req   = arb_read_req_to_cache;
+	 assign cache_to_sdram_write_req  = grant_mem & mem_to_cache_write_req;
+	 assign cache_to_sdram_write_data = mem_to_cache_write_data;
+	 assign cache_read_data      = sdram_to_cache_read_data;
+	 assign cache_wait_request   = sdram_to_cache_wait_request;
 
     // --- SDRAM Controller ---
     sdram_controller sdram_controller_inst (
@@ -497,7 +504,7 @@ module cpu_top (
     assign final_pc_stall    = pc_stall | pipeline_stall;
     assign final_if_id_stall = if_id_stall | pipeline_stall | if_wait_request;
     assign final_id_ex_stall = pipeline_stall | id_ex_stall;
-    assign final_id_ex_flush = (id_ex_flush | branch_taken) & !pipeline_stall;
+    assign final_id_ex_flush = (id_ex_flush | branch_taken);
 
     // --- Writeback Logic ---
     assign wb_wr_data = wb_mem_to_reg ? wb_mem_read_data : wb_alu_result;
@@ -511,6 +518,7 @@ module cpu_top (
         .ex_rs_addr(ex_rs_addr),
         .ex_mem_rd_addr(mem_rd_addr),
         .ex_mem_reg_write(mem_reg_write),
+		  .ex_mem_mem_read(mem_mem_read),
         .mem_wb_rd_addr(wb_wr_addr),
         .mem_wb_reg_write(wb_reg_write),
         .dec_rs_addr(dec_rs_addr_out),

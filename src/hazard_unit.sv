@@ -10,6 +10,7 @@ module hazard_unit (
     // Inputs from EX/MEM register
     input  logic [3:0]  ex_mem_rd_addr,
     input  logic        ex_mem_reg_write,
+	 input  logic        ex_mem_mem_read,
     
     // NEW: Inputs from MEM/WB register for forwarding
     input  logic [3:0]  mem_wb_rd_addr,
@@ -52,7 +53,7 @@ module hazard_unit (
         forward_b_sel = 2'b00;
 
         // Forwarding for Rs operand (Port A). Priority to MEM stage over WB.
-        if (ex_mem_reg_write && (ex_mem_rd_addr != 4'b0) && (ex_mem_rd_addr == ex_rs_addr)) begin
+        if (ex_mem_reg_write && !ex_mem_mem_read && (ex_mem_rd_addr != 4'b0) && (ex_mem_rd_addr == ex_rs_addr)) begin
             forward_a_sel = 2'b01; // Forward from EX/MEM stage
         end else if (mem_wb_reg_write && (mem_wb_rd_addr != 4'b0) && (mem_wb_rd_addr == ex_rs_addr)) begin
             forward_a_sel = 2'b10; // Forward from MEM/WB stage
@@ -60,7 +61,7 @@ module hazard_unit (
 
         // Forwarding for Rd operand (Port B). Priority to MEM stage over WB.
         // For R-type instructions, Rd is a source operand. Its address is id_ex_rd_addr.
-        if (ex_mem_reg_write && (ex_mem_rd_addr != 4'b0) && (ex_mem_rd_addr == id_ex_rd_addr)) begin
+        if (ex_mem_reg_write && !ex_mem_mem_read && (ex_mem_rd_addr != 4'b0) && (ex_mem_rd_addr == id_ex_rd_addr)) begin 
             forward_b_sel = 2'b01; // Forward from EX/MEM stage
         end else if (mem_wb_reg_write && (mem_wb_rd_addr != 4'b0) && (mem_wb_rd_addr == id_ex_rd_addr)) begin
             forward_b_sel = 2'b10; // Forward from MEM/WB stage
