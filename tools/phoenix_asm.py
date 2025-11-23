@@ -263,7 +263,8 @@ def pass_two(sym_table, lines_info):
                         if target_label.upper() not in sym_table: raise ValueError(f"Missing label: {target_label}")
                         target_addr = sym_table[target_label.upper()]
                         
-                        setup_code = build_pseudo_setup_r12(target_addr, 0) # branch_op_addr not used
+                        branch_op_addr = curr['addr'] + 12
+                        setup_code = build_pseudo_setup_r12(target_addr, branch_op_addr)
                         for c in setup_code: text_hex.append(f"0x{c:04X}")
                         
                         alu_words = []
@@ -315,7 +316,8 @@ def pass_two(sym_table, lines_info):
                         else:
                             t_lbl = curr['ops'].lstrip('.')
                             if t_lbl.upper() not in sym_table: raise ValueError(f"Missing: {t_lbl}")
-                            setup = build_pseudo_setup_r12(sym_table[t_lbl.upper()], 0) # branch_op_addr not used
+                            branch_op_addr = curr['addr'] + 10
+                            setup = build_pseudo_setup_r12(sym_table[t_lbl.upper()], branch_op_addr)
                             words = setup + [(op_val << 12) | (cond_val << 8) | (ASSEMBLER_TEMP_REG << 4) | 0]
                     elif type == 'PSEUDO': words = build_pseudo_load_addr(curr['ops'], sym_table)
                     for w in words: text_hex.append(f"0x{w:04X}")

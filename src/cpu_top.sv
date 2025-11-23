@@ -373,7 +373,7 @@ module cpu_top (
 
     // An access is for the text ROM if the physical address is in the first 8KB (0x000000-0x001FFF).
     assign if_access_is_text_rom = (if_phys_addr[23:13] == 0);
-    assign mem_access_is_text_rom = (phys_addr[23:13] == 0);
+    assign mem_access_is_text_rom = 1'b0; // MEM stage cannot access the text ROM.
     
     // An access is for the data ROM if the physical address is in the 0x010000-0x011FFF range (8KB block at 64KB offset).
     assign mem_access_is_data_rom = (phys_addr[23:13] == 11'd16);
@@ -386,7 +386,7 @@ module cpu_top (
     // --- ROM Arbitration: MEM stage has priority over IF stage for text_rom ---
     logic grant_mem_text_rom, grant_if_text_rom;
     assign grant_mem_text_rom = mem_to_cache_read_req && mem_access_is_text_rom;
-    assign grant_if_text_rom = if_read_req && if_access_is_text_rom && !grant_mem_text_rom;
+    assign grant_if_text_rom = if_read_req && if_access_is_text_rom; // No contention from MEM
     
     logic grant_mem_data_rom;
     assign grant_mem_data_rom = mem_to_cache_read_req && mem_access_is_data_rom;
@@ -394,7 +394,7 @@ module cpu_top (
     // --- ROM Instantiations ---
     boot_rom text_rom_inst (
         .clk(clk_133),
-        .addr(grant_mem_text_rom ? phys_addr[12:1] : if_phys_addr[12:1]),
+        .addr(if_phys_addr[12:1]), // Only IF stage accesses text_rom
         .data_out(text_rom_data_out)
     );
     
@@ -416,33 +416,28 @@ module cpu_top (
     assign arb_read_req_to_cache = (grant_mem_cache & mem_access_is_cache_read) | grant_if_cache;
     
     // --- Wait Request & Stall Logic ---
-    logic grant_if_text_rom_dly, grant_mem_text_rom_dly, grant_mem_data_rom_dly;
+    logic grant_if_text_rom_dly, grant_mem_data_rom_dly;
     always_ff @(posedge clk_133 or posedge controller_reset) begin
         if (controller_reset) begin
             grant_if_text_rom_dly  <= 1'b0;
-            grant_mem_text_rom_dly <= 1'b0;
             grant_mem_data_rom_dly <= 1'b0;
         end else begin
             grant_if_text_rom_dly  <= grant_if_text_rom;
-            grant_mem_text_rom_dly <= grant_mem_text_rom;
             grant_mem_data_rom_dly <= grant_mem_data_rom;
         end
     end
     
-    assign if_wait_request = (if_access_is_text_rom && if_read_req && (!grant_if_text_rom || !grant_if_text_rom_dly)) || 
+    assign if_wait_request = (if_access_is_text_rom && if_read_req && !grant_if_text_rom_dly) || 
                              (!if_access_is_text_rom && if_read_req && (!grant_if_cache || cache_wait_request));
 
     assign mem_stall = (grant_mem_cache && cache_wait_request) || 
-                       (grant_mem_text_rom && !grant_mem_text_rom_dly) || 
                        (grant_mem_data_rom && !grant_mem_data_rom_dly);
 
     // --- Data Path Muxing ---
     assign if_read_data = grant_if_text_rom ? text_rom_data_out : cache_read_data;
 
     always_comb begin
-        if (grant_mem_text_rom)
-            data_from_mem_system = text_rom_data_out;
-        else if (grant_mem_data_rom)
+        if (grant_mem_data_rom)
             data_from_mem_system = data_rom_data_out;
         else
             data_from_mem_system = cache_read_data;
