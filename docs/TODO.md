@@ -42,6 +42,6 @@
 - [X] Fully implement `DIV` instruction in ALU.
 
 ## Phase 9: Finalization & Synthesis
-- [ ] Synthesize the final design for the target FPGA.
-- [ ] Develop a comprehensive test bootrom for hardware validation.
-- [ ] Write the final bootrom with a defined application.
+- [x] Synthesize the final design for the target FPGA.
+- [x] Develop a comprehensive test bootrom for hardware validation.
+- [x] Write the final bootrom with a defined application.
