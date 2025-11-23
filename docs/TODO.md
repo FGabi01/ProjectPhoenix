@@ -48,6 +48,6 @@
 
 ## Future Work
 - [x] Support separate .text and .data sections (e.g. .text at 0x0... and .data at 0x1...).
-  - [x] Update ISA to formally define `.text` and `.data` sections.
-  - [x] Update assembler to support section directives (`.text`, `.data`).
-  - [x] Update assembler to generate separate output files for each section, to be loaded at synthesis time.
+  - [ ] Update ISA to formally define `.text` and `.data` sections.
+  - [ ] Update assembler to support section directives (`.text`, `.data`).
+  - [ ] Update assembler to generate separate output files for each section, to be loaded at synthesis time.
