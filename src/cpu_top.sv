@@ -269,7 +269,7 @@ module cpu_top (
         .ds_in(ds_out),
         .mem_write_in(mem_mem_write), .mem_read_in(mem_mem_read),
         .alu_result_in(mem_alu_result), .store_data_in(mem_store_data),
-        .cache_read_data_in(cache_read_data),
+        .cache_read_data_in(data_from_mem_system),
         .mmio_read_data_in(mmio_read_data),
         .phys_addr_out(phys_addr),
         .cache_read_req_out(mem_to_cache_read_req),
@@ -361,46 +361,92 @@ module cpu_top (
     end
 
 
-    // --- Boot ROM and Instruction Memory Arbiter ---
-    logic [15:0] boot_rom_data_out;
-    logic boot_rom_addr_sel;
+    // --- Memory Arbiter for ROMs and Cache ---
+    logic [15:0] text_rom_data_out;
+    logic [15:0] data_rom_data_out;
+    logic [15:0] data_from_mem_system;
     
-    // Boot ROM is mapped to 0x000000 - 0x000FFF
-    assign boot_rom_addr_sel = (if_phys_addr[23:12] == 24'h000);
+    // --- Access logic: determine if IF or MEM stage is accessing ROM or Cache ---
+    logic if_access_is_text_rom;
+    logic mem_access_is_text_rom;
+    logic mem_access_is_data_rom;
 
-    boot_rom boot_rom_inst (
-	     .clk(clk),
-        .addr(if_phys_addr[7:0]),
-        .data_out(boot_rom_data_out)
+    // An access is for the text ROM if the physical address is in the first 8KB (0x000000-0x001FFF).
+    assign if_access_is_text_rom = (if_phys_addr[23:13] == 0);
+    assign mem_access_is_text_rom = (phys_addr[23:13] == 0);
+    
+    // An access is for the data ROM if the physical address is in the 0x010000-0x011FFF range (8KB block at 64KB offset).
+    assign mem_access_is_data_rom = (phys_addr[23:13] == 11'd16);
+
+    logic mem_access_is_cache_read = mem_to_cache_read_req && !mem_access_is_text_rom && !mem_access_is_data_rom;
+    logic mem_access_is_cache_write = mem_to_cache_write_req; // Writes never go to ROM
+
+    // --- ROM Arbitration: MEM stage has priority over IF stage for text_rom ---
+    logic grant_mem_text_rom, grant_if_text_rom;
+    assign grant_mem_text_rom = mem_to_cache_read_req && mem_access_is_text_rom;
+    assign grant_if_text_rom = if_read_req && if_access_is_text_rom && !grant_mem_text_rom;
+    
+    logic grant_mem_data_rom;
+    assign grant_mem_data_rom = mem_to_cache_read_req && mem_access_is_data_rom;
+
+    // --- ROM Instantiations ---
+    boot_rom text_rom_inst (
+        .clk(clk_133),
+        .addr(grant_mem_text_rom ? phys_addr[12:1] : if_phys_addr[12:1]),
+        .data_out(text_rom_data_out)
     );
-
-    // Mux for instruction data from either boot ROM or L1 cache
-    assign if_read_data = boot_rom_addr_sel ? boot_rom_data_out : cache_read_data;
-
-    // --- L1 Cache Arbiter (IF vs MEM) ---
-    logic mem_access, if_access_to_cache;
-    logic grant_mem, grant_if;
-    logic [23:0] arb_addr_to_cache;
-    logic        arb_read_req_to_cache;
-
-    assign mem_access = mem_to_cache_read_req || mem_to_cache_write_req;
-    // IF only accesses cache if address is not in boot ROM range
-    assign if_access_to_cache = if_read_req && !boot_rom_addr_sel;
     
-    // Simple static priority: MEM stage wins over IF stage
-    assign grant_mem = mem_access;
-    assign grant_if = if_access_to_cache && !grant_mem;
+    data_rom data_rom_inst (
+        .clk(clk_133),
+        .addr(phys_addr[12:1]), // Only MEM stage accesses data_rom
+        .data_out(data_rom_data_out)
+    );
+    
+    // --- Cache Arbitration: MEM stage has priority over IF stage ---
+    logic grant_mem_cache, grant_if_cache;
+    assign grant_mem_cache = mem_access_is_cache_read || mem_access_is_cache_write;
+    assign grant_if_cache = if_read_req && !if_access_is_text_rom && !grant_mem_cache;
 
     // Mux for L1 Cache inputs
-    assign arb_addr_to_cache = grant_mem ? phys_addr : if_phys_addr;
-    assign arb_read_req_to_cache = (grant_mem & mem_to_cache_read_req) | grant_if;
+    logic [23:0] arb_addr_to_cache;
+    logic        arb_read_req_to_cache;
+    assign arb_addr_to_cache = grant_mem_cache ? phys_addr : if_phys_addr;
+    assign arb_read_req_to_cache = (grant_mem_cache & mem_access_is_cache_read) | grant_if_cache;
     
-    // Wait request for IF stage
-    // Stall IF if it wants to access cache but lost arbitration or cache is busy.
-    // Boot ROM is combinational (no wait).
-    assign if_wait_request = if_access_to_cache && (!grant_if || cache_wait_request);
+    // --- Wait Request & Stall Logic ---
+    logic grant_if_text_rom_dly, grant_mem_text_rom_dly, grant_mem_data_rom_dly;
+    always_ff @(posedge clk_133 or posedge controller_reset) begin
+        if (controller_reset) begin
+            grant_if_text_rom_dly  <= 1'b0;
+            grant_mem_text_rom_dly <= 1'b0;
+            grant_mem_data_rom_dly <= 1'b0;
+        end else begin
+            grant_if_text_rom_dly  <= grant_if_text_rom;
+            grant_mem_text_rom_dly <= grant_mem_text_rom;
+            grant_mem_data_rom_dly <= grant_mem_data_rom;
+        end
+    end
+    
+    assign if_wait_request = (if_access_is_text_rom && if_read_req && (!grant_if_text_rom || !grant_if_text_rom_dly)) || 
+                             (!if_access_is_text_rom && if_read_req && (!grant_if_cache || cache_wait_request));
 
-    // --- L1 Cache ---
+    assign mem_stall = (grant_mem_cache && cache_wait_request) || 
+                       (grant_mem_text_rom && !grant_mem_text_rom_dly) || 
+                       (grant_mem_data_rom && !grant_mem_data_rom_dly);
+
+    // --- Data Path Muxing ---
+    assign if_read_data = grant_if_text_rom ? text_rom_data_out : cache_read_data;
+
+    always_comb begin
+        if (grant_mem_text_rom)
+            data_from_mem_system = text_rom_data_out;
+        else if (grant_mem_data_rom)
+            data_from_mem_system = data_rom_data_out;
+        else
+            data_from_mem_system = cache_read_data;
+    end
+
+    // --- L1 Cache (passthrough to SDRAM controller for now) ---
     /*l1_cache l1_cache_inst (
         .clk(clk_133),
         .reset(controller_reset),
@@ -485,8 +531,6 @@ module cpu_top (
     );
     
     // --- Stall Logic ---
-    assign mem_stall = mem_access && cache_wait_request;
-    
     always_ff @(posedge clk_133 or posedge controller_reset) begin
         if (controller_reset)
             is_halted_reg <= 1'b0;
@@ -501,7 +545,7 @@ module cpu_top (
     logic final_if_id_flush;
     assign final_if_id_flush = if_id_flush | branch_taken;
     
-    assign final_pc_stall    = pc_stall | pipeline_stall;
+    assign final_pc_stall    = pc_stall | pipeline_stall | if_wait_request;
     assign final_if_id_stall = if_id_stall | pipeline_stall | if_wait_request;
     assign final_id_ex_stall = pipeline_stall | id_ex_stall;
     assign final_id_ex_flush = (id_ex_flush | branch_taken);

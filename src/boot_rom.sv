@@ -1,9 +1,9 @@
-// 256 x 16-bit Read-Only Memory for boot instructions.
-// This basic bootloader contains only NOP instructions (16'h0000).
+// 4096 x 16-bit Read-Only Memory for .text section (instructions).
+// The module name is kept as boot_rom for compatibility.
 
 module boot_rom (
-    input  logic        clk,      // <--- Add Clock
-    input  logic [7:0]  addr,
+    input  logic        clk,
+    input  logic [11:0] addr,
     output logic [15:0] data_out
 );
 
@@ -11,10 +11,9 @@ module boot_rom (
     logic [15:0] rom_data [ROM_DEPTH-1:0];
 
     initial begin
-        /*for (int i=0; i < ROM_DEPTH; i++) begin
-             rom_data[i] = 16'h0000;
-        end*/
-        $readmemh("../ProjectPhoenix/src/bootloader.hex", rom_data);
+        // Load the .text section memory image
+        // The path should be relative to the simulation/synthesis directory
+        $readmemh("text.hex", rom_data);
     end
 
     // Synchronous Read
