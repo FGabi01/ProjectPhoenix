@@ -1,25 +1,24 @@
 #!/usr/bin/env python3
 
 """
-Project Phoenix 16-Bit ISA Assembler (V4) - Safe Branching
+Project Phoenix 16-Bit ISA Assembler (V5.0) - Section Support
 
-Updates in V4:
-- Automatic Instruction Reordering:
-  If a Flag-Setting ALU instruction (e.g., SUB) is immediately followed by a 
-  Pseudo-Branch (e.g., BGE loop), the assembler swaps the order of the 
-  'R12 Setup' and the 'ALU instruction'.
-  
-  Order becomes: [Setup R12] -> [SUB] -> [BGE R12]
-  This ensures the flags set by SUB are not clobbered by the R12 setup.
+Updates in V5.0:
+- Added support for .text and .data sections.
+- Generates separate text.hex and data.hex files.
+- Labels now resolve to full 24-bit physical addresses.
 
 Usage:
-    python phoenix_asm_v4.py <input.asm> <output.hex>
+    python phoenix_asm.py <input.asm>
 """
 
 import sys
 import re
 
 # --- ISA Definition ---
+
+TEXT_BASE_ADDR = 0x000000
+DATA_BASE_ADDR = 0x010000
 
 REGISTERS = {
     'R0': 0, 'R1': 1, 'R2': 2, 'R3': 3,
@@ -183,40 +182,54 @@ def pass_one(lines):
     print("  Starting Pass 1...")
     symbol_table = {}
     lines_info = []
-    addr = 0
+    text_addr, data_addr = 0, 0
     section = '.text'
-    
+
     for ln, text in enumerate(lines, 1):
         try:
             lbl, mne, ops = parse_line(text)
-            if lbl: 
-                if lbl.upper() in symbol_table: raise ValueError(f"Duplicate label: {lbl}")
-                symbol_table[lbl.upper()] = addr
-            
-            if not mne: continue
-            
-            size = 0
-            if mne.startswith('.'):
+
+            # Process section directives first to correctly scope labels
+            if mne and mne.startswith('.'):
                 if mne == '.text': section = '.text'
                 elif mne == '.data': section = '.data'
-                elif mne == '.word': 
-                    if section != '.data': raise ValueError(".word in .text")
+
+            current_word_offset = text_addr if section == '.text' else data_addr
+            current_base_addr = TEXT_BASE_ADDR if section == '.text' else DATA_BASE_ADDR
+            phys_addr = current_base_addr + current_word_offset * 2
+
+            if lbl:
+                if lbl.upper() in symbol_table: raise ValueError(f"Duplicate label: {lbl}")
+                symbol_table[lbl.upper()] = phys_addr
+
+            if not mne or mne in ['.text', '.data']: continue
+
+            size = 0
+            if mne.startswith('.'):
+                if mne == '.word':
+                    if section != '.data': raise ValueError(".word directive can only be used in .data section")
                     size = len(ops.split(','))
                 elif mne == '.string':
-                    if section != '.data': raise ValueError(".string in .text")
+                    if section != '.data': raise ValueError(".string directive can only be used in .data section")
                     s = re.match(r'^"([^"]*)"$', ops).group(1)
-                    size = (len(s) + 2 + (len(s)%2)) // 2
+                    size = (len(s) + 2) // 2 # Words needed for string + null terminator + padding
             elif section == '.text':
-                base, _, type = parse_mnemonic_cond(mne)
-                if mne.upper() == 'LOAD_ADDR': size = 5
-                elif type == 'B' and not is_register(ops): size = 6 # Pseudo-branch
+                base, _, _type = parse_mnemonic_cond(mne)
+                is_addsub_imm = False
+                if base in {'ADD', 'SUB'}:
+                    o = [x.strip() for x in ops.split(',')]
+                    if len(o) == 2 and not is_register(o[1]): is_addsub_imm = True
+                if is_addsub_imm: size = 6
+                elif mne.upper() == 'LOAD_ADDR': size = 5
+                elif _type == 'B' and not is_register(ops): size = 6
                 else: size = 1
-            
+
             lines_info.append({
-                'ln': ln, 'text': text, 'mne': mne, 'ops': ops, 
-                'sec': section, 'addr': addr, 'label_def': lbl
+                'ln': ln, 'text': text, 'mne': mne, 'ops': ops,
+                'sec': section, 'addr': phys_addr, 'label_def': lbl
             })
-            addr += size
+            if section == '.text': text_addr += size
+            else: data_addr += size
         except Exception as e:
             print(f"Pass 1 Error Line {ln}: {e}", file=sys.stderr)
             return None, None
@@ -224,119 +237,128 @@ def pass_one(lines):
 
 def pass_two(sym_table, lines_info):
     print("  Starting Pass 2...")
-    hex_out = []
+    text_hex, data_hex = [], []
     i = 0
     while i < len(lines_info):
         curr = lines_info[i]
         next_line = lines_info[i+1] if i+1 < len(lines_info) else None
         
         try:
-            # --- Optimization Check: Reorder ALU -> Branch ---
             reordered = False
             if (curr['sec'] == '.text' and next_line and next_line['sec'] == '.text'):
-                
-                # Check Next Line (Must be Pseudo Branch with NO label)
                 next_base, next_cond, next_type = parse_mnemonic_cond(next_line['mne'])
                 is_pseudo_branch = (next_type == 'B' and not is_register(next_line['ops']))
-                
                 if is_pseudo_branch and not next_line['label_def']:
-                    # Check Current Line (Must be Flag Setter and NOT use R12)
                     curr_base, _, curr_type = parse_mnemonic_cond(curr['mne'])
-                    
                     uses_r12 = 'R12' in curr['ops'].upper()
                     is_flag_setter = curr_base in FLAG_SETTERS
+                    is_addsub_imm_reorder_check = False
+                    if curr_base in {'ADD', 'SUB'}:
+                        o = [x.strip() for x in curr['ops'].split(',')]
+                        if len(o) == 2 and not is_register(o[1]): is_addsub_imm_reorder_check = True
                     
-                    if is_flag_setter and not uses_r12:
+                    if is_flag_setter and not uses_r12 and not is_addsub_imm_reorder_check:
                         print(f"    [Info] Reordering instructions at line {curr['ln']} to preserve flags.")
-                        
-                        # 1. Generate Setup Code for Branch (injected first)
-                        # The branch op will eventually end up at: curr['addr'] + 6
-                        # Wait! Original: ALU (addr), Branch (addr+1). Branch Op is at (addr+1)+5 = addr+6.
-                        # New: Setup (addr), ALU (addr+5), Branch Op (addr+6).
-                        # The Branch Op address is IDENTICAL.
-                        
                         target_label = next_line['ops'].lstrip('.')
                         if target_label.upper() not in sym_table: raise ValueError(f"Missing label: {target_label}")
                         target_addr = sym_table[target_label.upper()]
-                        branch_op_addr = curr['addr'] + 6 # Address where the 'B' instruction sits
                         
-                        setup_code = build_pseudo_setup_r12(target_addr, branch_op_addr)
-                        for c in setup_code: hex_out.append(f"0x{c:04X}")
+                        setup_code = build_pseudo_setup_r12(target_addr, 0) # branch_op_addr not used
+                        for c in setup_code: text_hex.append(f"0x{c:04X}")
                         
-                        # 2. Generate ALU Code (executed second)
-                        alu_words = build_r_type(OPCODES[curr_base][0], CONDITIONS[_], curr['ops'], curr_base)
-                        # Note: we need to re-parse cond from curr['mne'] properly
+                        alu_words = []
                         cb, c_cond, _ = parse_mnemonic_cond(curr['mne'])
                         c_cond_val = CONDITIONS[c_cond]
-                        if curr_type == 'R':
-                            alu_words = build_r_type(OPCODES[cb][0], c_cond_val, curr['ops'], cb)
-                        # (Assuming only R-types set flags for now, add I-type if needed)
+                        if curr_type == 'R': alu_words = build_r_type(OPCODES[cb][0], c_cond_val, curr['ops'], cb)
+                        elif curr_type == 'I': alu_words = build_i_type(OPCODES[cb][0], c_cond_val, curr['ops'], cb)
+                        for c in alu_words: text_hex.append(f"0x{c:04X}")
                         
-                        for c in alu_words: hex_out.append(f"0x{c:04X}")
-                        
-                        # 3. Generate Branch Op (executed last)
                         n_cond_val = CONDITIONS[next_cond] if next_cond else 0
                         branch_word = (OPCODES['B'][0] << 12) | (n_cond_val << 8) | (ASSEMBLER_TEMP_REG << 4) | 0
-                        hex_out.append(f"0x{branch_word:04X}")
+                        text_hex.append(f"0x{branch_word:04X}")
                         
-                        i += 2 # Skip next line
+                        i += 2
                         reordered = True
-
+                        
             if not reordered:
-                # Standard Generation
-                if curr['sec'] == '.text' and not curr['mne'].startswith('.'):
+                if curr['sec'] == '.text':
                     base, cond, type = parse_mnemonic_cond(curr['mne'])
-                    op_val = OPCODES[base][0]
-                    cond_val = CONDITIONS[cond] if cond else 0
+                    op_val, cond_val = 0, 0
+                    if base in OPCODES:
+                        op_val = OPCODES[base][0]
+                        cond_val = CONDITIONS[cond] if cond else 0
+                        
                     words = []
-                    
-                    if type == 'R': words = build_r_type(op_val, cond_val, curr['ops'], base)
+                    is_addsub_imm = False
+                    if base in {'ADD', 'SUB'}:
+                        o = [x.strip() for x in curr['ops'].split(',')]
+                        if len(o) == 2 and not is_register(o[1]): is_addsub_imm = True
+                        
+                    if is_addsub_imm:
+                        rd_str, imm_str = [x.strip() for x in curr['ops'].split(',')]
+                        rd, imm_val = parse_register(rd_str), parse_immediate(imm_str, 16, True, sym_table)
+                        temp_reg = ASSEMBLER_TEMP_REG
+                        load_imm_words = [(OPCODES['CPY'][0]<<12)|(CONDITIONS['AL']<<8)|(temp_reg<<4)|0]
+                        ldi, temp_rd = OPCODES['LDI'][0] << 12, temp_reg << 8
+                        load_imm_words.append(ldi | temp_rd | ((imm_val>>12 & 0xF)<<4) | 0xC)
+                        load_imm_words.append(ldi | temp_rd | ((imm_val>>8 & 0xF)<<4) | 0x8)
+                        load_imm_words.append(ldi | temp_rd | ((imm_val>>4 & 0xF)<<4) | 0x4)
+                        load_imm_words.append(ldi | temp_rd | ((imm_val & 0xF)<<4) | 0x0)
+                        op_word = (op_val << 12) | (cond_val << 8) | (rd << 4) | temp_reg
+                        words = load_imm_words + [op_word]
+                    elif type == 'R': words = build_r_type(op_val, cond_val, curr['ops'], base)
                     elif type == 'I': words = build_i_type(op_val, cond_val, curr['ops'], base)
                     elif type == 'L': words = build_l_type(op_val, curr['ops'])
                     elif type == 'C': words = [0]
                     elif type == 'B':
                         if is_register(curr['ops']): words = build_b_register(op_val, cond_val, curr['ops'])
                         else:
-                            # Normal Pseudo Branch (No reordering)
                             t_lbl = curr['ops'].lstrip('.')
                             if t_lbl.upper() not in sym_table: raise ValueError(f"Missing: {t_lbl}")
-                            # Address of B instruction is curr['addr'] + 5
-                            setup = build_pseudo_setup_r12(sym_table[t_lbl.upper()], curr['addr'] + 5)
+                            setup = build_pseudo_setup_r12(sym_table[t_lbl.upper()], 0) # branch_op_addr not used
                             words = setup + [(op_val << 12) | (cond_val << 8) | (ASSEMBLER_TEMP_REG << 4) | 0]
                     elif type == 'PSEUDO': words = build_pseudo_load_addr(curr['ops'], sym_table)
-                    
-                    for w in words: hex_out.append(f"0x{w:04X}")
-
+                    for w in words: text_hex.append(f"0x{w:04X}")
+                
                 elif curr['sec'] == '.data':
                     if curr['mne'] == '.word':
                         for v in [x.strip() for x in curr['ops'].split(',')]:
-                            hex_out.append(f"0x{parse_immediate(v, 16, True, sym_table):04X}")
+                            data_hex.append(f"0x{parse_immediate(v, 16, True, sym_table):04X}")
                     elif curr['mne'] == '.string':
                         s = re.match(r'^"([^"]*)"$', curr['ops']).group(1)
                         b = list(s.encode('ascii')) + [0]
                         if len(b)%2: b.append(0)
                         for k in range(0, len(b), 2):
-                            hex_out.append(f"0x{(b[k]<<8)|b[k+1]:04X}")
+                            data_hex.append(f"0x{(b[k+1]<<8)|b[k]:04X}") # Little Endian word packing
                 i += 1
-
         except Exception as e:
             print(f"Pass 2 Error Line {curr['ln']}: {e}", file=sys.stderr)
-            return None
+            return None, None
             
-    return hex_out
+    return text_hex, data_hex
 
 def main():
-    if len(sys.argv) != 3:
-        print("Usage: python3 phoenix_asm_v4.py <in.asm> <out.hex>")
+    if len(sys.argv) != 2:
+        print("Usage: python3 phoenix_asm.py <in.asm>")
         sys.exit(1)
-    with open(sys.argv[1],'r') as f: lines = f.readlines()
+
+    in_file = sys.argv[1]
+    text_file, data_file = "text.hex", "data.hex"
+
+    with open(in_file, 'r') as f: lines = f.readlines()
     sym, info = pass_one(lines)
     if not sym: sys.exit(1)
-    hex_c = pass_two(sym, info)
-    if not hex_c: sys.exit(1)
-    with open(sys.argv[2],'w') as f:
-        for h in hex_c: f.write(h[2:] + '\n')
-    print(f"Success. {len(hex_c)} words written.")
+
+    text_hex, data_hex = pass_two(sym, info)
+    if text_hex is None: sys.exit(1)
+
+    with open(text_file, 'w') as f:
+        for h in text_hex: f.write(h[2:] + '\n')
+    print(f"Success. {len(text_hex)} words written to {text_file}.")
+
+    with open(data_file, 'w') as f:
+        for h in data_hex: f.write(h[2:] + '\n')
+    print(f"Success. {len(data_hex)} words written to {data_file}.")
 
 if __name__ == "__main__":
     main()
