@@ -35,16 +35,13 @@ module fetch_stage (
         .exception_vector(exception_vector),
         .cs(cs_in),
         .pc_out(pc_current),
-        .physical_pc_out() // Not used yet
+        .physical_pc_out(if_phys_addr_out)
     );
 
     // Always request an instruction. The memory system will provide it when ready.
     // If the pipeline is stalled, we keep requesting the same instruction until the stall is resolved.
     assign if_read_req_out = 1'b1;
     
-    // Physical address generation (simplified)
-    assign if_phys_addr_out = {cs_in, pc_current};
-
     // Instruction comes from the memory system
     assign instr_out = if_read_data_in;
     
