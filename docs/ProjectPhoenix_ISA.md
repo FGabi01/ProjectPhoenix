@@ -1,10 +1,10 @@
-# Project Phoenix: 16-Bit ISA Specification (V2.1)
+# Project Phoenix: 16-Bit ISA Specification (V3.0)
 
 ## 1.0 Overview
 
-This document specifies the Instruction Set Architecture (ISA) for the Project Phoenix CPU (Version 2.1). It describes a 16-bit, fixed-width architecture designed for FPGA implementation.
+This document specifies the Instruction Set Architecture (ISA) for the Project Phoenix CPU (Version 3.0). It describes a 16-bit, fixed-width architecture designed for FPGA implementation.
 
-**Key Update (V2.1):** To support the 64Mbit (16MB) external SDRAM on the board, this revision introduces a **Segmented Memory Model**. The CPU core remains 16-bit, but generates 24-bit physical addresses using programmable segment registers.
+**Key Update (V3.0):** This revision formalizes the memory map to include dedicated, read-only `.text` (code) and `.data` sections, loaded at synthesis time. This complements the existing **Segmented Memory Model**, which is used to access SDRAM and MMIO.
 
 ### 1.1 Core Architectural Features
 
@@ -121,7 +121,18 @@ Used for `HLT`. `[Opcode 15:12] [Cond 11:8] [Unused 7:0]`
 
 **Note on NOP:** The `HLT` instruction is conditional. To perform an unconditional halt, use `HLTAL`. The canonical `NOP` (No Operation) instruction is `HLTNV` (HLT with a Never condition), which guarantees the halt condition is never met.
 
-## 6.0 System Memory Map (V2.1)
+### 5.1 Assembler Directives
+
+The Phoenix Assembler supports several directives for organizing code and data.
+
+|Directive|Syntax|Description|
+|---|---|---|
+|`.text`|`.text`|Switches the current section to the `.text` section for executable code.|
+|`.data`|`.data`|Switches the current section to the `.data` section for initialized data.|
+|`.word`|`.word <val1>, <val2>, ...`|Reserves one or more 16-bit words in the `.data` section, initialized to the specified values. Values can be constants or labels.|
+|`.string`|`.string "my string"`|Reserves space in the `.data` section for an ASCII string, automatically null-terminated and padded to an even number of bytes.|
+
+## 6.0 System Memory Map (V3.0)
 
 The implementation uses a **24-bit Physical Address Space**.
 
@@ -129,9 +140,12 @@ The implementation uses a **24-bit Physical Address Space**.
 
 |Physical Address|Description|Note|
 |---|---|---|
-|`0x00_0000` - `0xFE_FFFF`|**External SDRAM**|16MB Capacity. Cached.|
+|`0x00_0000` - `0x00_1FFF`|**`.text` Section ROM**|8KB for instructions. Read-only. (CS=0x00)|
+|`0x01_0000` - `0x01_1FFF`|**`.data` Section ROM**|8KB for initialized data. Read-only. (DS=0x01)|
+|`0x00_2000` - `0x00_FFFF`|**Reserved**| |
+|`0x01_2000` - `0xFE_FFFF`|**External SDRAM**|Main memory. Cached.|
 |`0xFF_0000` - `0xFF_FEFF`|**Reserved**|Future Expansion.|
-|`0xFF_FF00` - `0xFF_FFFF`|**Memory Mapped I/O**|Peripherals. Uncached.|
+|`0xFF_FF00` - `0xFF_FFFF`|**Memory Mapped I/O**|Peripherals. Uncached. (DS=0xFF)|
 
 ### 6.2 MMIO Peripheral Map (DS must be `0xFF`)
 
