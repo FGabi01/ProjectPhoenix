@@ -13,7 +13,7 @@ module boot_rom (
     initial begin
         // Load the .text section memory image
         // The path should be relative to the simulation/synthesis directory
-        $readmemh("text.hex", rom_data);
+        $readmemh("../BasicPhoenixPort/bin/text.hex", rom_data);
     end
 
     // Synchronous Read

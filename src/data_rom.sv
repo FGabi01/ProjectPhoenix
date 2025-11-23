@@ -12,7 +12,7 @@ module data_rom (
     initial begin
         // Load the .data section memory image
         // The path should be relative to the simulation/synthesis directory
-        $readmemh("data.hex", rom_data);
+        $readmemh("../BasicPhoenixPort/bin/data.hex", rom_data);
     end
 
     // Synchronous Read

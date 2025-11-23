@@ -21,7 +21,7 @@ module segment_regs (
     always_ff @(posedge clk or posedge reset) begin
         if (reset) begin
             cs <= 8'h00;
-            ds <= 8'h00;
+            ds <= 8'h01;
         end else begin
             if (mmio_we) begin
                 if (mmio_addr == CS_ADDR) begin
