@@ -373,8 +373,8 @@ module cpu_top (
     // IF stage accesses text ROM if physical address is in the 0x000000-0x001FFF range.
     assign if_access_is_text_rom = (if_phys_addr[23:15] == 0);
     
-    // MEM stage accesses data ROM if physical address is in the 0x010000-0x011FFF range.
-    assign mem_access_is_data_rom = (phys_addr[23:15] == 1);
+    // MEM stage accesses data ROM if physical address is in the 0x01_0000 - 0x01_1FFF range (8KB).
+    assign mem_access_is_data_rom = (phys_addr[23:16] == 8'h01) && (phys_addr[15:13] == 3'b000);
 
     logic mem_access_is_cache_read;
     assign mem_access_is_cache_read = mem_to_cache_read_req && !mem_access_is_data_rom;
@@ -397,7 +397,7 @@ module cpu_top (
     
     data_rom data_rom_inst (
         .clk(clk_133),
-        .addr(phys_addr[15:0]), // Only MEM stage accesses data_rom
+        .addr(phys_addr[12:1]), // Only MEM stage accesses data_rom. 8KB ROM = 4K words = 12-bit address.
         .data_out(data_rom_data_out)
     );
     

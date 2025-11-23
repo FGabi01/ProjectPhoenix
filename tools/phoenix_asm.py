@@ -328,7 +328,7 @@ def pass_two(sym_table, lines_info):
                         b = list(s.encode('ascii')) + [0]
                         if len(b)%2: b.append(0)
                         for k in range(0, len(b), 2):
-                            data_hex.append(f"0x{(b[k+1]<<8)|b[k]:04X}") # Little Endian word packing
+                            data_hex.append(f"0x{(b[k]<<8)|b[k+1]:04X}") # Big Endian word packing
                 i += 1
         except Exception as e:
             print(f"Pass 2 Error Line {curr['ln']}: {e}", file=sys.stderr)
