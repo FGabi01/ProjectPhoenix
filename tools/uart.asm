@@ -1,0 +1,25 @@
+main:
+  LDI R1, 0x1, 0
+  LDI R2, 0x1, 0x4
+  LDI R2, 0x0, 0
+
+  LDR R3, [R2]
+  SUB R3, R0
+
+  ADD R1, R0
+  ADD R1, R0
+  ADD R1, R0
+  ADD R1, R0
+  ADD R1, R0
+  ADD R1, R0
+  ADD R1, R0
+  ADD R1, R0
+  ADD R1, R0
+  ADD R1, R0
+  ADD R1, R0
+  ADD R1, R0
+  ADD R1, R0
+  ADD R1, R0
+  ADD R1, R0
+  ADD R1, R0
+  ADD R1, R0

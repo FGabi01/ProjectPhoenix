@@ -4,8 +4,8 @@ module hazard_unit (
     // Inputs from ID/EX register
     input  logic [3:0]  id_ex_rd_addr,
     input  logic        id_ex_reg_write,
-    input  logic        id_ex_mem_read,  // NEW: Needed for load-use hazard detection
-    input  logic [3:0]  ex_rs_addr,      // NEW: Rs addr for instruction in EX stage
+    input  logic        id_ex_mem_read,
+    input  logic [3:0]  ex_rs_addr,
 
     // Inputs from EX/MEM register
     input  logic [3:0]  ex_mem_rd_addr,

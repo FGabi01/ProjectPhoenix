@@ -132,7 +132,7 @@ module alu (
             OP_LDI: begin
                 result = arith_result;
                 // LDI updates value but explicitly clears flags (or leaves them 0)
-                flags = 4'b0000; 
+					 flags = {1'b0, 1'b0, arith_result[15], (arith_result == 0)};
             end
 
             // --- Logic Group ---
@@ -145,7 +145,7 @@ module alu (
             // --- Logic Group (No Flags) ---
             OP_SHR, OP_SHL, OP_CPY: begin
                 result = logic_result;
-                flags  = 4'b0000;
+					 flags = 4'b0000;
             end
 
             // --- Multi-Cycle Group ---

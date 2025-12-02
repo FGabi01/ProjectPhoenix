@@ -15,7 +15,7 @@ module uart_tx #(
     state_t state;
 
     logic [15:0] clk_counter;
-    logic [2:0]  bit_counter;
+    logic [7:0]  bit_counter;
     logic [7:0]  data_reg;
     logic        tx_reg;
 

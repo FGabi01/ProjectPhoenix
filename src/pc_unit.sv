@@ -26,12 +26,10 @@ module pc_unit (
             pc_reg <= 16'h0000;
         end else if (exception_taken) begin
             pc_reg <= exception_vector;
+        end else if (branch_taken) begin
+            pc_reg <= branch_target_addr + 2;
         end else if (!pc_stall) begin
-            if (branch_taken) begin
-                pc_reg <= branch_target_addr;
-            end else begin
-                pc_reg <= pc_reg + 2;
-            end
+            pc_reg <= pc_reg + 2;
         end
     end
 

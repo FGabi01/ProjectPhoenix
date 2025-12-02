@@ -322,8 +322,40 @@ module cpu_top (
         else if (leds_cs && mmio_write_req)
             leds_reg <= mmio_write_data[3:0];
     end
-    assign leds[3:1] = ~leds_reg[3:1];
-	 assign leds[0] = ~uart_tx_busy;
+	 
+	logic data_read;
+	// --- MMIO Read Data Mux ---
+   // This mux combines read data from various peripherals back to the CPU.
+   always_comb begin
+        mmio_read_data = 16'h0000;
+        data_read = 0;
+
+        // Ensure we only interact if the Chip Select is active
+        if (uart_cs) begin
+            case(mem_alu_result)
+                // [cite: 149] Read TX Busy Status
+                16'hFF10: mmio_read_data = {15'b0, uart_tx_busy};
+
+                // [cite: 150] Read RX Valid Status
+                16'hFF11: mmio_read_data = {15'b0, uart_rx_data_valid};
+
+                // [cite: 151] Read RX Data
+                16'hFF12: begin 
+                    mmio_read_data = {8'b0, uart_rx_data};
+                    
+                    // FIX: Only clear the flag if the CPU is ACTUALLY reading!
+                    if (mem_mem_read) begin
+                        data_read = 1;
+                    end
+                end
+                default: mmio_read_data = 16'h0000;
+            endcase
+        end
+    end
+	 	 
+    assign leds[3:0] = ~leds_reg[3:0];
+	 //assign leds[0] = uart_rx_data_valid;
+	 //assign leds[1] = data_read;
 	 //assign leds = ~ex_flags;
 
     // --- UART Transmitter ---
@@ -344,22 +376,9 @@ module cpu_top (
         .reset(controller_reset),
         .rx_serial_in(uart_rx_in),
         .rx_data_out(uart_rx_data),
-        .rx_data_valid(uart_rx_data_valid)
+        .rx_data_valid(uart_rx_data_valid),
+		  .data_read(data_read)
     );
-
-    // --- MMIO Read Data Mux ---
-    // This mux combines read data from various peripherals back to the CPU.
-    always_comb begin
-        mmio_read_data = 16'h0000;
-        if (uart_cs) begin
-            case(mem_alu_result)
-                16'hFF10: mmio_read_data = {15'b0, uart_tx_busy};       // TX Status
-                16'hFF11: mmio_read_data = {15'b0, uart_rx_data_valid}; // RX Status
-                16'hFF12: mmio_read_data = {8'b0, uart_rx_data};      // RX Data
-                default: mmio_read_data = 16'h0000;
-            endcase
-        end
-    end
 
 
     // --- Memory Arbiter for ROMs and Cache ---
@@ -508,7 +527,7 @@ module cpu_top (
 	 logic [15:0] data;
 	 always_comb begin
         // Logic to choose which register index (0-15) to look at
-        if (~key_in[2])      data = ex_alu_result; // Show R12
+        if (~key_in[2])      data = uart_rx_data; // Show R12
         else if (~key_in[1]) data = if_pc;  // Show R7
         else                 data = id_instr;  // Show R3 (Default)
     end
