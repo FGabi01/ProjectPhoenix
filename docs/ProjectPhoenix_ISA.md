@@ -157,8 +157,9 @@ When `DS` is set to `0xFF`, logical addresses `0xFF00`-`0xFFFF` map here.
 |`0xFF01`|Keys|R|Read 4 bits from Buttons.|
 |`0xFF02`|Switches|R|Read 4 bits from Switches.|
 |`0xFF03`|Buzzer|W|Write 1 to beep.|
-|`0xFF10`|UART Data|R/W|Read/Write UART Buffer.|
-|`0xFF11`|UART Status|R|Read Status Register.|
+|`0xFF10`|UART TX|R/W|Write: TX Data. Read: TX Busy Status (0=Ready).|
+|`0xFF11`|UART RX Status|R|Read RX Status Register (e.g., bit 1 for Data Ready).|
+|`0xFF12`|UART RX Data|R|Read 8-bit received character.|
 |`0xFF20`|7-Seg Data|W|Segment lines.|
 |`0xFF21`|7-Seg Dig|W|Digit Select lines.|
 |`0xFF30`|PS/2 Data|R/W|Keyboard Data.|
