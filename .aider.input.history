@@ -1,0 +1,2600 @@
+
+# 2025-11-19 18:24:45.166154
++y
+
+# 2025-11-19 18:25:48.437677
++/add *
+
+# 2025-11-19 18:25:59.665283
++/add ProjectPhoenix_ImplementationPlan.md
+
+# 2025-11-19 18:26:05.427453
++/add ProjectPhoenix_ISA.md
+
+# 2025-11-19 18:26:21.333152
++/add 'Task Breakdown.md'
+
+# 2025-11-19 18:26:32.356040
++/add Task\ Breakdown.md
+
+# 2025-11-19 18:27:03.249811
++/add Task_Breakdown.md
+
+# 2025-11-19 18:27:12.364335
++/add Checkpoints.md
+
+# 2025-11-19 18:30:34.392554
++/ask I have defined a custom cpu architecture called Phoenix in the ProjectPhoenix_ISA. I've given a detailed implementation plan, a checklist and some plus info when needed in the task_breakdown. Look through them and identify any missing pieces, before we go ahead with generating the verilog for the modules.
+
+# 2025-11-19 21:45:23.721917
++Can you update the appropriate files with these changs please
+
+# 2025-11-19 21:54:13.077240
++This is great. Can you recheck, if we have left out anything that should be included in the design or our todo list? Be thorough.
+
+# 2025-11-19 21:58:14.152316
++/ask You are doing good, but I've noticed that you may have not looked at the ISA. Do you have that document avaliable for you?
+
+# 2025-11-19 21:58:44.418544
++/add ProjectPhoenix_ISA.md
+
+# 2025-11-19 21:59:35.281247
++You are doing good. I've added the ISA as well. Can you check if the proposed implentation plan reflects the ISA design?
+
+# 2025-11-19 22:01:55.907781
++Great! Please list the todo list now, to see what we will have to do.
+
+# 2025-11-19 22:02:44.844014
++y
+
+# 2025-11-19 22:04:00.523324
++/add phoenix_asm.py
+
+# 2025-11-19 22:05:11.687422
++I've completed Phase 0, please review my phoenix_asm.py if it's correctly generates the bytecode from the assembly. I've added plus features including sections so we can define strings or words etc.
+
+# 2025-11-19 22:07:23.071424
++no
+
+# 2025-11-19 22:07:58.903988
++We are doing great. I would like to ask you to include the need for testing in the todo list with testbenches.
+
+# 2025-11-19 22:09:16.597500
++What is the next step?
+
+# 2025-11-19 22:10:54.690351
++Y
+
+# 2025-11-19 22:11:03.290177
++N
+
+# 2025-11-19 22:11:06.481032
++!LS
+
+# 2025-11-19 22:11:11.648592
++n
+
+# 2025-11-19 22:11:13.860375
++!ls
+
+# 2025-11-19 22:11:15.961634
++n
+
+# 2025-11-19 22:12:31.780204
++/ask To stay organized, can you create a docs folder for the md files, a src folder for the systemverilog sources, a tb_src folder for the testbench files and a tools folder for the assembler
+
+# 2025-11-19 22:12:57.947519
++!ls
+
+# 2025-11-19 22:13:06.392042
++n
+
+# 2025-11-19 22:13:35.234470
++!mkdir src
+
+# 2025-11-19 22:13:36.653732
++n
+
+# 2025-11-19 22:13:40.836844
++!mkdir tb_src
+
+# 2025-11-19 22:13:42.544711
++n
+
+# 2025-11-19 22:16:04.479768
++!pwd
+
+# 2025-11-19 22:16:06.399128
++n
+
+# 2025-11-19 22:29:10.128600
++This is going great, the ALU is working fine, I tested it, we can move onto the next step.
+
+# 2025-11-19 22:29:40.724419
++no
+
+# 2025-11-19 22:30:01.051760
++/add docs/TODO.md
+
+# 2025-11-19 22:30:24.691303
++/add docs/ProjectPhoenix_ISA.md
+
+# 2025-11-19 22:30:30.368532
++/add docs/Task_Breakdown.md
+
+# 2025-11-19 22:30:36.810557
++/add docs/Checkpoints.md
+
+# 2025-11-19 22:31:02.556750
++This is going great, the ALU is working fine, I tested it, we can move onto the next step.
+
+# 2025-11-19 22:31:36.514847
++/add src/alu.sv
+
+# 2025-11-19 22:31:46.435776
++/add tb_src/tb_alu.sv
+
+# 2025-11-19 22:31:53.606728
++This is going great, the ALU is working fine, I tested it, we can move onto the next step.
+
+# 2025-11-19 22:34:16.159252
++no
+
+# 2025-11-19 22:35:30.534784
++Looking great, please proceed with the great work onto the next step.
+
+# 2025-11-19 22:36:39.754514
++yes
+
+# 2025-11-19 22:36:48.962606
++no
+
+# 2025-11-19 22:38:30.601642
++Brilliant as always. Lets move onto the next step
+
+# 2025-11-19 22:39:04.838823
++yes
+
+# 2025-11-19 22:39:59.739154
++no
+
+# 2025-11-19 22:41:43.923466
++This is all working correctly. How are we with the todo list?
+
+# 2025-11-19 22:43:43.459935
++yes
+
+# 2025-11-19 22:46:34.407076
++no
+
+# 2025-11-19 22:53:22.774609
++You're on fire, lets keep this good work up and advance to the next checkpoint
+
+# 2025-11-19 22:54:26.019137
++yes
+
+# 2025-11-19 22:54:34.656444
++no
+
+# 2025-11-19 22:56:28.628794
++Great work, keep it up
+
+# 2025-11-19 22:57:57.250724
++yes
+
+# 2025-11-19 22:58:10.205720
++no
+
+# 2025-11-19 23:01:53.331357
++Seems to be working right, you can advance further
+
+# 2025-11-19 23:04:22.349960
++yes
+
+# 2025-11-19 23:07:07.023513
++no
+
+# 2025-11-19 23:08:17.555598
++Really good, but there's a slight error that we need to solve before continuing:
+
+# 2025-11-19 23:08:28.230169
++Really good, but there's a slight error that we need to solve before continuing: # ** Error (suppressible): /home/gabor/Documents/Projects/CustomCPU_Project/CustomCPU_FPGA/../ProjectPhoenix/src/cpu_top.sv(92): (vlog-2388) 'ex_rd_addr' already declared in this scope (cpu_top) at /home/gabor/Documents/Projects/CustomCPU_Project/CustomCPU_FPGA/../ProjectPhoenix/src/cpu_top.sv(16).
++
+
+# 2025-11-19 23:08:50.439971
++no
+
+# 2025-11-19 23:09:21.527609
++** Error (suppressible): (vsim-3839) Variable '/tb_cpu_pipeline/dut/ex_rd_addr', driven via a port connection, is multiply driven. See /home/gabor/Documents/Projects/CustomCPU_Project/CustomCPU_FPGA/../ProjectPhoenix/src/cpu_top.sv(96).
+
+# 2025-11-19 23:10:46.503999
++no
+
+# 2025-11-19 23:13:44.921421
++Okay, we had a strong start, but please help me understand if there's a problem with the execution at some point, as the ADD result is 0 while it should be 0xA+0xB # --- Starting CPU Pipeline Testbench ---
++# Time: 20000 ns
++# IF PC: 0x0001
++# ID PC: 0x0000, ID INSTR: 0xf1a0
++# 
++# Time: 30000 ns
++# IF PC: 0x0002
++# ID PC: 0x0001, ID INSTR: 0xf2b0 (LDI R1, 0xA, 0)
++#   -> Decoded: ALUOp=4, RegWrite=1, Rd= 2
++# 
++# Time: 40000 ns
++# IF PC: 0x0003
++# ID PC: 0x0002, ID INSTR: 0x4e12 (LDI R2, 0xB, 0)
++#   -> Decoded: ALUOp=4, RegWrite=1, Rd= 1
++# 
++# Time: 50000 ns
++# IF PC: 0x0004
++# ID PC: 0x0003, ID INSTR: 0x0000 (ADDAL R1, R2)
++#   -> Decoded: ALUOp=0, RegWrite=0, Rd= 0, Rs= 0
++# EX Stage: ALU Result=0x0000, Rd= 1
++# 
++# Time: 60000 ns
++# IF PC: 0x0005
++# ID PC: 0x0004, ID INSTR: 0x0000 (HLT)
++# EX Stage: ALU Result=0x0000 (from ADD), Rd= 0
++# 
++# --- Testbench Finished ---
+
+# 2025-11-19 23:15:44.734424
++yes
+
+# 2025-11-19 23:15:54.831415
++no
+
+# 2025-11-19 23:17:25.525377
++Okay, lets look at these errors: # ** Error (suppressible): (vsim-3839) Variable '/tb_cpu_pipeline/dut/ex_rd_addr', driven via a port connection, is multiply driven. See /home/gabor/Documents/Projects/CustomCPU_Project/CustomCPU_FPGA/../ProjectPhoenix/src/cpu_top.sv(98).
++#    Time: 0 ps  Iteration: 0  Instance: /tb_cpu_pipeline/dut/execute_stage_inst File: /home/gabor/Documents/Projects/CustomCPU_Project/CustomCPU_FPGA/../ProjectPhoenix/src/cpu_top.sv Line: 117
++# ** Warning: (vsim-3015) [PCDPC] - Port size (16) does not match connection size (12) for port 'addr_in'. The port definition is at: /home/gabor/Documents/Projects/CustomCPU_Project/CustomCPU_FPGA/../ProjectPhoenix/src/ram_internal.sv(8).
++#    Time: 0 ps  Iteration: 0  Instance: /tb_cpu_pipeline/dut/mem_stage_inst/ram_inst File: /home/gabor/Documents/Projects/CustomCPU_Project/CustomCPU_FPGA/../ProjectPhoenix/src/mem_stage.sv Line: 27
+
+# 2025-11-19 23:18:05.704624
++no
+
+# 2025-11-19 23:19:58.253143
++Something seems to be broken, according to the testbench output:# --- Starting CPU Pipeline Testbench ---
++# Time: 20000 ns
++# IF PC: 0x0001
++# ID PC: 0x0000, ID INSTR: 0xf1a0
++# 
++# Time: 30000 ns
++# IF PC: 0x0002
++# ID PC: 0x0001, ID INSTR: 0x0000 (LDI R1, 0xA, 0)
++#   -> Decoded: ALUOp=0, RegWrite=0, Rd= 0
++# 
++# Time: 40000 ns
++# IF PC: 0x0003
++# ID PC: 0x0002, ID INSTR: 0x0000 (LDI R2, 0xB, 0)
++#   -> Decoded: ALUOp=0, RegWrite=0, Rd= 0
++# 
++# Time: 50000 ns
++# IF PC: 0x0004
++# ID PC: 0x0003, ID INSTR: 0x0000 (ADDAL R1, R2)
++#   -> Decoded: ALUOp=0, RegWrite=0, Rd= 0, Rs= 0
++# EX Stage: ALU Result=0x0000, Rd= 0
++# 
++# Time: 70000 ns
++# IF PC: 0x0006
++# ID PC: 0x0005, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x000b, Rd= 2
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 80000 ns
++# IF PC: 0x0007
++# ID PC: 0x0006, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 90000 ns
++# IF PC: 0x0008
++# ID PC: 0x0007, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x000b, RegWrite=1
++# 
++# Time: 100000 ns
++# IF PC: 0x0009
++# ID PC: 0x0008, ID INSTR: 0x4e12
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 110000 ns
++# IF PC: 0x000a
++# ID PC: 0x0009, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0015, Rd= 1
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 120000 ns
++# IF PC: 0x000b
++# ID PC: 0x000a, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 130000 ns
++# IF PC: 0x000c
++# ID PC: 0x000b, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0015, RegWrite=1
++# 
++# Time: 140000 ns
++# IF PC: 0x000d
++# ID PC: 0x000c, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 150000 ns
++# IF PC: 0x000e
++# ID PC: 0x000d, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 160000 ns
++# IF PC: 0x000f
++# ID PC: 0x000e, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 170000 ns
++# IF PC: 0x0010
++# ID PC: 0x000f, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 180000 ns
++# IF PC: 0x0011
++# ID PC: 0x0010, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Final check: ADD result should be 0x15 (21)
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# --- Testbench Finished ---
++# ** Note: $finish    : /home/gabor/Documents/Projects/CustomCPU_Project/CustomCPU_FPGA/../ProjectPhoenix/tb_src/tb_cpu_pipeline.sv(89)
++#    Time: 180 ns  Iteration: 0  Instance: /tb_cpu_pipeline
+
+# 2025-11-19 23:22:09.699905
++n
+
+# 2025-11-19 23:25:14.086435
++Is it correct now? # Time: 70000 ns
++# IF PC: 0x0006
++# ID PC: 0x0005, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x000b, Rd= 2
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 80000 ns
++# IF PC: 0x0007
++# ID PC: 0x0006, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 90000 ns
++# IF PC: 0x0008
++# ID PC: 0x0007, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x000b, RegWrite=1
++# 
++# Time: 100000 ns
++# IF PC: 0x0009
++# ID PC: 0x0008, ID INSTR: 0x4e12
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 110000 ns
++# IF PC: 0x000a
++# ID PC: 0x0009, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0015, Rd= 1
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 120000 ns
++# IF PC: 0x000b
++# ID PC: 0x000a, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 130000 ns
++# IF PC: 0x000c
++# ID PC: 0x000b, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0015, RegWrite=1
++# 
++# Time: 140000 ns
++# IF PC: 0x000d
++# ID PC: 0x000c, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 150000 ns
++# IF PC: 0x000e
++# ID PC: 0x000d, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 160000 ns
++# IF PC: 0x000f
++# ID PC: 0x000e, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 170000 ns
++# IF PC: 0x0010
++# ID PC: 0x000f, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 180000 ns
++# IF PC: 0x0011
++# ID PC: 0x0010, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
+
+# 2025-11-19 23:29:02.064134
++yes
+
+# 2025-11-19 23:29:13.989546
++no
+
+# 2025-11-19 23:31:16.378536
++I'm not sure it's right. Also can we get back the first 60000ns-s as well. Here's the last testbench output: # --- Starting CPU Pipeline Testbench ---
++# 
++# Time: 70000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0005
++# ID PC: 0x0004, ID INSTR: 0x4e33
++# EX Stage: ALU Result=0x0000, Rd= 3
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
++# 
++# Time: 80000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0006
++# ID PC: 0x0005, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 3
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
++# 
++# Time: 90000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0007
++# ID PC: 0x0006, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
++# 
++# Time: 100000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0008
++# ID PC: 0x0007, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
++# 
++# Time: 110000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0009
++# ID PC: 0x0008, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
++# 
++# Time: 120000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000a
++# ID PC: 0x0009, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
++# 
++# Time: 130000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000b
++# ID PC: 0x000a, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
++# 
++# Time: 140000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000c
++# ID PC: 0x000b, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
++# 
++# Time: 150000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000d
++# ID PC: 0x000c, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
++# 
++# Time: 160000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000e
++# ID PC: 0x000d, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
++# 
++# Time: 170000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000f
++# ID PC: 0x000e, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
++# 
++# Time: 180000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0010
++# ID PC: 0x000f, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
++# 
++# Time: 190000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0011
++# ID PC: 0x0010, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
++# 
++# Time: 200000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0012
++# ID PC: 0x0011, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
++# 
++# Time: 210000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0013
++# ID PC: 0x0012, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
+
+# 2025-11-19 23:32:44.488082
++no
+
+# 2025-11-19 23:33:53.479689
++# --- Starting CPU Pipeline Testbench ---
++# 
++# Time: 30000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0002
++# ID PC: 0x0001, ID INSTR: 0xf224
++# EX Stage: ALU Result=0x0010, Rd= 1
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 40000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0003
++# ID PC: 0x0002, ID INSTR: 0x3e12
++# EX Stage: ALU Result=0x0020, Rd= 2
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 50000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0004
++# ID PC: 0x0003, ID INSTR: 0x2e31
++# EX Stage: ALU Result=0x0000, Rd= 1
++# WB Stage: Writeback data=0x0010, RegWrite=1
++# 
++# Time: 60000 ns
++# STALL: PC=1, IF/ID=1 || FLUSH: ID/EX=1
++# IF PC: 0x0005
++# ID PC: 0x0004, ID INSTR: 0x4e33
++# EX Stage: ALU Result=0x0000, Rd= 3
++# WB Stage: Writeback data=0x0020, RegWrite=1
++# 
++# Time: 70000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0005
++# ID PC: 0x0004, ID INSTR: 0x4e33
++# EX Stage: ALU Result=0x0000, Rd= 3
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 80000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0006
++# ID PC: 0x0005, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 3
++# WB Stage: Writeback data=0x0000, RegWrite=1
++# 
++# Time: 90000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0007
++# ID PC: 0x0006, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 100000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0008
++# ID PC: 0x0007, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=1
++# 
++# Time: 110000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0009
++# ID PC: 0x0008, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 120000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000a
++# ID PC: 0x0009, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 130000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000b
++# ID PC: 0x000a, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 140000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000c
++# ID PC: 0x000b, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 150000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000d
++# ID PC: 0x000c, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 160000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000e
++# ID PC: 0x000d, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 170000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000f
++# ID PC: 0x000e, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 180000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0010
++# ID PC: 0x000f, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 190000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0011
++# ID PC: 0x0010, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 200000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0012
++# ID PC: 0x0011, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 210000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0013
++# ID PC: 0x0012, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 220000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0014
++# ID PC: 0x0013, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# --- Testbench Finished ---
+
+# 2025-11-19 23:36:47.097872
++yes
+
+# 2025-11-19 23:38:50.754266
++no
+
+# 2025-11-19 23:40:30.226593
++Is this running correctly now? # --- Starting CPU Pipeline Testbench ---
++# 
++# Time: 20000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0001
++# ID PC: 0x0000, ID INSTR: 0xf114
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0xxxxx, RegWrite=0
++# 
++# Time: 30000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0002
++# ID PC: 0x0001, ID INSTR: 0xf224
++# EX Stage: ALU Result=0x0010, Rd= 1
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 40000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0003
++# ID PC: 0x0002, ID INSTR: 0x3e12
++# EX Stage: ALU Result=0x0020, Rd= 2
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 50000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0004
++# ID PC: 0x0003, ID INSTR: 0x2e31
++# EX Stage: ALU Result=0x0000, Rd= 1
++# WB Stage: Writeback data=0x0010, RegWrite=1
++# 
++# Time: 60000 ns
++# STALL: PC=1, IF/ID=1 || FLUSH: ID/EX=1
++# IF PC: 0x0005
++# ID PC: 0x0004, ID INSTR: 0x4e33
++# EX Stage: ALU Result=0x0000, Rd= 3
++# WB Stage: Writeback data=0x0020, RegWrite=1
++# 
++# Time: 70000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0005
++# ID PC: 0x0004, ID INSTR: 0x4e33
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 80000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0006
++# ID PC: 0x0005, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 3
++# WB Stage: Writeback data=0x0000, RegWrite=1
++# 
++# Time: 90000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0007
++# ID PC: 0x0006, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 100000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0008
++# ID PC: 0x0007, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=1
++# 
++# Time: 110000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0009
++# ID PC: 0x0008, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 120000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000a
++# ID PC: 0x0009, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 130000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000b
++# ID PC: 0x000a, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 140000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000c
++# ID PC: 0x000b, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 150000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000d
++# ID PC: 0x000c, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 160000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000e
++# ID PC: 0x000d, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 170000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x000f
++# ID PC: 0x000e, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 180000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0010
++# ID PC: 0x000f, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 190000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0011
++# ID PC: 0x0010, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 200000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0012
++# ID PC: 0x0011, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
++# 
++# Time: 210000 ns
++# STALL: PC=0, IF/ID=0 || FLUSH: ID/EX=0
++# IF PC: 0x0013
++# ID PC: 0x0012, ID INSTR: 0x0000
++# EX Stage: ALU Result=0x0000, Rd= 0
++# WB Stage: Writeback data=0x0000, RegWrite=0
+
+# 2025-11-19 23:42:35.154997
++yes
+
+# 2025-11-19 23:42:46.740674
++no
+
+# 2025-11-19 23:44:45.342391
++# ** Error (suppressible): /home/gabor/Documents/Projects/CustomCPU_Project/CustomCPU_FPGA/../ProjectPhoenix/src/cpu_top.sv(141): (vlog-2388) 'mem_alu_result' already declared in this scope (cpu_top) at /home/gabor/Documents/Projects/CustomCPU_Project/CustomCPU_FPGA/../ProjectPhoenix/src/cpu_top.sv(130).
++# ** Error (suppressible): /home/gabor/Documents/Projects/CustomCPU_Project/CustomCPU_FPGA/../ProjectPhoenix/src/cpu_top.sv(191): (vlog-2388) 'forward_a' already declared in this scope (cpu_top) at /home/gabor/Documents/Projects/CustomCPU_Project/CustomCPU_FPGA/../ProjectPhoenix/src/cpu_top.sv(128).
++# ** Error (suppressible): /home/gabor/Documents/Projects/CustomCPU_Project/CustomCPU_FPGA/../ProjectPhoenix/src/cpu_top.sv(191): (vlog-2388) 'forward_b' already declared in this scope (cpu_top) at /home/gabor/Documents/Projects/CustomCPU_Project/CustomCPU_FPGA/../ProjectPhoenix/src/cpu_top.sv(129).
+
+# 2025-11-19 23:53:31.190284
++It seems to be working fine, continue with the todo list
+
+# 2025-11-19 23:55:07.380622
++yes
+
+# 2025-11-19 23:56:33.903900
++no
+
+# 2025-11-19 23:59:03.247336
++I guess it's working fine, we will now for sure when we synthesize it and load it onto the FPGA, until then, we can continue with the next checkpoint
+
+# 2025-11-20 00:00:49.054721
++yes
+
+# 2025-11-20 00:06:28.714644
++no
+
+# 2025-11-20 00:11:03.721237
++Well, everything seems to be incorrect: # --- Starting Cache Testbench ---
++# 
++# Test 1: Read Miss on Addr 0x111111
++# Read Miss finished. Data: 0xxxxx (expected 0x1111)
++# 
++# Test 2: Read Hit on Addr 0x111111
++# Read Hit finished. Data: 0xxxxx (expected 0x1111)
++# 
++# Test 3: Write Miss on Addr 0x222222
++# Write Miss finished.
++# 
++# Test 4: Write Hit on Addr 0x111111
++# Write Hit finished.
++# 
++# Test 5: Read Hit on Addr 0x111111 to check written value
++# Read Hit finished. Data: 0xxxxx (expected 0xCAFE)
++# 
++# --- Testbench Finished ---
+
+# 2025-11-20 00:12:25.119448
++no
+
+# 2025-11-20 00:14:45.963531
++/ask I'm going about to hit my token per minute limit with every request. Can you extract the relevant info from the systemverilog files, so I can start a new session where I won't have the unnecessary context I have here, only what's needed. Thanks.
+
+# 2025-11-20 00:16:20.899463
++/ask Can you write this to a file, and also add some context, so when I start a new session and ask what file should I give you so we can continue our work, you can answer it.
+
+# 2025-11-20 00:17:13.126207
++/quit
+
+# 2025-11-20 00:17:31.833392
++/add projectsummary.md
+
+# 2025-11-20 00:17:36.769391
++n
+
+# 2025-11-20 00:17:46.433957
++/add project_summary.md
+
+# 2025-11-20 00:17:54.377036
++/quit
+
+# 2025-11-20 00:18:44.982037
++/add project_summary.md
+
+# 2025-11-20 00:19:05.745132
++What files should I give you to continue our work where we were left off?
+
+# 2025-11-20 00:19:19.782113
++yes
+
+# 2025-11-20 00:20:59.833935
++no
+
+# 2025-11-20 00:21:04.232533
++yes
+
+# 2025-11-20 00:21:13.734710
++no
+
+# 2025-11-20 00:21:16.167072
++/quit
+
+# 2025-11-20 00:21:37.528015
++What files should I give you to continue our work where we were left off?
+
+# 2025-11-20 00:22:14.793946
++/add project_summary.md
+
+# 2025-11-20 00:23:40.525349
++/ask Ah, sorry I forgot to include the project summary
+
+# 2025-11-20 00:24:01.363255
++yes
+
+# 2025-11-20 00:24:28.371722
++no
+
+# 2025-11-20 00:24:35.974186
++Y
+
+# 2025-11-20 00:24:37.321096
++y
+
+# 2025-11-20 00:26:35.418602
++Okay, go ahead and do the changes. Is there anything I can help you with?
+
+# 2025-11-20 00:27:27.784305
++What's next?
+
+# 2025-11-20 00:30:40.247369
++What's next, when will we run tests to see if everything works before uploading the design on the board?
+
+# 2025-11-20 00:31:32.604153
++yes
+
+# 2025-11-20 00:32:58.479097
++no
+
+# 2025-11-20 00:36:37.839063
++So, we failed, we got # Checking results at t=80000 ns...
++# [FAILURE] Test Failed: Expected R1 to be written with 15.
++#           Got: Addr= 0, Data=    0 (0x0000), WriteEnable=0
+
+# 2025-11-20 00:38:50.531588
++no
+
+# 2025-11-20 00:42:00.896861
++Oh yeah, can we increase logging, I believe its running fine, the only problem is that we are looking at it at the wrong time. I can see wr_data_out being 15 at around cycle 5 or so, not sure, so increase logging per cycle to see what's happening exactly, so we can confirm if it is working.
+
+# 2025-11-20 00:43:06.416204
++no
+
+# 2025-11-20 00:44:46.934957
++Yep in cycle7 15 gets written into R1, which is great. # -----------------------------------------
++# Cycle 7 @ t=70000 ns
++# IF     PC: 0x0006
++# ID     PC: 0x0005 | Instr: 0x0000
++# EX     ALU Result: 0x0000 | Rd:  0
++# WB     Data: 0x000f (15) | Addr:  1 | WE: 1
++# Stalls: PC=0, IF/ID=0 | Flush: ID/EX=0
++# -----------------------------------------
+
+# 2025-11-20 00:47:00.938988
++no
+
+# 2025-11-20 00:49:38.843448
++With repeat (7) we ended up in 80ns, so I updated the file and now it reports a success, so we can move on to the next item on the todo list
+
+# 2025-11-20 00:50:17.973478
++yes
+
+# 2025-11-20 00:53:09.106963
++no
+
+# 2025-11-20 00:55:01.584011
++Okay, it's still working with theis testbench, so I guess we could either do a more comprehensive test or move onto the next checkpoint
+
+# 2025-11-20 00:56:06.072837
++yes
+
+# 2025-11-20 00:58:18.695774
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp -s tb_cpu_pipeline -DSIMULATION src/*.sv tb_src/tb_cpu_pipeline.sv
+
+# 2025-11-20 00:58:18.695863
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp -s tb_cpu_pipeline -DSIMULATION src/*.sv tb_src/tb_cpu_pipeline.sv
+
+# 2025-11-20 00:58:18.870574
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 00:58:18.870667
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 00:58:34.702011
++yes
+
+# 2025-11-20 00:59:12.711172
++It still ran fine, what's next? How about we run a more complex program
+
+# 2025-11-20 01:06:17.205277
++yes
+
+# 2025-11-20 01:06:17.210514
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp -s tb_cpu_pipeline -DSIMULATION src/*.sv tb_src/tb_cpu_pipeline.sv
+
+# 2025-11-20 01:06:17.210574
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp -s tb_cpu_pipeline -DSIMULATION src/*.sv tb_src/tb_cpu_pipeline.sv
+
+# 2025-11-20 01:06:17.376876
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 01:06:17.376975
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 01:06:23.347709
++no
+
+# 2025-11-20 01:11:04.176679
++So, I think the sdram isn't working correctly as I don't see it writing nor reading any data, atleast in simulation but I'm guessing it won't work with the hardware either.
+
+# 2025-11-20 01:12:50.715164
++yes
+
+# 2025-11-20 01:12:50.720276
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp -s tb_cpu_pipeline -DSIMULATION src/*.sv tb_src/tb_cpu_pipeline.sv
+
+# 2025-11-20 01:12:50.720335
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp -s tb_cpu_pipeline -DSIMULATION src/*.sv tb_src/tb_cpu_pipeline.sv
+
+# 2025-11-20 01:12:50.881379
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 01:12:50.881447
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 01:13:04.154951
++y
+
+# 2025-11-20 01:14:16.515876
++As you can see from the logs, we get x back which indicates an error or something. I don't expect the sdram controller to work unless we created some dummy sdram that it can interface for the sake of testing, which as far as I now we didn't.
+
+# 2025-11-20 01:15:37.955650
++yes
+
+# 2025-11-20 01:15:44.049751
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp -s tb_cpu_pipeline -DSIMULATION src/*.sv tb_src/*.sv
+
+# 2025-11-20 01:15:44.049817
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp -s tb_cpu_pipeline -DSIMULATION src/*.sv tb_src/*.sv
+
+# 2025-11-20 01:15:44.223322
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 01:15:44.223364
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 01:15:58.184986
++yes
+
+# 2025-11-20 01:16:10.773141
++Oh, we got a few errors now, can you check them out
+
+# 2025-11-20 01:18:22.374223
++yes
+
+# 2025-11-20 01:18:22.381790
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp -s tb_cpu_pipeline -DSIMULATION src/*.sv tb_src/*.sv
+
+# 2025-11-20 01:18:22.381879
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp -s tb_cpu_pipeline -DSIMULATION src/*.sv tb_src/*.sv
+
+# 2025-11-20 01:18:22.553434
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 01:18:22.553531
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 01:18:28.825526
++yes
+
+# 2025-11-20 01:19:15.553936
++We still not getting anything meaningful back. I also looked at the waves and the sdram_dq is 16'hzzzz for the whole test, never changes
+
+# 2025-11-20 01:20:33.517857
++yes
+
+# 2025-11-20 01:20:33.523888
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp -s tb_cpu_pipeline -DSIMULATION src/*.sv tb_src/*.sv
+
+# 2025-11-20 01:20:33.523967
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp -s tb_cpu_pipeline -DSIMULATION src/*.sv tb_src/*.sv
+
+# 2025-11-20 01:20:33.696062
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 01:20:33.696152
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 01:21:53.014543
++no
+
+# 2025-11-20 01:23:11.261915
++Still not good, so let's go back a bit, and review what we are trying to do with the sdram controller and if we are using the correct way to do what we want to achieve. It's might be better writing the controller and testing it on hardware to see if we can make it work.
+
+# 2025-11-20 01:24:10.557079
++yes
+
+# 2025-11-20 01:24:10.562210
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp -s tb_cpu_pipeline -DSIMULATION src/*.sv tb_src/*.sv
+
+# 2025-11-20 01:24:10.562270
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp -s tb_cpu_pipeline -DSIMULATION src/*.sv tb_src/*.sv
+
+# 2025-11-20 01:24:10.738123
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 01:24:10.738204
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 01:25:08.989443
++no
+
+# 2025-11-20 01:27:44.357055
++/ask So this didn't work, so please update the project_summary.md with the current status, so I can continue working on this later.
+
+# 2025-11-20 01:29:28.760475
++/quit
+
+# 2025-11-20 13:43:06.509172
++/add project_summary.md
+
+# 2025-11-20 13:43:16.811655
++/add docs/Checkpoints.md
+
+# 2025-11-20 13:43:20.989894
++/add docs/TODO.md
+
+# 2025-11-20 13:44:48.534575
++/ask So, how are we doing with the project? I noticed, that I specified a UART interface as the final test where the CPU sends As on the UART and blinks the LED every second but I don't see anything related to that. Can you confirm my hypothesis?
+
+# 2025-11-20 13:57:58.314136
++Update the TODO.md and Checkpoints to include UART transmit and receive modules that works on 115200 baud rate default 8N1.
+
+# 2025-11-20 13:58:02.931101
++no
+
+# 2025-11-20 14:01:35.008353
++yes
+
+# 2025-11-20 14:04:10.631700
++no
+
+# 2025-11-20 14:04:13.432004
++yes
+
+# 2025-11-20 14:04:13.436340
++/run iverilog -g2012 -o tb_uart.vvp tb_src/tb_uart.sv src/uart_tx.sv
+
+# 2025-11-20 14:04:13.436381
++/run iverilog -g2012 -o tb_uart.vvp tb_src/tb_uart.sv src/uart_tx.sv
+
+# 2025-11-20 14:04:13.628014
++/run vvp tb_uart.vvp
+
+# 2025-11-20 14:04:13.628819
++/run vvp tb_uart.vvp
+
+# 2025-11-20 14:04:23.647831
++no
+
+# 2025-11-20 14:07:06.153765
++Can you rerun the testbench?
+
+# 2025-11-20 14:08:59.608336
++yes
+
+# 2025-11-20 14:08:59.612345
++/run iverilog -g2012 -DSIMULATION -o tb_sdram.vvp tb_src/tb_sdram.sv src/sdram_controller.sv
+
+# 2025-11-20 14:08:59.612383
++/run iverilog -g2012 -DSIMULATION -o tb_sdram.vvp tb_src/tb_sdram.sv src/sdram_controller.sv
+
+# 2025-11-20 14:08:59.772297
++/run vvp tb_sdram.vvp
+
+# 2025-11-20 14:08:59.772339
++/run vvp tb_sdram.vvp
+
+# 2025-11-20 14:09:22.099234
++yes
+
+# 2025-11-20 14:26:39.073384
++/ask And if I'm correct we are missing from the TODO a memory mapping where we map the IOs, or I might be wrong. Can you check if we have done it or if we need to. I believe I had defined a memory mapping in the ISA to map the peripherals to.
+
+# 2025-11-20 14:28:11.910799
++/add docs/ProjectPhoenix_ISA.md
+
+# 2025-11-20 14:28:16.389269
++/ask And if I'm correct we are missing from the TODO a memory mapping where we map the IOs, or I might be wrong. Can you check if we have done it or if we need to. I believe I had defined a memory mapping in the ISA to map the peripherals to.
+
+# 2025-11-20 14:33:44.116071
++no
+
+# 2025-11-20 14:34:30.684441
++Exapnd the TODO list and the Checkpoint with the MMIO Peripheral Map
+
+# 2025-11-20 14:35:10.475504
++yes
+
+# 2025-11-20 14:36:16.711589
++/ask Can you give me a summary on the current status of the project.
+
+# 2025-11-20 14:37:40.272361
++/ask Can you give me a summary about the sdram_controller's current status? Why doesn't it work properly?
+
+# 2025-11-20 14:40:29.567924
++/ask What is the next step to debug this problem and fix it so we can move onto implementing the rest of the cpu and finally getting to synthetize it and write it on the FPGA
+
+# 2025-11-20 14:41:13.994467
++Apply said changes and run tests on the sdram_controller and dummy sdram module
+
+# 2025-11-20 14:41:41.043994
++yes
+
+# 2025-11-20 14:41:41.050464
++/run iverilog -g2012 -DSIMULATION -o tb_sdram.vvp tb_src/tb_sdram.sv src/sdram_controller.sv
+
+# 2025-11-20 14:41:41.050560
++/run iverilog -g2012 -DSIMULATION -o tb_sdram.vvp tb_src/tb_sdram.sv src/sdram_controller.sv
+
+# 2025-11-20 14:41:41.210377
++/run vvp tb_sdram.vvp
+
+# 2025-11-20 14:41:41.210490
++/run vvp tb_sdram.vvp
+
+# 2025-11-20 14:42:04.507997
++no
+
+# 2025-11-20 14:43:09.992127
++We are still failing this part, but as I said previously, as the sdram is a physical component, we can't test it unless we connect to it physically. We should move onto the next steps, and later come back to the sdram controller.
+
+# 2025-11-20 14:57:40.027605
++no
+
+# 2025-11-20 14:57:43.091669
++yes
+
+# 2025-11-20 14:58:09.562420
++no
+
+# 2025-11-20 14:58:11.976897
++yes
+
+# 2025-11-20 14:58:11.982137
++/run iverilog -g2012 -o tb_uart.vvp tb_src/tb_uart.sv src/uart_tx.sv src/uart_rx.sv
+
+# 2025-11-20 14:58:11.982210
++/run iverilog -g2012 -o tb_uart.vvp tb_src/tb_uart.sv src/uart_tx.sv src/uart_rx.sv
+
+# 2025-11-20 14:58:12.137818
++/run vvp tb_uart.vvp
+
+# 2025-11-20 14:58:12.137895
++/run vvp tb_uart.vvp
+
+# 2025-11-20 14:58:19.092503
++no
+
+# 2025-11-20 14:58:39.974815
++Okay, logs show its wworking so we can continue to the next point
+
+# 2025-11-20 15:00:07.481202
++yes
+
+# 2025-11-20 15:06:20.826877
++Please fix lint errors in tb_mmio_decoder
+
+# 2025-11-20 15:08:16.181265
++yes
+
+# 2025-11-20 15:09:54.762439
++no
+
+# 2025-11-20 15:09:57.421423
++yes
+
+# 2025-11-20 15:09:57.426550
++/run iverilog -g2012 -o tb_mmio.vvp tb_src/tb_mmio_decoder.sv src/mmio_decoder.sv
+
+# 2025-11-20 15:09:57.426610
++/run iverilog -g2012 -o tb_mmio.vvp tb_src/tb_mmio_decoder.sv src/mmio_decoder.sv
+
+# 2025-11-20 15:09:57.579282
++/run vvp tb_mmio.vvp
+
+# 2025-11-20 15:09:57.579363
++/run vvp tb_mmio.vvp
+
+# 2025-11-20 15:10:03.342342
++no
+
+# 2025-11-20 15:17:39.231861
++Seems fine, can you continue with the project.
+
+# 2025-11-20 15:28:49.985290
++src/alu.sv:32: sorry: constant selects in always_* processes are not currently supported (all bits will be included).
++src/alu.sv:32: sorry: constant selects in always_* processes are not currently supported (all bits will be included).
++src/alu.sv:32: sorry: constant selects in always_* processes are not currently supported (all bits will be included).
++src/alu.sv:32: sorry: constant selects in always_* processes are not currently supported (all bits will be included).
++tb_src/tb_cpu_pipeline.sv:86: error: Unable to bind wire/reg/memory `id_pc' in `tb_cpu_pipeline'
++tb_src/tb_cpu_pipeline.sv:86: error: Unable to elaborate wait condition expression.
++2 error(s) during elaboration.
+
+# 2025-11-20 15:29:54.646279
++yes
+
+# 2025-11-20 15:29:54.651814
++/run iverilog -g2012 -o tb_cpu.vvp tb_src/tb_cpu_pipeline.sv src/cpu_top.sv src/fetch_stage.sv src/pc_unit.sv src/boot_rom.sv src/if_id_reg.sv src/decode_stage.sv src/decoder.sv src/reg_file.sv src/id_ex_reg.sv src/execute_stage.sv src/alu.sv src/ex_mem_reg.sv src/mem_stage.sv src/l1_cache.sv src/mem_wb_reg.sv src/sdram_controller.sv src/hazard_unit.sv src/forwarding_unit.sv tb_src/sdram_model.sv src/segment_regs.sv
+
+# 2025-11-20 15:29:54.651875
++/run iverilog -g2012 -o tb_cpu.vvp tb_src/tb_cpu_pipeline.sv src/cpu_top.sv src/fetch_stage.sv src/pc_unit.sv src/boot_rom.sv src/if_id_reg.sv src/decode_stage.sv src/decoder.sv src/reg_file.sv src/id_ex_reg.sv src/execute_stage.sv src/alu.sv src/ex_mem_reg.sv src/mem_stage.sv src/l1_cache.sv src/mem_wb_reg.sv src/sdram_controller.sv src/hazard_unit.sv src/forwarding_unit.sv tb_src/sdram_model.sv src/segment_regs.sv
+
+# 2025-11-20 15:29:54.809842
++/run vvp tb_cpu.vvp
+
+# 2025-11-20 15:29:54.809914
++/run vvp tb_cpu.vvp
+
+# 2025-11-20 15:30:00.653755
++yes
+
+# 2025-11-20 15:30:22.629727
++Can you fix the issues
+
+# 2025-11-20 15:31:49.212194
++yes
+
+# 2025-11-20 15:32:34.539756
++no
+
+# 2025-11-20 15:32:51.094100
++/add src/boot_rom.sv
+
+# 2025-11-20 15:34:04.600872
++Update the project summary to include the current status please, we'll continue our work after that, but you next task is to update that file. Thank you
+
+# 2025-11-20 15:35:21.179929
++/quit
+
+# 2025-11-20 15:37:51.398099
++/add project_summary.md
+
+# 2025-11-20 15:37:57.329172
++/add docs/Checkpoints.md
+
+# 2025-11-20 15:38:08.499253
++/add docs/TODO.md
+
+# 2025-11-20 15:38:37.574750
++What is the current status of the project, can we rerun any tests to put ourselves into context
+
+# 2025-11-20 15:42:18.485024
++yes
+
+# 2025-11-20 15:42:18.490606
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp src/*.sv tb_src/tb_cpu_pipeline.sv
+
+# 2025-11-20 15:42:18.490683
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp src/*.sv tb_src/tb_cpu_pipeline.sv
+
+# 2025-11-20 15:42:18.668179
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 15:42:18.668248
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 15:42:45.769357
++no
+
+# 2025-11-20 15:45:41.120532
++That didn't even make sense, 16bits are 2 bytes, which is 0x0000 not 0x00, so your reason was false. Also we didn't run the same test, which is the tb_src/tb_cpu.sv, not the `tb_cpu_pipeline`
+
+# 2025-11-20 15:47:49.071252
++yes
+
+# 2025-11-20 15:47:49.076562
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp src/*.sv tb_src/tb_cpu_pipeline.sv
+
+# 2025-11-20 15:47:49.076623
++/run iverilog -g2012 -o tb_cpu_pipeline.vvp src/*.sv tb_src/tb_cpu_pipeline.sv
+
+# 2025-11-20 15:47:49.230629
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 15:47:49.230712
++/run vvp tb_cpu_pipeline.vvp
+
+# 2025-11-20 15:47:56.693960
++no
+
+# 2025-11-20 15:48:34.373662
++Okay, it ran fine, can you change it back so mul doesn't cause an exception, thanks.
+
+# 2025-11-20 15:49:27.537012
++no
+
+# 2025-11-20 15:49:43.995664
++Good, whats the next step?
+
+# 2025-11-20 15:50:59.726125
++no
+
+# 2025-11-20 15:51:07.290570
++/undo
+
+# 2025-11-20 15:51:45.485041
++Can you update the TODO list and project_summary.md
+
+# 2025-11-20 15:52:48.615371
++yes
+
+# 2025-11-20 15:53:14.884840
++/add src/decoder.sv
+
+# 2025-11-20 15:53:51.804658
++Go ahead, continuee with your great work
+
+# 2025-11-20 15:57:58.150902
++Please update the TODO and Checkpoints with the changes and add a new entry for finalizing the project, synthetizing, writing a bootrom for testing and a bootrom, which we will later define. Please update the project_summary as well. Thanks.
+
+# 2025-11-20 15:59:25.795800
++And don't forget to add an edit so we won't forget about fixing the sdram controller. Thanks
+
+# 2025-11-20 16:00:16.439532
++yes
+
+# 2025-11-20 16:04:06.657346
++/run iverilog -g2012 -o tb_sdram.vvp src/sdram_controller.sv tb_src/sdram_model.sv tb_src/tb_sdram.sv
+
+# 2025-11-20 16:04:06.657454
++/run iverilog -g2012 -o tb_sdram.vvp src/sdram_controller.sv tb_src/sdram_model.sv tb_src/tb_sdram.sv
+
+# 2025-11-20 16:04:06.843501
++/run vvp tb_sdram.vvp
+
+# 2025-11-20 16:04:06.843602
++/run vvp tb_sdram.vvp
+
+# 2025-11-20 16:04:18.877416
++no
+
+# 2025-11-20 19:51:02.551890
++/ask Lets go a little off track as a side quest for the main mission. I want to test the sdram controller on hardware with the jtag if possible. I know we already have the controller so I want to test it to see it works on hardware in Quartus.
+
+# 2025-11-20 20:04:21.545871
++/ask What is this about? Error (10748): Verilog HDL error at sdram_controller.sv(73): expression in variable declaration assignment to bank_addr must be constant
++
+
+# 2025-11-20 20:09:28.629872
++/ask back to synthetizing the design and assigning the pins. The DRAM requires 133MHz, which I can generate with pll, but how can I assign that to the sdram model or rather this jtag tester
+
+# 2025-11-20 20:23:32.079125
++/ask I asked it to create a template init file and it gave me this: pll	pll_inst (
++	.areset ( areset_sig ),
++	.inclk0 ( inclk0_sig ),
++	.c0 ( c0_sig ),
++	.locked ( locked_sig )
++	);
++
+
+# 2025-11-20 20:30:57.406342
++/ask In the sdram_controller, why don't we have LDQM and UDQM?
+
+# 2025-11-20 22:25:28.333021
++I've done the sdram_controller. It's now working, can you integrate it into the whole design? The example how we can do this is in src/jtag_sdram_tester.sv
+
+# 2025-11-20 22:25:31.066868
++yes
+
+# 2025-11-20 22:30:25.316901
++Error (10200): Verilog HDL Conditional Statement error at id_ex_reg.sv(47): cannot match operand(s) in the condition to the corresponding edges in the enclosing event control of the always construct
++
+
+# 2025-11-20 22:31:33.470374
++/quit
+
+# 2025-11-20 22:31:51.188810
++Error (10200): Verilog HDL Conditional Statement error at id_ex_reg.sv(47): cannot match operand(s) in the condition to the corresponding edges in the enclosing event control of the always construct
++
+
+# 2025-11-20 22:38:13.474076
++We have a bunch of internal signals as output pins, namely we have 142 and we should have around 50-60 maybe. We have ex_alu_result output which I don't understand why would be the case. Is it because I left the testbenches in? I would've expected that only the actually in use files are used when synthetizing
+
+# 2025-11-20 22:38:58.888523
++ 
+
+# 2025-11-20 22:39:05.164119
++yes
+
+# 2025-11-20 22:42:43.585008
++Something is off. Only 66 logic elements are used, no memory bits are used, only 31 registers, which kinda fine, but the rest is confusing
+
+# 2025-11-20 22:46:12.681156
++Its better, now 883 le and 255 registers, but where is the cache memory? why are we using 0 memory bits? Also where is the boot rom stored or where will it be stored
+
+# 2025-11-20 22:47:45.223713
++yes
+
+# 2025-11-20 22:52:40.046986
++With that done, before I generate the design, I want one modification. The keys and the switches are wired to the same output pins so we could just get rid of the keys and keep the switches. This is defined in the mmio_decoder.sv
+
+# 2025-11-20 22:52:41.498017
++yes
+
+# 2025-11-20 22:55:01.630400
++So, the LE is over double the available, which is because we are using them as memory for the cache I believe as we have 6888 registers. Also why aren't we using embedded multiplier 9-bit elements?
+
+# 2025-11-20 22:56:34.060910
++yes
+
+# 2025-11-20 22:59:23.533940
++Very good, we are now using two multipliers, but We are still using registers instead of the m9k memory
+
+# 2025-11-20 23:18:28.733691
++Okay, I fixed the cache not using memory, now its using it. But I have a few questions. First of all, is the uart included in the design, and is the mmio_decoder included and used in the design. I'm asking this, because I have a program that blinks an LED and writes A on the UART, which I wanna use to test the implemented CPU
+
+# 2025-11-20 23:20:04.528240
++yes
+
+# 2025-11-20 23:25:55.457678
++The uart should have both tx and rx initiatedm and I only have 4 leds, and the LDI is R1 = R1 + (Imm << SHFT),
+
+# 2025-11-20 23:27:57.936540
++LDI doesn't set flags.
+
+# 2025-11-20 23:29:01.981549
++We already had sum_internal, no need for a+b in the always_comb block, its gonna thrown an error if I were to try and synthesis it
+
+# 2025-11-20 23:55:13.383230
++/add tb_src/tb_alu.sv
+
+# 2025-11-20 23:55:25.969171
++Add ldi test to the alu testbench please
+
+# 2025-11-20 23:58:23.113540
++Can we set the LEDs to be HIGH by default as it's not lighting unless it reads 0
+
+# 2025-11-21 00:27:08.192188
++Something doesn't seem to work. I have a 7 segment display, and a few buttons, we could use a button to stop the execution step through the instructions which we display on the 7 segment display. I have written a driver in the past, we could use that.
+
+# 2025-11-21 00:28:52.815568
++yes
+
+# 2025-11-21 00:40:31.195356
++Something isn't right, I only see 4 C without the left upper side, and the two left values are darker than the right two and when I press reset the left two lights out the right two remains as is
+
+# 2025-11-21 01:23:34.405291
++I'm not sure if we have any testbench to test MMIO access. Can you confirm?
+
+# 2025-11-21 01:25:05.248155
++yes
+
+# 2025-11-21 02:09:02.630898
++/ask For some reason my update boot rom doesn't seem to branch correctly, as the pc doesn't change from c to 0 but goes up
+
+# 2025-11-21 02:14:36.885342
++And I'm getting a little tired of this filling the rom by hand, define a bootrom file ihex format, I have an assembler and another program that convert it to ihex, so you just have to give me suggestions how to use a romfile or meminit file
+
+# 2025-11-21 02:26:05.659992
++no
+
+# 2025-11-21 02:27:25.808651
++How many cycles does it take to spend 1 second?. I'm guessing around 133million or so?
+
+# 2025-11-21 02:28:36.877659
++no
+
+# 2025-11-21 02:30:34.426505
++undo
+
+# 2025-11-21 02:30:41.112662
++/undo
+
+# 2025-11-21 02:59:57.925835
++So, the branching still not working on hardware, where is it defined exactly?
+
+# 2025-11-21 03:20:43.702121
++The branching still doesn't wanna work, I don't seem to get branch_taken to get to 1, not if I use BAL and not if I use BEQ
+
+# 2025-11-21 03:22:56.399623
++yes
+
+# 2025-11-21 03:24:42.005998
++no
+
+# 2025-11-21 03:28:58.644571
++I think there might be a problem with someone setting the branch_taken signal and someone else removing it before the if could react to it. Can you check that everyone can trigger a branch_taken, but only if can reset it or something like that, I don't even know where it gets set and unset.
+
+# 2025-11-21 03:30:41.125352
++no
+
+# 2025-11-21 16:59:50.557969
++/quit
+
+# 2025-11-21 17:00:00.738708
++/add docs/ProjectPhoenix_ISA.md
+
+# 2025-11-21 17:01:50.587734
++I identified a potential upgrade to our branching. We have 8 conditions, which means we could use the 3 bits to select conditions and the 1 remaining to select if we are using an immediate value or value stored in the registers. Before applying changes to the source, please update the ISA as well. Thanks you!
+
+# 2025-11-21 17:07:26.633768
++/undi
+
+# 2025-11-21 17:07:28.300939
++/undo
+
+# 2025-11-21 17:09:02.766311
++Update the branching by calculating the exact value when we receive the branch instruction, as it can happen that the program counter goes higher resulting in our computation being wrong. Update the sources as well.
+
+# 2025-11-21 17:10:51.662005
++yes
+
+# 2025-11-21 17:15:15.381584
++/undo
+
+# 2025-11-21 17:15:17.588533
++exit
+
+# 2025-11-21 17:16:44.832580
++Update the branching to calculate the absolute address and pass that to pc_unit
+
+# 2025-11-21 17:17:23.012270
++yes
+
+# 2025-11-21 18:00:56.204496
++I tested this setup, I have a nested loop that should sleeps for about 1 second to blink an LED. If I set the loop counts to be 2, 2, so something low, it works fine, you can't see the LED toggle, but that's not the main point, but if I set it to be ffff and ff, it somehow jumps to a474 and reads 3200 and basically freezes. Why can this be?
+
+# 2025-11-21 18:01:06.549204
++/ask I tested this setup, I have a nested loop that should sleeps for about 1 second to blink an LED. If I set the loop counts to be 2, 2, so something low, it works fine, you can't see the LED toggle, but that's not the main point, but if I set it to be ffff and ff, it somehow jumps to a474 and reads 3200 and basically freezes. Why can this be?
+
+# 2025-11-21 18:04:32.831542
++/ask What files can I provide for you for analysis to find and fix the race condition.
+
+# 2025-11-21 18:04:43.686625
++yes
+
+# 2025-11-21 18:26:53.371697
++Can you check why all of the sudden conditional branching doesn't seem to work? I have FFFE in the results, and I'm trying to use BGE but it refuses to jump
+
+# 2025-11-21 18:38:05.729301
++/ask I identified a problem. Sometimes when it reads an instruction, it reads the wrong value. For example it read DEC0 instead of AECC which are two completely different instructions and that's why it decides to die
+
+# 2025-11-21 20:51:53.874862
++There are a bunch of timing errors like these: ★★★★★ 
++Reduce the levels of combinational logic for the path from ex_mem_reg:ex_mem...t|rd_addr_out[0]ex_mem_reg:ex_mem_reg_inst|rd_addr_out[0] to ex_mem_reg:ex_mem...nst|flags_out[0]ex_mem_reg:ex_mem_reg_inst|flags_out[0] 
++Issue: Long Combinational Path 
++From: ex_mem_reg:ex_mem_reg_inst|rd_addr_out[0] 
++To: ex_mem_reg:ex_mem_reg_inst|flags_out[0] 
++Timing Analysis: report timing 
++Extra levels of combinational logic:
++40 
++★★★★★ 
++Move 0 combinational nodes before the source and 26 after the destination for the path from ex_mem_reg:ex_mem...t|rd_addr_out[0]ex_mem_reg:ex_mem_reg_inst|rd_addr_out[0] to ex_mem_reg:ex_mem...nst|flags_out[0]ex_mem_reg:ex_mem_reg_inst|flags_out[0] 
++Issue: Unbalanced Combinational Logic 
++From: ex_mem_reg:ex_mem_reg_inst|rd_addr_out[0] 
++To: ex_mem_reg:ex_mem_reg_inst|flags_out[0] 
++Timing Analysis: report timing 
++Nodes to move after dest:
++26
++Nodes to move before source:
++0 
+
+# 2025-11-22 00:13:09.693348
++exit
+
+# 2025-11-22 00:13:13.029245
++/quit
+
+# 2025-11-22 00:14:20.129209
++/ask Can you look over the source codes to find out why does the Branch instruction uses the previous instructions output instead of the value in the specified register.
+
+# 2025-11-22 00:16:32.565014
++A
+
+# 2025-11-22 00:20:03.016595
++/ask That comment is outdated, I just forgot to remove that, and it's not a problem with adding or not adding, its the fact that I store 0x12 in R12, subtract 1 from R7 getting 0xfffe and then branching to R12(B R12) results in the PC being 0xFFFE instead of 0x12.
+
+# 2025-11-22 00:25:32.140157
++/ask Just to be clear, the Branching depends on the flags if I use conditional branching, so we do need the forwarded value, and the forwarding logic is in cpu_top actually and in id_ex_reg.
+
+# 2025-11-22 00:32:01.170891
++/add src/cpu_top.sv
+
+# 2025-11-22 00:32:24.964436
++/ask I added the cpu_top.sv, can you check if the forwarding is right and the passed wires are right
+
+# 2025-11-22 00:58:21.915906
++/ask Okay, after some more debugging I identified that the R12 is correctly selected, but we have a problem with writeback, as the value stored in R12 isn't 0x12 as it shouold be, but 0xFFFE which was the result for the SUB R7, R3
+
+# 2025-11-22 01:02:28.685164
++/ask So, that's not right, the byte code of the branching is defined as {opcode condition register notused} so the Rd is the correct register storing the branch target
+
+# 2025-11-22 01:06:24.740076
++I've already done that and it didn't help. The test were performed after doing the upper mentioned change.
+
+# 2025-11-22 01:16:13.236022
++Not quite there yet. As I said I've done some testing and I found that there's a problem with writing the correct value to the correct register. For example, I have an instruction sequence that sets R7 to FFFF with LDIs, than I set R12 to 0x12 with LDIs, after that I decrement R7 resulting in FFFE and I subtract 0 from R12 which also results in FFFE instead of 0x12, than I jump to R12 which holds the incorrect value and jumps to this incorrect place. Do you understand the problem now? I can provide you with additional files, but I can tell you the recent changes. As I had timing issues I was recommended to move the forwarding into the ID stage instead of the EX stage, this did get me some performance improvements but caused these issues. The touched files are src/cpu_top.sv src/id_ex_reg.sv and src/execute_stage.sv.
+
+# 2025-11-22 01:16:15.279976
++yes
+
+# 2025-11-22 01:23:43.891164
++It's still not right. The value being written into memory is not being written into memory correctly, the R12 register is still showing me FFFE instead of 12. Any other suggestions. This was great, you probably solve a headache of the future, but right now we are still struggling with this problem. How about you help me run some tests to further validate my thesis that soemthing isn't wrong and help me find a solution to it.
+
+# 2025-11-22 01:35:33.974113
++So, I got 05CC before the branch as the ex_fwd_a, ex_fwd_b ex_rd_addr, ex_rs_addr. I wouldv'e though the first two value can only be 0, 1 or 2 but it was 0 or mostly 4 and up.
+
+# 2025-11-22 01:42:31.499378
++When SUB R12, R0 is in the decode stage, so I'm seeing the instruction, KEY1: 0008; KEY2: 0000; When in execution, or next cycle: KEY1: 0005, KEY2: 0008; next cycle: KEY1: 0000, KEY2: 0005
+
+# 2025-11-22 13:31:33.134318
++/quit
+
+# 2025-11-22 13:32:25.340472
++/ask What files do you need to debug why the substract works the other way, R7 = R7 - R3 becomes R7 = R3 - R7.
+
+# 2025-11-22 13:33:27.361216
++A
+
+# 2025-11-22 13:38:37.109953
++/add src/cpu_top.sv
+
+# 2025-11-22 13:40:23.465255
++/ask Now the result is R7 - R3 = R7 when R3 was 1
+
+# 2025-11-22 13:44:02.166960
++Now I got F - 1 = FFFF (R7 = F, R3 = 1)
+
+# 2025-11-22 13:46:20.270629
++/ask Now I got F - 1 = FFFF (R7 = F, R3 = 1). 0 got forwarded instead of F for R7 I think
+
+# 2025-11-22 13:51:05.344081
++/ask I did swap them, before swapping I got R7 = R7 - 0, now I got R7 = 0 - R3. There's something wrong with the forwarding, it's not working correctly.
+
+# 2025-11-22 13:58:15.488523
++/add src/*.sv
+
+# 2025-11-22 13:59:17.522334
++/ask Look thorugh carefully now, as we are still getting 0xffff from f - 1, which means we are still forwarding an old value for r7 or similar.
+
+# 2025-11-22 14:09:00.180817
++Almost there, Now we got FFF1, which is 1-0x10 or F + 1 as the subtract adds 1 which isn't right again. Or maybe its 0 - F, Something is bad again.
+
+# 2025-11-22 14:40:33.520582
++/reset
+
+# 2025-11-22 14:42:06.136912
++/add src/alu.sv src/ex_mem_reg.sv src/execute_stage.sv src/mem_stage.sv src/cpu_top.sv src/fetch_stage.sv src/mem_wb_reg.sv src/hazard_unit.sv src/decode_stage.sv src/id_ex_reg.sv src/decoder.sv src/if_id_reg.sv src/reg_file.sv
+
+# 2025-11-22 14:43:49.885724
++Now we are doing 0 - F and getting FFF1 instead of the expected F - 1 = E. So what is wrong?
+
+# 2025-11-22 14:53:38.015376
++We swapped the wires, that's fine, and now we are a step ahead as it now correctly selects R7 as the first element, but we are still not getting the right value from R3. I changed the bootloader to set R3 to 2, and we get R7 = R7. We are not retrieving the value from R3
+
+# 2025-11-22 14:59:46.721900
++Now we are getting 0 - 2, which means the value of R7 iss not used, only the value from R3. Can you get rid of the forwarding for now, and just let it wait for the writeback. We'll later add forwarding back, but for now, lets not use it, as it seems to cause problems. When we can run the processor correctly without forwarding, we will add forwarding back again. Thanks
+
+# 2025-11-22 15:02:57.594540
++no
+
+# 2025-11-22 15:30:45.859390
++/ask This works to some degree. I'm now having a problem with the IF stage not always reading the correct value from ROM which derails the executoin and I got wrong values, wrong branching etc. Why can this be? I tried changing the frequency from 133MHz to 50MHz but we still get the same error, that at some point we read the wrong value and it throws off the execution, start reading from some unknown place.
+
+# 2025-11-22 15:46:37.097358
++Didn't solve the issue. Also I'm trying to write a boot program that would blink an LED, it has a nested loop with 0xffff*0xffff number of cycles in total and even if it works correctly, the cycle part, the LED stays off. When I step through the program the LED turn on, but as I don't plan on stepping 2^32 times which is the cycle count if I'm right, I haven't actually seen it turn off and turn on, but the code should be fine. Any idea what else can be wrong?
+
+# 2025-11-22 15:47:56.161933
++Didn't solve the issue. Also I'm trying to write a boot program that would blink an LED, it has a nested loop with 0xffff*0xffff number of cycles in total and even if it works correctly, the cycle part, the LED stays off. When I step through the program the LED turn on, but as I don't plan on stepping 2^32 times which is the cycle count if I'm right, I haven't actually seen it turn off and turn on, but the code should be fine. Any idea what else can be wrong? I wanna note that I'm using M9K for the ROM. Maybe I  should use the sdram? I don't know, I feel like these m9k-s are sometimes giving me the wrong values. Or I could turn down the frequency from 50MHz to 1 or something.
+
+# 2025-11-22 16:29:15.664520
++/ask I solved the issue with the ROM, now I have one last problem, before we can add the forwarding back again. If I step through the code, we successfully write the MMIO address and turn on the LED. When I let it run by itself for a split second, until it goes past the STR instruction, the LED doesn't turn on. I think there's a problem with not waiting for the memory write or MMIO write to finish.
+
+# 2025-11-22 18:00:47.073903
++/reset
+
+# 2025-11-22 18:01:14.757766
++/ask Okay, I've fixed a few things and I think we are ready to add forwarding.
+
+# 2025-11-22 18:01:42.848150
++A
+
+# 2025-11-22 18:03:16.390399
++/add src/cpu_top.sv
+
+# 2025-11-22 18:03:32.313976
++Please apply the changes to enable forwarding
+
+# 2025-11-22 18:15:59.441817
++With this forwarding, for example loading FF10 into R1 resulted in 0F10, the first LDI R1, F, C just disappeared, and some similar problems were introduced by this which caused the processor to jump to undefined places and so on, as the values were not right
+
+# 2025-11-22 19:17:23.590674
++/quit
+
+# 2025-11-22 19:18:10.764242
++add src/*
+
+# 2025-11-22 19:18:19.398302
++/add src/*.sv
+
+# 2025-11-22 19:18:34.634568
++/add docs/ProjectPhoenix_ISA.md
+
+# 2025-11-22 19:18:59.979026
++/ask Is there any differences between the ISA and the implemented CPU?
+
+# 2025-11-22 19:25:20.143627
++/ask So I'll fix 1, but 2 has been modified as it was possible PC wasn't stable, I'll have to update 3 in code and 4 as well, about 5, idk, I don't have NOP, and I'm not sure which one to choose, or if I can get rid of any instructions to leave room for others. Maybe I could extend the HLT with flags so NOP would be HLT + never, HLT would be the all other cases maybe idk, what do you think?
+
+# 2025-11-22 19:27:48.261525
++/ask Can you list all the changes I will have to make in code and in the ISA, what we talked about
+
+# 2025-11-22 19:33:51.355105
++/add docs/TODO2.md
+
+# 2025-11-22 19:35:00.895568
++Can you create a new TODO list from docs/TODO2.md
+
+# 2025-11-22 19:35:54.470284
++yes
+
+# 2025-11-22 19:41:03.632228
++/ask Are there any differences, or now ISA and the implementation are following each other
+
+# 2025-11-22 19:42:46.231206
++Can you apply these changes, Thanks you
+
+# 2025-11-22 19:51:05.621993
++/quit
+
+# 2025-11-22 20:29:31.463935
++/ask Can you look into the instructions and flags, if we could modify the conditions as there are only 8 to have 1 bit signal if the second operand is an immediate value of atmost 16 bit or its a register, This will be applicable for the sub, add, and similar but not for cpy.
+
+# 2025-11-22 20:31:17.084113
++yes
+
+# 2025-11-22 20:34:26.480213
++/quit
+
+# 2025-11-22 21:45:30.934541
++/ask So, I've been testing the STR and LDR instructions, and it seems like can't save data in the memory and read it back, for some reason I ran load 0x1000 into R1, 0x41 into R2, str r2 at r1 ldr r3 from r1 and I got 0x1000 in R3. Why is that? The STR R2 [R1] works flawlessly for the MMIOs
+
+# 2025-11-22 21:45:49.639909
++/quit
+
+# 2025-11-22 21:45:57.635593
++/ask So, I've been testing the STR and LDR instructions, and it seems like can't save data in the memory and read it back, for some reason I ran load 0x1000 into R1, 0x41 into R2, str r2 at r1 ldr r3 from r1 and I got 0x1000 in R3. Why is that? The STR R2 [R1] works flawlessly for the MMIOs
+
+# 2025-11-22 21:49:26.610030
++/quit
+
+# 2025-11-22 21:50:59.698868
++/ask So, I've been testing the STR and LDR instructions, and it seems like can't save data in the memory and read it back, for some reason I ran load 0x1000 into R1, 0x41 into R2, str r2 at r1 ldr r3 from r1 and I got 0x1000 in R3. Why is that? The STR R2 [R1] works flawlessly for the MMIOs
+
+# 2025-11-22 21:52:19.597728
++yes
+
+# 2025-11-22 23:05:27.349616
++/ask Can you check if the STR instruction is implemented correctly accross the cpu l1 cache, sdram interface and anything that's related
+
+# 2025-11-22 23:05:44.078323
++A
+
+# 2025-11-22 23:11:14.313501
++Then why did I get 0000 back from LDR if I saved 0x41 with STR. Also I noticed we are not waiting for STR to finish, or atleast that's what I thing is happening as when I do step through it just steps to the next instruction
+
+# 2025-11-22 23:11:18.509800
++/ask Then why did I get 0000 back from LDR if I saved 0x41 with STR. Also I noticed we are not waiting for STR to finish, or atleast that's what I thing is happening as when I do step through it just steps to the next instruction
+
+# 2025-11-22 23:16:10.211071
++/ask I haven't read the source yet, but I did try the sdram_controller out on hardware, and I now that we have to look at the wait_request to became 0, if 1 it's handling a request, but it was working fine. I did it manually with internal probes so I'm not sure if its a timing issue maybe. I did switch from 133MHz to 50MHz as 133 gave me a few issues somewhere else. The sdram controller manually does work at 50MHz as well, I'm not sure thats the same in the case of in a ns scale, it was working on a seconds scale :)
+
+# 2025-11-22 23:19:53.072956
++/ask maybe we could modify the src/jtag_sdram_tester.sv to include the l1_cache to see if they are working correctly. What do you think?
+
+# 2025-11-22 23:19:55.671922
++yes
+
+# 2025-11-22 23:44:01.112065
++/ask So this work flawlessly, and I have noticed that we are waiting now when storing, but, we are not waiting when loading. Can you check that path as well, thanks.
+
+# 2025-11-22 23:44:30.169400
++yes
+
+# 2025-11-22 23:50:44.508865
++/ask Still doesn't seem to stop the pipeline to wait for it to be loaded in. Although what's interesting is that when I did the manual reading I was constantly getting FFFF when the address wasn't holding an arbitary value, but here we get 0000 back, so I'm sure we are not waiting for the LDR to finish and that we are given 0000 from somewhere.
+
+# 2025-11-23 00:44:29.317102
++/ask So after some manual testing I noticed that the cache doesnt care about the value the sdram returns. It doesnt save it and doesnt use it for anything, atleast not when it sends it. For example I saw the sdram send 0x41 but data was 0000 even after looking up another address.
+
+# 2025-11-23 01:20:21.158315
++/ask Can we get rid of cache for now, I wanna try it without it to see if the cache is the problem
+
+# 2025-11-23 01:42:07.902560
++/quit
+
+# 2025-11-23 01:55:41.598429
++/ask Am I right that we can't access data in the ROM, for example if I wanted to print a word or sentence.
+
+# 2025-11-23 01:56:00.585911
++a
+
+# 2025-11-23 01:58:05.092715
++/ask Is there any way I can add a boot rom which would fill the 4096 16 bit space for the ROM and then it would fill up data section up to some point like another 4096*16bits maybe, which we could access as it would be loaded into memory maybe or something.
+
+# 2025-11-23 02:01:05.007547
++Can you apply these changes
+
+# 2025-11-23 02:04:56.247749
++yes
+
+# 2025-11-23 02:08:59.115914
++Error (10161): Verilog HDL error at cpu_top.sv(451): object "grant_mem" is not declared. Verify the object name is correct. If the name is correct, declare the object.
++Error (10161): Verilog HDL error at cpu_top.sv(516): object "mem_access" is not declared. Verify the object name is correct. If the name is correct, declare the object.
++
+
+# 2025-11-23 02:25:00.046822
++/ask This works now almost perfectly. Now I found two problems. I have this assembly:F210
++F200
++2E32
++5E30
++4E30
++4E30
++4E30
++4E30
++4E30
++4E30
++4E30
++4E30
++4E30
++As you can see we load 1 into R2 and we later read [R2] into R3, now if I step through it, the reading doesn't work, I got 0. If I reset it and let it run, it freezes at the load instrucion, until I switch to step mode and I step through when the value is finally written into R3. So there are two problems. The first is that it duplicates the first entry, and the pc is 2 while the instruction is still the first and this off by one remains for the rest of the code, and the second is that stalling.
+
+# 2025-11-23 02:34:24.904456
++/undo
+
+# 2025-11-23 02:37:56.025619
++Add to the TODO to solve the following problem: Upload separate .text and .data section, could be 0x0... the .text and 0x1... the .data, the rest would be the sdram.
+
+# 2025-11-23 02:38:04.605182
++yes
+
+# 2025-11-23 02:39:52.195437
++Also add that this will require us to update the assembler to generate the text section and the data section into two separate files which we will load at synth time, and to define in the assembler these sections. Also to update the ISA
+
+# 2025-11-23 02:41:04.733451
++Can you list what's in the TODO?
+
+# 2025-11-23 02:41:48.434203
++Let that future be now, what do you think?
+
+# 2025-11-23 02:44:31.599423
++yes
+
+# 2025-11-23 02:46:27.501016
++/ask Two things, first of all, how will I be able to access these sections from code and why didn't you update the assembler?
+
+# 2025-11-23 02:48:01.273459
++yes
+
+# 2025-11-23 02:50:24.210839
++/add docs/ProjectPhoenix_ISA.md 
+
+# 2025-11-23 02:50:41.278659
++I gave you access to the ISA, please update it aswell
+
+# 2025-11-23 02:52:10.240838
++/quit
+
+# 2025-11-23 03:01:57.074941
++Can you please apply the changes to the assembler
+
+# 2025-11-23 03:02:22.055374
++yes
+
+# 2025-11-23 03:03:00.554538
++Here are the changes:                                                                                                                                                         
++
++                                                                                                                                                                              
++tools/phoenix_asm.py                                                                                                                                                          
++<<<<<<< SEARCH                                                                                                                                                                
++"""                                                                                                                                                                           
++Project Phoenix 16-Bit ISA Assembler (V4.2) - Bugfix                                                                                                                          
++                                                                                                                                                                              
++Updates in V4.2:                                                                                                                                                              
++- Fixed KeyError on LOAD_ADDR in Pass 2.                                                                                                                                      
++- Prevented opcode lookup for PSEUDO instructions.                                                                                                                            
++                                                                                                                                                                              
++Updates in V4.1:                                                                                                                                                              
++- Fixed LOAD_ADDR syntax to match: LOAD_ADDR <Label>, <Dest_Register>                                                                                                         
++                                                                                                                                                                              
++Usage:                                                                                                                                                                        
++    python phoenix_asm_v4.py <input.asm> <output.hex>                                                                                                                         
++"""                                                                                                                                                                           
++                                                                                                                                                                              
++import sys                                                                                                                                                                    
++import re                                                                                                                                                                     
++                                                                                                                                                                              
++# --- ISA Definition ---                                                                                                                                                      
++=======                                                                                                                                                                       
++"""                                                                                                                                                                           
++Project Phoenix 16-Bit ISA Assembler (V5.0) - Section Support                                                                                                                 
++                                                                                                                                                                              
++Updates in V5.0:                                                                                                                                                              
++- Added support for .text and .data sections.                                                                                                                                 
++- Generates separate text.hex and data.hex files.                                                                                                                             
++- Labels now resolve to full 24-bit physical addresses.                                                                                                                       
++                                                                                                                                                                              
++Usage:                                                                                                                                                                        
++    python phoenix_asm.py <input.asm>                                                                                                                                         
++"""                                                                                                                                                                           
++                                                                                                                                                                              
++import sys                                                                                                                                                                    
++import re                                                                                                                                                                     
++                                                                                                                                                                              
++# --- ISA Definition ---                                                                                                                                                      
++                                                                                                                                                                              
++TEXT_BASE_ADDR = 0x000000                                                                                                                                                     
++DATA_BASE_ADDR = 0x010000                                                                                                                                                     
++>>>>>>> REPLACE                                                                                                                                                               
++                                                                                                                                                                              
++
++                                                                                                                                                                              
++tools/phoenix_asm.py                                                                                                                                                          
++<<<<<<< SEARCH                                                                                                                                                                
++def pass_one(lines):                                                                                                                                                          
++    print("  Starting Pass 1...")                                                                                                                                             
++    symbol_table = {}                                                                                                                                                         
++    lines_info = []                                                                                                                                                           
++    addr = 0                                                                                                                                                                  
++    section = '.text'                                                                                                                                                         
++                                                                                                                                                                              
++    for ln, text in enumerate(lines, 1):                                                                                                                                      
++        try:                                                                                                                                                                  
++            lbl, mne, ops = parse_line(text)                                                                                                                                  
++            if lbl:                                                                                                                                                           
++                if lbl.upper() in symbol_table: raise ValueError(f"Duplicate label: {lbl}")                                                                                   
++                symbol_table[lbl.upper()] = addr                                                                                                                              
++                                                                                                                                                                              
++            if not mne: continue                                                                                                                                              
++                                                                                                                                                                              
++            size = 0                                                                                                                                                          
++            if mne.startswith('.'):                                                                                                                                           
++                if mne == '.text': section = '.text'                                                                                                                          
++                elif mne == '.data': section = '.data'                                                                                                                        
++                elif mne == '.word':                                                                                                                                          
++                    if section != '.data': raise ValueError(".word in .text")                                                                                                 
++                    size = len(ops.split(','))                                                                                                                                
++                elif mne == '.string':                                                                                                                                        
++                    if section != '.data': raise ValueError(".string in .text")                                                                                               
++                    s = re.match(r'^"([^"]*)"$', ops).group(1)                                                                                                                
++                    size = (len(s) + 2 + (len(s)%2)) // 2                                                                                                                     
++            elif section == '.text':                                                                                                                                          
++                base, _, _type = parse_mnemonic_cond(mne)                                                                                                                     
++                                                                                                                                                                              
++                is_addsub_imm = False                                                                                                                                         
++                if base in {'ADD', 'SUB'}:                                                                                                                                    
++                    o = [x.strip() for x in ops.split(',')]                                                                                                                   
++                    if len(o) == 2 and not is_register(o[1]):                                                                                                                 
++                        is_addsub_imm = True                                                                                                                                  
++                                                                                                                                                                              
++                if is_addsub_imm:                                                                                                                                             
++                    size = 6 # CPY R12, R0 + 4xLDI + ADD/SUB                                                                                                                  
++                elif mne.upper() == 'LOAD_ADDR': size = 5                                                                                                                     
++                elif _type == 'B' and not is_register(ops): size = 6 # Pseudo-branch                                                                                          
++                else: size = 1                                                                                                                                                
++                                                                                                                                                                              
++            lines_info.append({                                                                                                                                               
++                'ln': ln, 'text': text, 'mne': mne, 'ops': ops,                                                                                                               
++                'sec': section, 'addr': addr, 'label_def': lbl                                                                                                                
++            })                                                                                                                                                                
++            addr += size                                                                                                                                                      
++        except Exception as e:                                                                                                                                                
++            print(f"Pass 1 Error Line {ln}: {e}", file=sys.stderr)                                                                                                            
++            return None, None                                                                                                                                                 
++    return symbol_table, lines_info                                                                                                                                           
++=======                                                                                                                                                                       
++def pass_one(lines):                                                                                                                                                          
++    print("  Starting Pass 1...")                                                                                                                                             
++    symbol_table = {}                                                                                                                                                         
++    lines_info = []                                                                                                                                                           
++    text_addr, data_addr = 0, 0                                                                                                                                               
++    section = '.text'                                                                                                                                                         
++                                                                                                                                                                              
++    for ln, text in enumerate(lines, 1):                                                                                                                                      
++        try:                                                                                                                                                                  
++            lbl, mne, ops = parse_line(text)                                                                                                                                  
++                                                                                                                                                                              
++            # Process section directives first to correctly scope labels                                                                                                      
++            if mne and mne.startswith('.'):                                                                                                                                   
++                if mne == '.text': section = '.text'                                                                                                                          
++                elif mne == '.data': section = '.data'                                                                                                                        
++                                                                                                                                                                              
++            current_word_offset = text_addr if section == '.text' else data_addr                                                                                              
++            current_base_addr = TEXT_BASE_ADDR if section == '.text' else DATA_BASE_ADDR                                                                                      
++            phys_addr = current_base_addr + current_word_offset * 2                                                                                                           
++                                                                                                                                                                              
++            if lbl:                                                                                                                                                           
++                if lbl.upper() in symbol_table: raise ValueError(f"Duplicate label: {lbl}")                                                                                   
++                symbol_table[lbl.upper()] = phys_addr                                                                                                                         
++                                                                                                                                                                              
++            if not mne or mne in ['.text', '.data']: continue                                                                                                                 
++                                                                                                                                                                              
++            size = 0                                                                                                                                                          
++            if mne.startswith('.'):                                                                                                                                           
++                if mne == '.word':                                                                                                                                            
++                    if section != '.data': raise ValueError(".word directive can only be used in .data section")                                                              
++                    size = len(ops.split(','))                                                                                                                                
++                elif mne == '.string':                                                                                                                                        
++                    if section != '.data': raise ValueError(".string directive can only be used in .data section")                                                            
++                    s = re.match(r'^"([^"]*)"$', ops).group(1)                                                                                                                
++                    size = (len(s) + 2) // 2 # Words needed for string + null terminator + padding                                                                            
++            elif section == '.text':                                                                                                                                          
++                base, _, _type = parse_mnemonic_cond(mne)                                                                                                                     
++                is_addsub_imm = False                                                                                                                                         
++                if base in {'ADD', 'SUB'}:                                                                                                                                    
++                    o = [x.strip() for x in ops.split(',')]                                                                                                                   
++                    if len(o) == 2 and not is_register(o[1]): is_addsub_imm = True                                                                                            
++                if is_addsub_imm: size = 6                                                                                                                                    
++                elif mne.upper() == 'LOAD_ADDR': size = 5                                                                                                                     
++                elif _type == 'B' and not is_register(ops): size = 6                                                                                                          
++                else: size = 1                                                                                                                                                
++                                                                                                                                                                              
++            lines_info.append({                                                                                                                                               
++                'ln': ln, 'text': text, 'mne': mne, 'ops': ops,                                                                                                               
++                'sec': section, 'addr': phys_addr, 'label_def': lbl                                                                                                           
++            })                                                                                                                                                                
++            if section == '.text': text_addr += size                                                                                                                          
++            else: data_addr += size                                                                                                                                           
++        except Exception as e:                                                                                                                                                
++            print(f"Pass 1 Error Line {ln}: {e}", file=sys.stderr)                                                                                                            
++            return None, None                                                                                                                                                 
++    return symbol_table, lines_info                                                                                                                                           
++>>>>>>> REPLACE                                                                                                                                                               
++                                                                                                                                                                              
++
++                                                                                                                                                                              
++tools/phoenix_asm.py                                                                                                                                                          
++<<<<<<< SEARCH                                                                                                                                                                
++def pass_two(sym_table, lines_info):                                                                                                                                          
++    print("  Starting Pass 2...")                                                                                                                                             
++    hex_out = []                                                                                                                                                              
++    i = 0                                                                                                                                                                     
++    while i < len(lines_info):                                                                                                                                                
++        curr = lines_info[i]                                                                                                                                                  
++        next_line = lines_info[i+1] if i+1 < len(lines_info) else None                                                                                                        
++                                                                                                                                                                              
++        try:                                                                                                                                                                  
++            # --- Optimization Check: Reorder ALU -> Branch ---                                                                                                               
++            reordered = False                                                                                                                                                 
++            if (curr['sec'] == '.text' and next_line and next_line['sec'] == '.text'):                                                                                        
++                                                                                                                                                                              
++                # Check Next Line (Must be Pseudo Branch with NO label)                                                                                                       
++                next_base, next_cond, next_type = parse_mnemonic_cond(next_line['mne'])                                                                                       
++                is_pseudo_branch = (next_type == 'B' and not is_register(next_line['ops']))                                                                                   
++                                                                                                                                                                              
++                if is_pseudo_branch and not next_line['label_def']:                                                                                                           
++                    # Check Current Line (Must be Flag Setter and NOT use R12)                                                                                                
++                    curr_base, _, curr_type = parse_mnemonic_cond(curr['mne'])                                                                                                
++                                                                                                                                                                              
++                    uses_r12 = 'R12' in curr['ops'].upper()                                                                                                                   
++                    is_flag_setter = curr_base in FLAG_SETTERS                                                                                                                
++                                                                                                                                                                              
++                    is_addsub_imm_reorder_check = False                                                                                                                       
++                    if curr_base in {'ADD', 'SUB'}:                                                                                                                           
++                        o = [x.strip() for x in curr['ops'].split(',')]                                                                                                       
++                        if len(o) == 2 and not is_register(o[1]):                                                                                                             
++                            is_addsub_imm_reorder_check = True                                                                                                                
++                                                                                                                                                                              
++                    if is_flag_setter and not uses_r12 and not is_addsub_imm_reorder_check:                                                                                   
++                        print(f"    [Info] Reordering instructions at line {curr['ln']} to preserve flags.")                                                                  
++                                                                                                                                                                              
++                        target_label = next_line['ops'].lstrip('.')                                                                                                           
++                        if target_label.upper() not in sym_table: raise ValueError(f"Missing label: {target_label}")                                                          
++                        target_addr = sym_table[target_label.upper()]                                                                                                         
++                        branch_op_addr = curr['addr'] + 6                                                                                                                     
++                                                                                                                                                                              
++                        # 1. Generate Setup Code for Branch (injected first)                                                                                                  
++                        setup_code = build_pseudo_setup_r12(target_addr, branch_op_addr)                                                                                      
++                        for c in setup_code: hex_out.append(f"0x{c:04X}")                                                                                                     
++                                                                                                                                                                              
++                        # 2. Generate ALU Code (executed second)                                                                                                              
++                        alu_words = []                                                                                                                                        
++                        cb, c_cond, _ = parse_mnemonic_cond(curr['mne'])                                                                                                      
++                        c_cond_val = CONDITIONS[c_cond]                                                                                                                       
++                                                                                                                                                                              
++                        if curr_type == 'R':                                                                                                                                  
++                            alu_words = build_r_type(OPCODES[cb][0], c_cond_val, curr['ops'], cb)                                                                             
++                        elif curr_type == 'I':                                                                                                                                
++                            alu_words = build_i_type(OPCODES[cb][0], c_cond_val, curr['ops'], cb)                                                                             
++                                                                                                                                                                              
++                        for c in alu_words: hex_out.append(f"0x{c:04X}")                                                                                                      
++                                                                                                                                                                              
++                        # 3. Generate Branch Op (executed last)                                                                                                               
++                        n_cond_val = CONDITIONS[next_cond] if next_cond else 0                                                                                                
++                        branch_word = (OPCODES['B'][0] << 12) | (n_cond_val << 8) | (ASSEMBLER_TEMP_REG << 4) | 0                                                             
++                        hex_out.append(f"0x{branch_word:04X}")                                                                                                                
++                                                                                                                                                                              
++                        i += 2 # Skip next line                                                                                                                               
++                        reordered = True                                                                                                                                      
++                                                                                                                                                                              
++            if not reordered:                                                                                                                                                 
++                # Standard Generation                                                                                                                                         
++                if curr['sec'] == '.text' and not curr['mne'].startswith('.'):                                                                                                
++                    base, cond, type = parse_mnemonic_cond(curr['mne'])                                                                                                       
++                                                                                                                                                                              
++                    # --- FIX: Check if base is in OPCODES before lookup ---                                                                                                  
++                    op_val = 0                                                                                                                                                
++                    cond_val = 0                                                                                                                                              
++                    if base in OPCODES:                                                                                                                                       
++                        op_val = OPCODES[base][0]                                                                                                                             
++                        cond_val = CONDITIONS[cond] if cond else 0                                                                                                            
++                                                                                                                                                                              
++                    words = []                                                                                                                                                
++                                                                                                                                                                              
++                    is_addsub_imm = False                                                                                                                                     
++                    if base in {'ADD', 'SUB'}:                                                                                                                                
++                        o = [x.strip() for x in curr['ops'].split(',')]                                                                                                       
++                        if len(o) == 2 and not is_register(o[1]):                                                                                                             
++                            is_addsub_imm = True                                                                                                                              
++                                                                                                                                                                              
++                    if is_addsub_imm:                                                                                                                                         
++                        o = [x.strip() for x in curr['ops'].split(',')]                                                                                                       
++                        rd_str, imm_str = o                                                                                                                                   
++                                                                                                                                                                              
++                        rd = parse_register(rd_str)                                                                                                                           
++                        imm_val = parse_immediate(imm_str, 16, True, sym_table)                                                                                               
++                                                                                                                                                                              
++                        temp_reg = ASSEMBLER_TEMP_REG                                                                                                                         
++                                                                                                                                                                              
++                        load_imm_words = []                                                                                                                                   
++                        # CPY temp_reg, R0                                                                                                                                    
++                        load_imm_words.append((OPCODES['CPY'][0]<<12)|(CONDITIONS['AL']<<8)|(temp_reg<<4)|0)                                                                  
++                                                                                                                                                                              
++                        # 4x LDI                                                                                                                                              
++                        ldi = OPCODES['LDI'][0] << 12                                                                                                                         
++                        temp_rd = temp_reg << 8                                                                                                                               
++                        load_imm_words.append(ldi | temp_rd | ((imm_val>>12 & 0xF)<<4) | 0xC)                                                                                 
++                        load_imm_words.append(ldi | temp_rd | ((imm_val>>8 & 0xF)<<4) | 0x8)                                                                                  
++                        load_imm_words.append(ldi | temp_rd | ((imm_val>>4 & 0xF)<<4) | 0x4)                                                                                  
++                        load_imm_words.append(ldi | temp_rd | ((imm_val & 0xF)<<4) | 0x0)                                                                                     
++                                                                                                                                                                              
++                        op_word = (op_val << 12) | (cond_val << 8) | (rd << 4) | temp_reg                                                                                     
++                        words = load_imm_words + [op_word]                                                                                                                    
++                                                                                                                                                                              
++                    elif type == 'R': words = build_r_type(op_val, cond_val, curr['ops'], base)                                                                               
++                    elif type == 'I': words = build_i_type(op_val, cond_val, curr['ops'], base)                                                                               
++                    elif type == 'L': words = build_l_type(op_val, curr['ops'])                                                                                               
++                    elif type == 'C': words = [0]                                                                                                                             
++                    elif type == 'B':                                                                                                                                         
++                        if is_register(curr['ops']): words = build_b_register(op_val, cond_val, curr['ops'])                                                                  
++                        else:                                                                                                                                                 
++                            # Normal Pseudo Branch (No reordering)                                                                                                            
++                            t_lbl = curr['ops'].lstrip('.')                                                                                                                   
++                            if t_lbl.upper() not in sym_table: raise ValueError(f"Missing: {t_lbl}")                                                                          
++                            # Address of B instruction is curr['addr'] + 5                                                                                                    
++                            setup = build_pseudo_setup_r12(sym_table[t_lbl.upper()], curr['addr'] + 5)                                                                        
++                            words = setup + [(op_val << 12) | (cond_val << 8) | (ASSEMBLER_TEMP_REG << 4) | 0]                                                                
++                    elif type == 'PSEUDO': words = build_pseudo_load_addr(curr['ops'], sym_table)                                                                             
++                                                                                                                                                                              
++                    for w in words: hex_out.append(f"0x{w:04X}")                                                                                                              
++                                                                                                                                                                              
++                elif curr['sec'] == '.data':                                                                                                                                  
++                    if curr['mne'] == '.word':                                                                                                                                
++                        for v in [x.strip() for x in curr['ops'].split(',')]:                                                                                                 
++                            hex_out.append(f"0x{parse_immediate(v, 16, True, sym_table):04X}")                                                                                
++                    elif curr['mne'] == '.string':                                                                                                                            
++                        s = re.match(r'^"([^"]*)"$', curr['ops']).group(1)                                                                                                    
++                        b = list(s.encode('ascii')) + [0]                                                                                                                     
++                        if len(b)%2: b.append(0)                                                                                                                              
++                        for k in range(0, len(b), 2):                                                                                                                         
++                            hex_out.append(f"0x{(b[k]<<8)|b[k+1]:04X}")                                                                                                       
++                i += 1                                                                                                                                                        
++                                                                                                                                                                              
++        except Exception as e:                                                                                                                                                
++            print(f"Pass 2 Error Line {curr['ln']}: {e}", file=sys.stderr)                                                                                                    
++            return None                                                                                                                                                       
++                                                                                                                                                                              
++    return hex_out                                                                                                                                                            
++=======                                                                                                                                                                       
++def pass_two(sym_table, lines_info):                                                                                                                                          
++    print("  Starting Pass 2...")                                                                                                                                             
++    text_hex, data_hex = [], []                                                                                                                                               
++    i = 0                                                                                                                                                                     
++    while i < len(lines_info):                                                                                                                                                
++        curr = lines_info[i]                                                                                                                                                  
++        next_line = lines_info[i+1] if i+1 < len(lines_info) else None                                                                                                        
++                                                                                                                                                                              
++        try:                                                                                                                                                                  
++            reordered = False                                                                                                                                                 
++            if (curr['sec'] == '.text' and next_line and next_line['sec'] == '.text'):                                                                                        
++                next_base, next_cond, next_type = parse_mnemonic_cond(next_line['mne'])                                                                                       
++                is_pseudo_branch = (next_type == 'B' and not is_register(next_line['ops']))                                                                                   
++                if is_pseudo_branch and not next_line['label_def']:                                                                                                           
++                    curr_base, _, curr_type = parse_mnemonic_cond(curr['mne'])                                                                                                
++                    uses_r12 = 'R12' in curr['ops'].upper()                                                                                                                   
++                    is_flag_setter = curr_base in FLAG_SETTERS                                                                                                                
++                    is_addsub_imm_reorder_check = False                                                                                                                       
++                    if curr_base in {'ADD', 'SUB'}:                                                                                                                           
++                        o = [x.strip() for x in curr['ops'].split(',')]                                                                                                       
++                        if len(o) == 2 and not is_register(o[1]): is_addsub_imm_reorder_check = True                                                                          
++                                                                                                                                                                              
++                    if is_flag_setter and not uses_r12 and not is_addsub_imm_reorder_check:                                                                                   
++                        print(f"    [Info] Reordering instructions at line {curr['ln']} to preserve flags.")                                                                  
++                        target_label = next_line['ops'].lstrip('.')                                                                                                           
++                        if target_label.upper() not in sym_table: raise ValueError(f"Missing label: {target_label}")                                                          
++                        target_addr = sym_table[target_label.upper()]                                                                                                         
++                                                                                                                                                                              
++                        setup_code = build_pseudo_setup_r12(target_addr, 0) # branch_op_addr not used                                                                         
++                        for c in setup_code: text_hex.append(f"0x{c:04X}")                                                                                                    
++                                                                                                                                                                              
++                        alu_words = []                                                                                                                                        
++                        cb, c_cond, _ = parse_mnemonic_cond(curr['mne'])                                                                                                      
++                        c_cond_val = CONDITIONS[c_cond]                                                                                                                       
++                        if curr_type == 'R': alu_words = build_r_type(OPCODES[cb][0], c_cond_val, curr['ops'], cb)                                                            
++                        elif curr_type == 'I': alu_words = build_i_type(OPCODES[cb][0], c_cond_val, curr['ops'], cb)                                                          
++                        for c in alu_words: text_hex.append(f"0x{c:04X}")                                                                                                     
++                                                                                                                                                                              
++                        n_cond_val = CONDITIONS[next_cond] if next_cond else 0                                                                                                
++                        branch_word = (OPCODES['B'][0] << 12) | (n_cond_val << 8) | (ASSEMBLER_TEMP_REG << 4) | 0                                                             
++                        text_hex.append(f"0x{branch_word:04X}")                                                                                                               
++                                                                                                                                                                              
++                        i += 2                                                                                                                                                
++                        reordered = True                                                                                                                                      
++                                                                                                                                                                              
++            if not reordered:                                                                                                                                                 
++                if curr['sec'] == '.text':                                                                                                                                    
++                    base, cond, type = parse_mnemonic_cond(curr['mne'])                                                                                                       
++                    op_val, cond_val = 0, 0                                                                                                                                   
++                    if base in OPCODES:                                                                                                                                       
++                        op_val = OPCODES[base][0]                                                                                                                             
++                        cond_val = CONDITIONS[cond] if cond else 0                                                                                                            
++                                                                                                                                                                              
++                    words = []                                                                                                                                                
++                    is_addsub_imm = False                                                                                                                                     
++                    if base in {'ADD', 'SUB'}:                                                                                                                                
++                        o = [x.strip() for x in curr['ops'].split(',')]                                                                                                       
++                        if len(o) == 2 and not is_register(o[1]): is_addsub_imm = True                                                                                        
++                                                                                                                                                                              
++                    if is_addsub_imm:                                                                                                                                         
++                        rd_str, imm_str = [x.strip() for x in curr['ops'].split(',')]                                                                                         
++                        rd, imm_val = parse_register(rd_str), parse_immediate(imm_str, 16, True, sym_table)                                                                   
++                        temp_reg = ASSEMBLER_TEMP_REG                                                                                                                         
++                        load_imm_words = [(OPCODES['CPY'][0]<<12)|(CONDITIONS['AL']<<8)|(temp_reg<<4)|0]                                                                      
++                        ldi, temp_rd = OPCODES['LDI'][0] << 12, temp_reg << 8                                                                                                 
++                        load_imm_words.append(ldi | temp_rd | ((imm_val>>12 & 0xF)<<4) | 0xC)                                                                                 
++                        load_imm_words.append(ldi | temp_rd | ((imm_val>>8 & 0xF)<<4) | 0x8)                                                                                  
++                        load_imm_words.append(ldi | temp_rd | ((imm_val>>4 & 0xF)<<4) | 0x4)                                                                                  
++                        load_imm_words.append(ldi | temp_rd | ((imm_val & 0xF)<<4) | 0x0)                                                                                     
++                        op_word = (op_val << 12) | (cond_val << 8) | (rd << 4) | temp_reg                                                                                     
++                        words = load_imm_words + [op_word]                                                                                                                    
++                    elif type == 'R': words = build_r_type(op_val, cond_val, curr['ops'], base)                                                                               
++                    elif type == 'I': words = build_i_type(op_val, cond_val, curr['ops'], base)                                                                               
++                    elif type == 'L': words = build_l_type(op_val, curr['ops'])                                                                                               
++                    elif type == 'C': words = [0]                                                                                                                             
++                    elif type == 'B':                                                                                                                                         
++                        if is_register(curr['ops']): words = build_b_register(op_val, cond_val, curr['ops'])                                                                  
++                        else:                                                                                                                                                 
++                            t_lbl = curr['ops'].lstrip('.')                                                                                                                   
++                            if t_lbl.upper() not in sym_table: raise ValueError(f"Missing: {t_lbl}")                                                                          
++                            setup = build_pseudo_setup_r12(sym_table[t_lbl.upper()], 0) # branch_op_addr not used                                                             
++                            words = setup + [(op_val << 12) | (cond_val << 8) | (ASSEMBLER_TEMP_REG << 4) | 0]                                                                
++                    elif type == 'PSEUDO': words = build_pseudo_load_addr(curr['ops'], sym_table)                                                                             
++                    for w in words: text_hex.append(f"0x{w:04X}")                                                                                                             
++                                                                                                                                                                              
++                elif curr['sec'] == '.data':                                                                                                                                  
++                    if curr['mne'] == '.word':                                                                                                                                
++                        for v in [x.strip() for x in curr['ops'].split(',')]:                                                                                                 
++                            data_hex.append(f"0x{parse_immediate(v, 16, True, sym_table):04X}")                                                                               
++                    elif curr['mne'] == '.string':                                                                                                                            
++                        s = re.match(r'^"([^"]*)"$', curr['ops']).group(1)                                                                                                    
++                        b = list(s.encode('ascii')) + [0]                                                                                                                     
++                        if len(b)%2: b.append(0)                                                                                                                              
++                        for k in range(0, len(b), 2):                                                                                                                         
++                            data_hex.append(f"0x{(b[k+1]<<8)|b[k]:04X}") # Little Endian word packing                                                                         
++                i += 1                                                                                                                                                        
++        except Exception as e:                                                                                                                                                
++            print(f"Pass 2 Error Line {curr['ln']}: {e}", file=sys.stderr)                                                                                                    
++            return None, None                                                                                                                                                 
++                                                                                                                                                                              
++    return text_hex, data_hex                                                                                                                                                 
++>>>>>>> REPLACE                                                                                                                                                               
++                                                                                                                                                                              
++
++                                                                                                                                                                              
++tools/phoenix_asm.py                                                                                                                                                          
++<<<<<<< SEARCH                                                                                                                                                                
++def main():                                                                                                                                                                   
++    if len(sys.argv) != 3:                                                                                                                                                    
++        print("Usage: python3 phoenix_asm.py <in.asm> <out.hex>")                                                                                                             
++        sys.exit(1)                                                                                                                                                           
++    with open(sys.argv[1],'r') as f: lines = f.readlines()                                                                                                                    
++    sym, info = pass_one(lines)                                                                                                                                               
++    if not sym: sys.exit(1)                                                                                                                                                   
++    hex_c = pass_two(sym, info)                                                                                                                                               
++    if not hex_c: sys.exit(1)                                                                                                                                                 
++    with open(sys.argv[2],'w') as f:                                                                                                                                          
++        for h in hex_c: f.write(h[2:] + '\n')                                                                                                                                 
++    print(f"Success. {len(hex_c)} words written.")                                                                                                                            
++=======                                                                                                                                                                       
++def main():                                                                                                                                                                   
++    if len(sys.argv) != 2:                                                                                                                                                    
++        print("Usage: python3 phoenix_asm.py <in.asm>")                                                                                                                       
++        sys.exit(1)                                                                                                                                                           
++                                                                                                                                                                              
++    in_file = sys.argv[1]                                                                                                                                                     
++    text_file, data_file = "text.hex", "data.hex"                                                                                                                             
++                                                                                                                                                                              
++    with open(in_file, 'r') as f: lines = f.readlines()                                                                                                                       
++    sym, info = pass_one(lines)                                                                                                                                               
++    if not sym: sys.exit(1)                                                                                                                                                   
++                                                                                                                                                                              
++    text_hex, data_hex = pass_two(sym, info)                                                                                                                                  
++    if text_hex is None: sys.exit(1)                                                                                                                                          
++                                                                                                                                                                              
++    with open(text_file, 'w') as f:                                                                                                                                           
++        for h in text_hex: f.write(h[2:] + '\n')                                                                                                                              
++    print(f"Success. {len(text_hex)} words written to {text_file}.")                                                                                                          
++                                                                                                                                                                              
++    with open(data_file, 'w') as f:                                                                                                                                           
++        for h in data_hex: f.write(h[2:] + '\n')                                                                                                                              
++    print(f"Success. {len(data_hex)} words written to {data_file}.")                                                                                                          
++>>>>>>> REPLACE                                                                                                                                                               
++                                                                                                                                                                              
++
++                                                                                                                                                                              
++docs/TODO.md                                                                                                                                                                  
++<<<<<<< SEARCH                                                                                                                                                                
++- [x] Support separate .text and .data sections (e.g. .text at 0x0... and .data at 0x1...).                                                                                   
++  - [ ] Update ISA to formally define `.text` and `.data` sections.                                                                                                           
++  - [ ] Update assembler to support section directives (`.text`, `.data`).                                                                                                    
++  - [ ] Update assembler to generate separate output files for each section, to be loaded at synthesis time.                                                                  
++=======                                                                                                                                                                       
++- [x] Support separate .text and .data sections (e.g. .text at 0x0... and .data at 0x1...).                                                                                   
++  - [ ] Update ISA to formally define `.text` and `.data` sections.                                                                                                           
++  - [x] Update assembler to support section directives (`.text`, `.data`).                                                                                                    
++  - [x] Update assembler to generate separate output files for each section, to be loaded at synthesis time.                                                                  
++>>>>>>> REPLACE                                                                                                                                                               
++                                                                                                                                                                              
+
+# 2025-11-23 03:03:13.002569
++no
+
+# 2025-11-23 03:05:44.137068
++You don't have to change the TODO.md I just accidentally left it in there, ignore it. Thanks.
+
+# 2025-11-23 11:10:25.728748
++!pwd
+
+# 2025-11-23 11:10:27.689588
++n
+
+# 2025-11-23 11:10:43.502994
++/ask I got Error (10161): Verilog HDL error at cpu_top.sv(469): object "grant_mem" is not declared. Verify the object name is correct. If the name is correct, declare the object.
++
+
+# 2025-11-23 11:10:56.997655
++yes
+
+# 2025-11-23 11:12:44.050409
++Error (10748): Verilog HDL error at cpu_top.sv(381): expression in variable declaration assignment to mem_access_is_cache_read must be constant
++
+
+# 2025-11-23 11:18:46.741785
++I noticed we added a one cycle delay. This isn't right. If this was introudced to be able to read the ROM, we can get rid of it, as we will only be able to read the .data section and the IF can only read the .text section. Please update the code to account for this. Thank you
+
+# 2025-11-23 11:23:27.520433
++Yeah, we didn't need to wire the boot rom into the memory stage, only the if stage, and we don't have to wire the data rom into the if stage. We will define the code segment with CS and the data segment with DS. Thanks.
+
+# 2025-11-23 11:28:12.924383
++/ask We are still getting duplications when fetching instructions. The pc goes up 1 and we are still reading the same instructions. Why is that, don't modify code just search for the answer
+
+# 2025-11-23 11:33:55.928745
++Oh, that's not ideal, if this is the case, we need to update the docs/ProjectPhoenix_ISA.md immediatly as before we were storing 16bits of information and accessing it as consecutive addresses, and we need to update the if stage as well as the compiler
+
+# 2025-11-23 11:33:57.826640
++yes
+
+# 2025-11-23 13:21:21.885772
++Looks almost right, but for some reason when I read from the data section, I almost always get 0xF3 instead of the expected word Hello...
+
+# 2025-11-23 14:24:27.686700
++/ask Can you check if branching should still work, cause I don't think it is working anymore, after testing it.
+
+# 2025-11-23 14:28:15.082935
++No, I have B always instruction, I setup the address before it, and instead of branching to that address it just keeps going to the next PC. What I also noticed is that it's inserting the 0000 into the decoder which happens before it branches to the correct address, but for some reason the address is not updated and the IF stage just keeps on going
+
+# 2025-11-23 14:39:39.382652
++Didn't solve it. Maybe the problem is that branch_taken either not updated at the correct time, or updated but the pc_unit can't see it in time so it goes the other path, increasing with two. That's the only logical explanation for me.
+
+# 2025-11-23 14:52:51.976040
++/ask Still doesn't work. Can we go through when branching should happen, maybe we can find something that causes this problem along the way. You may need more source files that what's been already given, like src/decoder.sv src/execute_stage.sv
+
+# 2025-11-23 14:52:53.481842
++yes
+
+# 2025-11-30 19:42:42.495940
++/ask For some reason the branching doesn't seem to work correctly. If I have a HLT instruction 2 instruction after the B Rd, we are halting. Why can this happen? What can I do to fix this issue?
+
+# 2025-11-30 19:43:22.529632
++A
+
+# 2025-11-30 19:44:56.817924
++The +2 is correct, don't fix that, but the rest can be updated. Please do so
+
+# 2025-11-30 19:46:02.958424
++yes
+
+# 2025-11-30 19:53:06.818148
++Now we are flushing the pipeline fine, but the branching doesn't happen. It sends the NOP but than continues with th next instruction
+
+# 2025-11-30 20:09:34.064848
++/quit
+
+# 2025-11-30 20:49:30.984990
++/ask I have a branch testing code that works correctly when I step through the instructions but halts(there's a halt that we jump through normally) when I let it run by itself.
+
+# 2025-11-30 20:49:55.222840
++yes
+
+# 2025-11-30 20:54:46.143502
++/ask But that's not the issue. All other jumps are correct, and when this happens the instruction in decode isn't the correct but the one before the PC.
+
+# 2025-11-30 23:12:13.573849
++/ask Something is still off. I have a function that prints a sentence and it works if I step through but not if I let it run through, it only prints the first letter and doesn't wait for the UART to be ready for the next transmission, which I check in a loop. It was working at some point, but I don't know when was this, and what has changed since then, so the assembly is right, there's something off with the design
+
+# 2025-11-30 23:17:28.228573
++/add Still not there. The UART status is received from the MMIO so no memory is involved actually, but that's fine, but it's still not working correctly. I should have an infinite loop at the end that mirrors the characters I send through UART but it doesn't do that because it skips the branching or something. It's interesting to see that one of the programs I have works that has a loop in it the other does not.
+
+# 2025-11-30 23:17:33.266646
++no
+
+# 2025-11-30 23:17:41.995844
++/ask Still not there. The UART status is received from the MMIO so no memory is involved actually, but that's fine, but it's still not working correctly. I should have an infinite loop at the end that mirrors the characters I send through UART but it doesn't do that because it skips the branching or something. It's interesting to see that one of the programs I have works that has a loop in it the other does not.
+
+# 2025-11-30 23:20:43.300082
++/add src/*.sv
+
+# 2025-11-30 23:21:42.042819
++/ask you just asked me to undo the previous change, so yeah it's not the right one. I want you to not give me any suggestions, but only describe the problem.
+
+# 2025-11-30 23:23:27.109346
++/ask What would you recommend to change?
+
+# 2025-11-30 23:27:35.304403
++/ask But with this change, we basically set the flags to a known value instead of unknown which would still mess with the flags. Also I tried it but same error. branching doesn't seem to work
+
+# 2025-11-30 23:29:31.098027
++/ask No need to be fair. The branching doesn't happen in the alu, the flags are received correctly from the ALU, but for some reason it just decides I won't branch now or something.
+
+# 2025-11-30 23:40:54.401513
++/ask That's false, the assigment is correct. It's 3:0 not 0:3 which means that it is infact correctly unpacked(also I checked on the FPGA and it didn't solve the issue)
+
+# 2025-12-01 00:05:55.171548
++/quit
